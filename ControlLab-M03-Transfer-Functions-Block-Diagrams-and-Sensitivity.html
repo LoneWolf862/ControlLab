@@ -1,0 +1,897 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Trace motor signals, simplify block diagrams, test a furnace feedback loop, and work through Laplace examples in ten offline experiments.">
+<title>Control Lab | Module 03 | Transfer Functions, Block Diagrams, and Sensitivity</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23101719'/%3E%3Cpath d='M12 39h12l8-21 9 30 7-19h5' fill='none' stroke='%237de2c4' stroke-width='5' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+:root{color-scheme:dark;--bg:#101719;--side:#0b1113;--panel:#182225;--sub:#1e2b2f;--plot:#111b1e;--text:#edf5f2;--muted:#b1c4c1;--line:#34474b;--grid:#2a3b3f;--axis:#779290;--a:#7de2c4;--b:#ffc188;--c:#c6b5ff;--d:#95cbff;--bad:#ff9aab;--tint:#1b3832;--on:#0b2921;--rail:242px;--mono:ui-monospace,Consolas,"Liberation Mono",monospace}
+:root[data-theme=light]{color-scheme:light;--bg:#f1f5f4;--side:#e3ede9;--panel:#fff;--sub:#eaf1ef;--plot:#f8fbfa;--text:#132a2b;--muted:#49645f;--line:#c5d5d0;--grid:#dfe9e6;--axis:#738986;--a:#006c53;--b:#99500f;--c:#6743b2;--d:#125f9e;--bad:#a82c47;--tint:#d3f0e6;--on:#fff}
+*{box-sizing:border-box}html{scroll-padding-top:14px}body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.5}button,select,input,summary{font:inherit}button,select,summary,a,input{touch-action:manipulation}button,select,a,summary{cursor:pointer}button,select{color:inherit;background:var(--sub);border:1px solid var(--line);border-radius:8px;padding:8px 13px;font-size:.88rem;line-height:1.38;font-weight:550}button:hover,select:hover,.choices label:hover{border-color:var(--a)}button:disabled{opacity:.5;cursor:default}a{color:var(--a);text-underline-offset:3px}button[aria-pressed=true]{color:var(--a);border-color:var(--a);background:var(--tint)}.primary{background:var(--a);color:var(--on);border-color:transparent;font-weight:660}.primary:hover{filter:brightness(1.09)}.ghost{background:transparent;color:var(--muted)}:focus-visible{outline:3px solid var(--b);outline-offset:3px}h1,h2,h3,p{margin:0}h1,h2,h3{font-weight:640;line-height:1.2}h1{font-size:clamp(1.88rem,3.25vw,2.75rem);letter-spacing:-.046em;line-height:1.15}h2{font-size:1.24rem;letter-spacing:-.024em}h3{font-size:1.02rem}strong,b{font-weight:650}small,.muted{color:var(--muted)}.accent{color:var(--a)}.warn{color:var(--b)}.conf{color:var(--c)}.danger{color:var(--bad)}[hidden]{display:none!important}.skip{position:absolute;top:-100px;background:var(--a);color:var(--on);padding:10px;z-index:50}.skip:focus{top:6px}.row,.between,.tools,.legend,.controls,.railhead,.opts,.action,.qbuttons,.brand,.tiny-row{display:flex;align-items:center;gap:10px}.between,.railhead{justify-content:space-between}.row,.legend,.opts,.action,.qbuttons,.controls,.tiny-row{flex-wrap:wrap}.rail{width:var(--rail);position:fixed;left:0;inset-block:0;background:var(--side);border-right:1px solid var(--line);overflow-y:auto;padding:24px 17px 20px;display:flex;flex-direction:column;z-index:10}.brand{font-size:1.27rem;line-height:1.2;letter-spacing:-.03em;font-weight:600;color:inherit;text-decoration:none}.brand svg{width:40px;height:40px;border:1px solid var(--line);padding:5px;border-radius:11px;color:var(--a)}.over,.group{font-size:.695rem;color:var(--muted);font-weight:630;text-transform:uppercase;letter-spacing:.13em}.brand small{font-size:.59rem;display:block;letter-spacing:.18em;margin-top:5px}.name{font-size:1.02rem;font-weight:600;margin:24px 3px 17px;line-height:1.42}.name .over{display:block;color:var(--a);margin-bottom:6px}
+.progress{color:var(--muted);font-size:.8rem;margin-inline:3px}progress{appearance:none;width:100%;height:5px;display:block;margin:9px 0;border-radius:4px;background:var(--line);overflow:hidden;border:0}progress::-webkit-progress-bar{background:var(--line)}progress::-webkit-progress-value{background:var(--a)}progress::-moz-progress-bar{background:var(--a)}
+.group{margin:18px 0 6px 8px;font-size:.65rem}.navitem{display:flex;gap:10px;padding:9px 8px;align-items:center;text-decoration:none;border-radius:7px;font-size:.867rem;color:var(--muted);line-height:1.25;margin-top:2px}.navitem i{font-style:normal;font: .78rem var(--mono);color:var(--muted)}.navitem[aria-current=page],.navitem:hover{background:var(--sub);color:var(--text)}.navitem[aria-current=page] i,.navitem.done i{color:var(--a)}.navitem.done:after{content:"✓";margin-left:auto;color:var(--a)}.bottom{margin-top:auto;padding:22px 4px 0;font-size:.77rem}.bottom button{border:0;background:none;padding:0;color:var(--muted);font-size:inherit;text-decoration:underline;text-underline-offset:4px}
+#closeMenu,#openMenu,#cover{display:none}.main{margin-left:var(--rail)}.top{border-bottom:1px solid var(--line)}.frame{max-width:1350px;margin:0 auto;padding-inline:clamp(20px,3.05vw,50px)}.top .frame{height:64px}.crumb{color:var(--muted);font-size:.85rem}.crumb b{color:var(--text)}.tools{gap:8px}.tools button{display:inline-flex;gap:7px;align-items:center;padding:7px 11px}.tools svg{width:16px;height:16px}.short{display:none}.topic{padding:24px 0 19px}.topic .over{color:var(--a);margin-bottom:7px}.intro{max-width:840px;font-size:1.025rem;margin-top:9px;color:var(--muted)}.intro b{color:var(--text)}
+.lab,.quiz,details{border:1px solid var(--line);border-radius:14px;background:var(--panel);margin-bottom:18px;overflow:hidden}.lab{box-shadow:0 10px 32px #0000000e}.prompt{background:var(--sub);padding:13px 19px;border-bottom:1px solid var(--line);font-size:.95rem}.prompt b:first-child{color:var(--a);margin-right:7px}.body{padding:16px 18px 17px}.controls{align-items:flex-end;gap:13px 23px;margin-bottom:16px}.tuner{display:block;flex:1 1 185px;min-width:0;font-size:.88rem}.tuner output{color:var(--a);font-family:var(--mono);font-size:.9rem;white-space:nowrap;font-weight:600}input{accent-color:var(--a)}input[type=range]{display:block;width:100%;min-width:0;margin:4px 0 0;height:24px;cursor:pointer}.opts,.action{gap:7px}.opts button,.action button{font-size:.83rem;padding:7px 11px}.action{margin-left:auto;align-self:center}.topline{display:flex;flex-flow:row wrap;align-items:center;gap:8px;padding:0 0 13px}.topline:empty{display:none}
+.figures{display:grid;grid-template-columns:minmax(285px, .83fr) minmax(0,1.62fr);gap:13px}.box{background:var(--plot);border:1px solid var(--line);border-radius:11px;min-width:0;display:flex;flex-direction:column}.boxhead{display:flex;align-items:center;justify-content:space-between;gap:7px;flex-wrap:wrap;padding:13px 15px 3px;font-size:.9rem;font-weight:650;line-height:1.3}.unit{font-size:.77rem;color:var(--muted);font-weight:450}.legend{font-size:.785rem;gap:6px 14px;color:var(--muted);font-weight:500;line-height:1.2}.legend i{display:inline-block;font-style:normal;text-align:center;vertical-align:middle;margin-right:5px;color:var(--key)}.sample{width:20px;border-top:3px solid var(--key);transform:translateY(-1px)}.sample.dash{border-top-style:dashed}.sample.dot{border-top-style:dotted}.sample.band{border-top-width:8px;opacity:.55}.key{font:700 1.1rem var(--mono)}
+.graph{width:100%;display:block;flex:1;height:clamp(230px,18.1vw,290px);min-height:226px;overflow:hidden;user-select:none;font-variant-numeric:tabular-nums}.graph text{font-family:inherit;font-size:12px;fill:var(--muted)}.graph text.label{font-weight:620;paint-order:stroke;stroke:var(--plot);stroke-width:4px;stroke-linejoin:round}.graph[data-drag=yes]{touch-action:none;cursor:crosshair}#chart{touch-action:pan-y;cursor:crosshair}.mapfoot{margin:0 13px 12px;font: .9rem/1.35 var(--mono);text-align:center;min-height:24px;display:flex;align-items:center;justify-content:center;color:var(--a)}.scroll{display:grid;grid-template-columns:auto minmax(40px,1fr) auto;align-items:center;gap:13px;padding:0 13px 10px}.scroll button{min-width:82px;padding:5px 10px;font-size:.82rem}.scroll input{margin:0}.scroll output{font: .8rem var(--mono);color:var(--muted);white-space:nowrap}.scroll output b{color:var(--a)}
+#car{display:block;width:100%;height:59px;margin:4px 0 0}.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(136px,1fr));gap:10px 0;margin-top:15px}.metric{padding:0 14px;border-left:1px solid var(--line);min-width:0}.metric:first-child{padding-left:2px;border-left:0}.metric span{font-size:.79rem;color:var(--muted);display:block}.metric strong{font-size:1.24rem;letter-spacing:-.024em;font-variant-numeric:tabular-nums;font-weight:620;display:block}.metric small{font-size:.77rem;display:block}.caption{margin-top:13px;padding-top:12px;border-top:1px solid var(--line);font-size:.935rem;color:var(--muted)}.caption b,.caption strong{color:var(--text)}.extra:empty{display:none}.extra{margin:14px 0 0}.extra p{font-size:.91rem;margin:8px 0 0}.note{font-size:.86rem;color:var(--muted)}.extra .row{gap:7px 10px}.extra button{font-size:.82rem}.extra .on{color:var(--a)}
+details summary{padding:15px 19px;cursor:pointer;font-weight:590;color:var(--a);font-size:.94rem}details[open] summary{border-bottom:1px solid var(--line)}.explain{padding:16px 20px 18px;display:grid;gap:12px 24px;grid-template-columns:repeat(2,minmax(0,1fr));font-size:.94rem}.explain p{color:var(--muted);margin:6px 0}.explain b{color:var(--text)}.eq{display:block;background:var(--plot);border-radius:7px;line-height:1.6;padding:10px 13px;overflow-wrap:anywhere;margin:9px 0;color:var(--a);font: .96rem/1.6 var(--mono)}.stephead{color:var(--text);font-size:1rem}.quiz{padding:19px}.quiz .over{color:var(--a);margin-bottom:7px}.quiz h2{font-size:1.14rem}.choices{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.choices label{cursor:pointer;background:var(--sub);border:1px solid var(--line);border-radius:8px;display:flex;align-items:center;padding:8px 12px;gap:8px;font-size:.91rem}.choices input{margin:0;flex-shrink:0;width:16px;height:16px}.choices label:has(:checked){background:var(--tint);border-color:var(--a)}.qbuttons{margin-top:15px}.answer,.notice{font-size:.925rem;line-height:1.5;padding:10px 13px;margin-top:13px;background:var(--sub);border-left:3px solid var(--b);border-radius:6px;overflow-wrap:anywhere}.answer.ok,.notice{border-left-color:var(--a);background:var(--tint)}.answer:empty,.notice:empty{display:none}.notice{margin:0 0 15px}.notice button{padding:6px 10px;font-size:.82rem}.notice .opts{margin-top:9px}.navfoot{margin:22px 0}.navfoot a{font-size:.91rem;font-weight:600;text-decoration:none}.navfoot a.primary{padding:10px 15px;border-radius:8px}footer{font-size:.8rem;color:var(--muted);padding:0 0 29px;line-height:1.7}footer p{max-width:800px}
+table{width:100%;font-size:.87rem;border-spacing:0;border-collapse:collapse;font-variant-numeric:tabular-nums}th,td{border-bottom:1px solid var(--line);padding:8px;text-align:right;font-weight:480}th:first-child,td:first-child{text-align:left}thead th{color:var(--muted);font-size:.79rem}tbody tr.selected{background:var(--tint);color:var(--a)}tbody th{font-weight:630}.formula{font-family:var(--mono);overflow-wrap:anywhere}.guide{font-size:.85rem;color:var(--muted)}.guide label{display:flex;gap:6px;align-items:center}.guide input{width:16px;height:16px}.goal{display:grid;gap:10px;grid-template-columns:repeat(3,1fr);margin-top:12px}.goal div{padding:10px 12px;background:var(--sub);border-radius:8px;font-size:.87rem;border-left:3px solid var(--b)}.goal .met{color:var(--a);border-color:var(--a)}.goal b{display:block;font-size:1rem}.sr{position:absolute;left:-9999px;overflow:hidden;height:1px;width:1px}
+@media(max-width:1150px){:root{--rail:217px}.rail{padding-inline:12px}.frame{padding-inline:20px}.figures{grid-template-columns:270px minmax(0,1fr)}.body{padding:15px}.controls{gap:12px}.action button{padding-inline:9px}.navitem{font-size:.83rem}.metric{padding-inline:10px}}
+@media(max-width:1010px){:root{--rail:0px}.rail{visibility:hidden;width:min(85vw,285px);padding:21px;box-shadow:0 0 0 100vmax #0000}.rail.open{visibility:visible}.rail.open+#cover{display:block;position:fixed;inset:0;background:#06100fc4;z-index:9}#openMenu,#closeMenu{display:block}.frame{padding-inline:19px}.top .frame{height:59px}.crumb .long{display:none}.short{display:inline}.navitem{padding:11px}.main{min-width:0}}
+@media(max-width:760px){.figures,.explain{grid-template-columns:minmax(0,1fr)}.frame{padding-inline:14px}.body{padding:13px}.prompt{padding:12px 14px}.topic{padding:19px 1px 15px}.intro{font-size:.96rem}.controls{gap:12px 15px}.tuner{flex:1 1 175px}.action{margin-left:0}.graph{min-height:220px;height:245px}#map{min-height:194px;height:202px}.boxhead{padding:11px 12px 4px}.mapfoot{font-size:.84rem;margin-bottom:7px}.top .tools button{padding:7px 9px}.tools .long{display:none}.crumb{font-size:.8rem}.figures{gap:10px}.metrics{grid-template-columns:repeat(2,1fr);gap:12px}.metric,.metric:first-child{padding:0;border:none}.metric strong{font-size:1.16rem}.scroll{gap:9px;padding-inline:10px}.scroll output{font-size:.77rem}.scroll button{min-width:69px;padding:6px}.goal{grid-template-columns:1fr;gap:6px}.goal div{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;padding:8px 10px}.navfoot{gap:18px}.navfoot a:last-child{text-align:right}.quiz{padding:15px}.explain{padding:14px}.choices{display:grid;grid-template-columns:1fr}table{font-size:.8rem}td,th{padding:7px 4px}thead th{font-size:.76rem}.qbuttons button{font-size:.84rem}.name{margin:18px 3px}.legend{font-size:.75rem}}
+@media(max-width:420px){.frame{padding-inline:10px}.tools{gap:5px}.tools button{font-size:.81rem}.body{padding:11px}.scroll{grid-template-columns:auto 1fr}.scroll output{grid-column:1/-1;text-align:center}.scroll button{min-width:77px}.navfoot a{font-size:.82rem}th,td{padding:6px 3px}.top .frame{gap:6px}.boxhead{gap:5px}.metric span{font-size:.76rem}.extra button{padding:7px 9px}}
+@media print{.rail,.top,.scroll,.navfoot,.action,.qbuttons{display:none!important}.main{margin:0}.frame{padding:0}.lab,.quiz,details{break-inside:avoid}.topic{padding:10px 0}}
+svg.graph{contain:size;flex:1 0 clamp(222px,17vw,285px)}
+h1:focus{outline:none}
+.figures{grid-template-columns:minmax(320px,1fr) minmax(0,1.32fr)}
+#stage{display:block;width:100%;height:100%;max-height:323px;min-height:216px;flex:1 0 210px;contain:size;margin:auto;user-select:none}
+#stage text{font-size:13px;font-weight:500;letter-spacing:.01em}#stage text.bold{font-weight:680;font-size:14px}
+#stage text.unit{font-size:12px}#stage text.mono{font-family:var(--mono)}
+.machine{display:flex;flex-direction:column;align-items:stretch;justify-content:center}
+.machine .boxhead{padding-bottom:5px}.machine .unit{font-size:.78rem}
+#formula{min-height:33px;color:var(--a);font: .9rem/1.55 var(--mono);margin:2px 9px 10px;text-align:center;overflow-wrap:anywhere}
+#chart.static{flex-basis:250px;cursor:default;touch-action:auto}
+#chart .barname{font-size:13px;font-weight:600}
+.answer input,.numeric input{font:1rem var(--mono);color:var(--text);background:var(--plot);border:1px solid var(--axis);border-radius:6px;padding:8px;width:110px;max-width:100%}
+#choices.numeric{display:flex;flex-wrap:wrap}
+.numeric label{align-items:center;display:grid;grid-template-columns:auto 110px;gap:10px;max-width:100%}
+.controls{gap:10px 19px}.action{align-self:center}.tuner{flex-basis:180px}
+#directions{display:flex;gap:6px 12px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+#directions .opts{margin-top:0}#directions strong{display:inline-block;font-size:.87rem;min-width:61px}
+#drawStatus{font-size:.88rem;margin:8px 0 0;color:var(--muted)}.topline{gap:7px}.topline button{font-size:.835rem;padding:7px 11px}
+#extra .row{border:1px solid var(--line);background:var(--plot);font-size:.88rem;border-radius:8px;padding:9px 12px;justify-content:space-evenly;gap:5px 14px;line-height:1.5}
+#extra .row b{color:var(--a);font-variant-numeric:tabular-nums}
+#extra .row small{font-size:.8rem}.scroll{padding-top:4px}.scroll output{font-size:.8rem}
+@media(max-width:1150px){.figures{grid-template-columns:minmax(291px,.95fr) minmax(0,1.17fr)}.tuner{flex-basis:151px}.metric strong{font-size:1.13rem}.scroll{gap:7px}.scroll output{font-size:.73rem}.scroll button{min-width:68px}.controls{gap:12px}}
+@media(max-width:760px){
+ .figures{grid-template-columns:minmax(0,1fr)}svg.graph,#chart.static{flex:0 0 224px;height:224px}#stage{flex:0 0 207px;height:207px;min-height:190px}#formula{min-height:22px;font-size:.84rem}
+ .boxhead{padding-top:10px}.topic .over{letter-spacing:.08em}.prompt{font-size:.914rem}
+ .tuner{font-size:.86rem;flex:1 1 168px}.controls{margin-bottom:12px;gap:7px 12px}
+ .topic{padding-top:14px}.tuner input[type=range]{margin-top:0}.metric strong{font-size:1.11rem}
+ #extra .row{font-size:.81rem;justify-content:flex-start}.numeric label{width:100%}.scroll output{font-size:.8rem}
+}
+@media(max-width:385px){.body{padding:9px}.metric strong{font-size:1.04rem}.tuner{flex-basis:150px}#stage{flex-basis:193px}#choices.numeric label{grid-template-columns:1fr}.tuner .between{flex-wrap:wrap;gap:3px}.controls .tuner{flex-basis:100%}}
+.figures{grid-template-columns:minmax(330px,1.02fr) minmax(0,1.12fr)}
+#stage{height:235px;min-height:198px;max-height:286px;flex:1 0 211px}
+#stage text{font-size:14px;fill:var(--text);font-weight:530}
+#stage text.hint{font-size:13px;fill:var(--muted)}#stage text.big{font-weight:650;font-size:16px}#stage text.symbol{font-size:17px;font-weight:600;paint-order:stroke;stroke:var(--plot);stroke-width:3px}
+#stage text.small{font-size:12.8px}
+#formula{font: .96rem/1.48 var(--mono);min-height:37px;display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:6px 9px}
+.frac{display:inline-flex;flex-flow:column;vertical-align:middle;text-align:center;align-items:stretch;font:inherit;font-size:.94em}
+.frac span{padding-inline:5px}.frac span:first-child{border-bottom:1px solid currentColor}
+#walk{display:flex;align-items:center;gap:13px;padding:11px 14px;background:var(--sub);border-radius:9px;margin:0 0 14px}
+#walk .row{flex-wrap:nowrap;flex:none;gap:5px}#walk button{font-size:.84rem;min-height:35px;padding:7px 11px}
+#walk .hint{font-size:.91rem;color:var(--muted);line-height:1.48}#walk .hint b{color:var(--text)}
+#stageHead{justify-content:space-between}.boxhead{min-height:31px}.metric strong{font-size:1.12rem}
+#explainStep{min-width:0;flex:1}.stepNum{font-size:.78rem;color:var(--a);font-weight:650;letter-spacing:.055em;margin-right:7px;white-space:nowrap}
+#walk button:disabled{opacity:.45}#walk button.primary:disabled{background:var(--sub);color:var(--muted);border:1px solid var(--line)}
+#extra .row{justify-content:center;column-gap:17px}
+#extra table{margin-top:10px}#extra th:first-child{width:30%}#extra .em{color:var(--a)}
+#options{gap:8px}#options button{font-size:.86rem}
+#options .bar{height:1.6em;width:1px;background:var(--line);margin:0 3px}
+#options .word{font-size:.85rem;color:var(--muted)}
+#stage .arrow{stroke-linecap:round;stroke-linejoin:round}
+#caption a{font-weight:600}
+#prediction{font-size:.9rem}#prediction .row{justify-content:space-between;gap:10px}
+#chart.static{min-height:207px}#chart text.big{font-size:14px;font-weight:620}
+#read{line-height:1.35}#read b{font-weight:600}#math .eq{line-height:1.85}
+#timeline{gap:8px}
+#timeline button{min-width:72px}.navitem{font-size:.85rem}.name{margin:20px 4px 16px}
+@media(max-width:1150px){.figures{grid-template-columns:minmax(306px,1fr) minmax(0,1.08fr)}#walk{gap:12px;padding:10px 12px}#stage text.hint{font-size:14px}.navitem{padding-inline:6px;font-size:.817rem}.metric strong{font-size:1.05rem}.scroll{grid-template-columns:auto minmax(60px,1fr)}.scroll output{grid-column:1/-1;text-align:center}}
+@media(max-width:760px){.figures{grid-template-columns:minmax(0,1fr)}#stage{height:201px;min-height:161px;flex:0 0 201px}
+#walk{flex-direction:column;align-items:stretch;gap:7px}#walk .row{justify-content:space-between}#walk .hint{font-size:.87rem}
+#stage text.small{font-size:13.7px}#formula{font-size:.87rem}#stage text.hint{font-size:14px}#options button{padding-inline:9px}#options .bar{display:none}#extra th:first-child{width:27%}#extra table{font-size:.76rem}#extra thead th{font-size:.72rem}
+#chart{min-height:211px}#timeline{grid-template-columns:auto minmax(52px,1fr) auto}#timeline output{grid-column:auto;font-size:.765rem}}
+@media(max-width:460px){#timeline{grid-template-columns:auto minmax(52px,1fr)}#timeline output{grid-column:1/-1}#stage{height:181px;flex-basis:181px}#extra .row{gap:6px 12px}.metric strong{font-size:1.05rem}.controls{gap:7px}.metric span{font-size:.78rem}}
+</style>
+</head>
+<body>
+<a class="skip" href="#lesson">Skip to experiment</a>
+<aside class="rail" id="sidebar" aria-label="Module navigation">
+ <div class="railhead"><a href="#motor" class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M2 18h7l4-11 6 19 4-12h7" stroke="currentColor" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Control <b class="accent">Lab</b><small>ECEN 470</small></span></a><button id="closeMenu" aria-label="Close lessons">✕</button></div>
+ <div class="name"><span class="over">Module 03</span>Transfer Functions,<br>Block Diagrams,<br>and Sensitivity</div>
+ <div class="progress"><div class="between"><span>Checks passed</span><span id="count">0 / 10</span></div><progress id="prog" value="0" max="10" aria-label="Checks passed"></progress></div>
+ <nav id="links" aria-label="Lessons"></nav>
+ <div class="bottom"><p id="localMsg">Progress stays in this browser.</p><button id="clear">Clear progress</button></div>
+</aside>
+<div id="cover"></div>
+<div class="main" id="main">
+<header class="top"><div class="frame between">
+ <div class="tools"><button id="openMenu" aria-controls="sidebar" aria-expanded="false" aria-label="Show lessons">☰ <span class="long">Lessons</span></button><div class="crumb"><b>Module 03</b><span class="long"> &nbsp; / &nbsp; Transfer Functions, Block Diagrams, and Sensitivity</span></div></div>
+ <div class="tools"><button id="theme" title="Switch light or dark theme" aria-label="Switch light or dark theme"></button><button id="save" title="Download a fresh offline copy" aria-label="Download HTML"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2v11m-4-4 4 4 4-4M3 13v4h14v-4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Save HTML</span></button></div>
+</div></header>
+<main class="frame" id="lesson" tabindex="-1">
+ <noscript>Please open this file in a browser with JavaScript enabled to use the interactive plots.</noscript>
+ <section class="topic"><div class="over" id="eyebrow"></div><h1 id="title" tabindex="-1"></h1><p class="intro" id="intro"></p></section>
+ <section class="lab" aria-label="Interactive experiment">
+ <div id="prompt" class="prompt"></div>
+ <div class="body">
+  <div id="controls" class="controls"></div><div id="options" class="topline"></div><div id="walk" hidden><div id="explainStep" class="hint" aria-live="polite"></div><div class="row"><button id="prevStep">← Back</button><button id="nextStep" class="primary">Next step →</button></div></div><div id="prediction" class="notice"></div>
+  <div class="figures">
+   <div class="box machine"><div class="boxhead"><span id="sceneTitle"></span><span class="unit" id="direction"></span></div>
+    <svg id="stage" viewBox="0 0 390 212" role="img" aria-label="System diagram"></svg><div id="formula"></div>
+   </div>
+   <div class="box"><div class="boxhead"><span id="chartName"></span><div class="legend" id="legend"></div></div>
+    <svg id="chart" class="graph" role="img" aria-label="Response over time"></svg>
+    <div class="scroll" id="timeline"><button id="play">▶ Play</button><label class="sr" for="scrub">Move the time cursor</label><input id="scrub" type="range" min="0" max="1000" step="1" value="0"><output id="read"></output></div>
+   </div>
+  </div>
+  <div id="metrics" class="metrics"></div>
+  <div id="extra" class="extra"></div>
+  <div id="caption" class="caption"></div>
+ </div>
+ </section>
+ <details id="math"><summary>Show the math</summary><div class="explain" id="work"></div></details>
+ <section class="quiz" aria-labelledby="question"><div class="over" id="checklabel">Quick check</div><h2 id="question"></h2><div id="choices" class="choices" role="radiogroup" aria-labelledby="question"></div><div class="qbuttons" id="qbuttons"></div><div class="answer" id="answer" role="status"></div></section>
+ <nav class="navfoot between" id="navfoot" aria-label="Previous and next lesson"></nav>
+ <footer><p id="source"></p><p>ECEN 470 · Control Lab M03 · All calculations run offline. Save HTML gives you a clean copy.</p></footer>
+</main>
+</div>
+<script>
+'use strict';
+const original = '<!doctype html>\n'+document.documentElement.outerHTML;
+const filename = 'ControlLab-M03-Transfer-Functions-Block-Diagrams-and-Sensitivity.html';
+const $ = id=>document.getElementById(id);
+const put = (id,html)=>{$(id).innerHTML=html};
+const clamp = (x,a,b)=>Math.min(b,Math.max(a,x));
+const fmt = (x,n=2)=>Number.isFinite(x)?(Math.abs(x)<.5*10**(-n)?0:x).toFixed(n).replace('-','−'):'—';
+const val = (x,n=2)=>fmt(x,n).replace(/(\.\d*?[1-9])0+$|\.0+$/,'$1');
+const sec = x=>Number.isFinite(x)?fmt(x,3)+' s':'—';
+const pct = x=>x>0&&x<.005?'&lt;0.01%':fmt(x,2)+'%';
+const safe = (k,d)=>{try{return localStorage.getItem('controlLab.m03.'+k)??d}catch{return d}};
+function remember(k,v){try{localStorage.setItem('controlLab.m03.'+k,v)}catch{$('localMsg').textContent='Progress lasts for this session.'}}
+const pi=Math.PI,{sin,cos,exp,sqrt,hypot,log,abs,max,min}=Math;
+const colors={a:'var(--a)',b:'var(--b)',c:'var(--c)',d:'var(--d)',bad:'var(--bad)',text:'var(--text)',muted:'var(--muted)',axis:'var(--axis)',grid:'var(--grid)',plot:'var(--plot)'};
+const color=k=>colors[k]||k;
+function line(x1,y1,x2,y2,k='grid',width=1,dash='',extra=''){
+ return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${color(k)}" stroke-width="${width}" ${dash?`stroke-dasharray="${dash}"`:''} ${extra}/>`;
+}
+function txt(x,y,t,k='muted',anchor='middle',cls=''){
+ return `<text x="${x}" y="${y}" text-anchor="${anchor}" class="${cls}" style="fill:${color(k)}">${t}</text>`;
+}
+function circle(x,y,r,k='a',fill='plot',sw=2){
+ return `<circle cx="${x}" cy="${y}" r="${r}" stroke="${color(k)}" fill="${color(fill)}" stroke-width="${sw}"/>`;
+}
+function rect(x,y,w,h,k,opacity=1,r=0){return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${color(k)}" opacity="${opacity}"/>`}
+function key(label,k,shape=''){return `<span><i aria-hidden="true" style="--key:${color(k)}" class="sample ${shape}"></i>${label}</span>`}
+function marker(label,k,symbol){return `<span><i aria-hidden="true" style="--key:${color(k)}" class="key">${symbol}</i>${label}</span>`}
+function poly(fn,box,k,stroke=2.6,dash='',count=550,opacity=1){
+ const {X,Y,x0,x1}=box;let d='';
+ for(let i=0;i<=count;i++){
+  const t=x0+(x1-x0)*i/count;
+  d+=(i?'L':'M')+X(t).toFixed(2)+' '+Y(fn(t)).toFixed(2);
+ }
+ return `<path d="${d}" stroke="${color(k)}" stroke-width="${stroke}" opacity="${opacity}" fill="none" stroke-linejoin="round" stroke-linecap="round" ${dash?`stroke-dasharray="${dash}"`:''}/>`;
+}
+function graphBox(id,x0,x1,y0,y1,l,r,t,b){
+ const node=$(id),W=node.clientWidth||300,H=node.clientHeight||240;
+ node.setAttribute('viewBox',`0 0 ${W} ${H}`);
+ const w=W-l-r,h=H-t-b, X=x=>l+(x-x0)/(x1-x0)*w,Y=y=>t+(y1-y)/(y1-y0)*h;
+ return {W,H,l,t,w,h,X,Y,x0,x1,y0,y1,end:W-r,btm:H-b};
+}
+function steps(lo,hi,n){
+ const raw=(hi-lo)/n,u=10**Math.floor(Math.log10(raw));
+ return [1,2,2.5,5,10].find(a=>a*u>=raw-1e-10)*u;
+}
+function ticks(lo,hi,step){
+ const out=[];for(let j=Math.ceil(lo/step-1e-7);j<=Math.floor(hi/step+1e-7);j++)out.push(j*step);
+ return out;
+}
+function metric(label,y,tip='',k='text'){
+ return `<div class="metric"><span>${label}</span><strong style="color:${color(k)}">${y}</strong>${tip?`<small>${tip}</small>`:''}</div>`;
+}
+function block(title,body){return `<div><h3 class="stephead">${title}</h3>${body}</div>`}
+function eq(t){return `<div class="eq">${t}</div>`}
+const btn=(id,title,on=null,css='')=>`<button id="${id}" class="${css}" ${on===null?'':`aria-pressed="${on}"`}>${title}</button>`;
+const action=(id,f)=>{if($(id))$(id).onclick=f};
+const lessons=[
+ {id:'motor',name:'From motor to block',group:'Follow the signal',title:'What does one block tell you?',src:'W02-1, p. 1 and W01-2, pp. 4–5 · Motor from Module 02',
+ start:{V:10,out:'speed'},inputs:['V'],choices:[['speed','Speed'],['angle','Position'],['tau','Jump to τ']],
+ intro:'A <b>transfer function</b> connects a chosen input to a chosen output when the system starts at rest. Here the input is voltage. The output can be shaft speed or angle.',
+ prompt:'Give the motor a constant voltage. Will speed and angle both level off? Press Play, switch outputs, then step through the reduction.',
+ steps:['Follow the motor','Remove current','Keep one output'],
+ q:'The speed block is Ω(s)/V(s) = 1.25/(0.5s + 1). How do you get the shaft position block for a motor starting at rest?',
+ answers:['Multiply by s','Divide by s','Divide by 1.25'],right:1,
+ hint:'Position accumulates speed over time. Which operation in the s-domain represents integration?',
+ solution:'With zero starting angle, Ω(s) = sΘ(s). Divide the speed block by s to get Θ(s)/V(s) = 1.25/[s(0.5s + 1)].'},
+ {id:'paths',name:'Series & parallel',title:'Do these blocks multiply or add?',src:'W02-1, p. 4 · Figure 3.9',start:{a:2,b:3,mode:'series'},inputs:['a','b'],
+ choices:[['series','Series'],['add','Parallel +'],['sub','Parallel −']],
+ intro:'In <b>series</b>, the first output becomes the next input. In <b>parallel</b>, two paths receive the same input. A circle marked Σ combines their outputs using the signs shown.',
+ prompt:'Which wiring gives an immediate jump? Switch from Series to Parallel +. Collapse the blocks and check whether the output curve moves.',
+ steps:['Trace each path','Replace the paths'],
+ q:'Two parallel paths are 4/(s + 1) and 2. The summer subtracts the second path. Which block replaces them?',
+ answers:['8/(s + 1)','6/(s + 1)','(2 − 2s)/(s + 1)'],right:2,
+ hint:'Put 2 over the common denominator by multiplying it by (s + 1)/(s + 1). Keep the minus sign.',
+ solution:'4/(s + 1) − 2 = [4 − 2(s + 1)]/(s + 1) = (2 − 2s)/(s + 1). A step starts at −2 and ends at +2.'},
+ {id:'feedback',name:'Close the loop',title:'Why does the denominator get a plus sign?',src:'W02-1, p. 4 · Figures 3.9 and 3.10',start:{k:4,D:1},inputs:['k','D'],
+ choices:[['unity','Unity sensor'],['half','Half sensor gain'],['finish','Read final value']],
+ intro:'The sensor sends back <b>D times the output</b>. Subtract that measurement from the command to get the error E. The forward block P acts on E.',
+ prompt:'Lower D to 0.5. The sensor reports less for the same output. Will the actual output rise or fall? Follow the loop, then collapse it.',
+ steps:['Subtract the measurement','Put D in the forward path','Solve for Y/R'],
+ q:'A negative feedback loop has forward gain P = 6 and sensor gain D = 0.5. What is its closed-loop gain from command to actual output?',
+ answers:['1.5','0.75','3'],right:0,
+ hint:'The numerator is the forward gain P. The product PD belongs in the denominator.',
+ solution:'P/(1 + PD) = 6/(1 + 3) = 1.5. A measurement gain of 0.5 makes the sensor output 0.75 for a unit command.'},
+ {id:'move-points',name:'Move a junction',group:'Reduce a diagram',title:'Can you move the dot without changing the signal?',src:'W02-1, p. 4 and W02-2, p. 1 · Figure 3.10',start:{g:3,kind:'pick',fix:'one'},inputs:['g'],
+ choices:[['pick','Move a tap'],['sum','Move a summer'],['divider'],['one','× 1'],['times','× G'],['divide','× 1/G']],
+ intro:'A filled dot, or <b>pickoff</b>, copies a signal. A summer changes a signal by adding another input. When you move either one past a block, check the branch that changed.',
+ prompt:'The top diagram is the original. Choose a multiplier for the orange block below so the two readings match. Then try moving a summer.',
+ q:'A tap originally copies the input to G = 5. You move it to the output. What belongs on the new branch?',
+ answers:['× 5','× 1','× 0.2'],right:2,
+ hint:'The new tap sees five times the original value. Undo that gain on the copied branch.',
+ solution:'Use 1/G = 0.2. For input 2, the new tap sees 10. Multiplying 10 by 0.2 restores 2.'},
+ {id:'integrator',name:'Move a tap past 1/s',title:'Where does the instant jump come from?',src:'W02-1, pp. 4–5 and W02-2, pp. 1–2 · Integrator example',start:{A:2,B:.25},inputs:['A','B'],
+ choices:[['noB','Remove B'],['cancel','Set AB = 1'],['bigger','Try B = 0.8']],
+ intro:'An <b>integrator</b> adds up its input over time. The block 1/s is an integrator. The upper branch bypasses it, so part of a step can reach the output immediately.',
+ prompt:'Change B. Which end of the response moves? Follow the five diagrams to find the direct term and the part that takes time.',
+ steps:['Read the two paths','Move the pickoff','Reduce the loop','Add the branches','Divide the polynomials'],
+ q:'For (1 + Bs)/(s + A), take A = 4 and B = 0.5. Where does a unit-step response start and end?',
+ answers:['Starts at 0.5, ends at 0.25','Starts at 0, ends at 0.5','Starts at 0.25, ends at 0.5'],right:0,
+ hint:'Long division gives the immediate term. For the final value of this stable system, substitute s = 0 into the transfer function.',
+ solution:'The quotient is B = 0.5. The stable final value is 1/A = 0.25. The response starts above its final level and falls.'},
+ {id:'two-branches',name:'Reduce the full loop',title:'Which poles and zero are in this loop?',src:'W02-1, p. 5 and W02-2, p. 2 · Second worked diagram',start:{compare:false},inputs:[],
+ choices:[['compare','Compare without the zero'],['peak','First peak']],
+ intro:'Both branches see the same error. Add them, include the last integrator and close the outer loop. This is the example you can revisit in <b>Module 04</b>.',
+ prompt:'Which two blocks combine first? Step through the diagram. Then compare with a system that has the same poles and final value but no zero.',
+ steps:['Identify the split','Add parallel paths','Multiply in series','Close the outer loop','Find poles and zero'],
+ q:'The forward path is (2s + 4)/s² with negative unity feedback. What is the closed-loop denominator?',
+ answers:['s² − 2s − 4','s² + 2s + 4','s² + 4'],right:1,
+ hint:'Write P/(1 + P). Multiply the top and bottom by s² before simplifying.',
+ solution:'The denominator becomes s² + (2s + 4) = (s + 1)² + 3. Its roots are −1 ± j√3.'},
+ {id:'sensitivity',name:'Measure sensitivity',group:'Test a change',title:'How much of a gain change gets through?',src:'W04-2, pp. 1–2 · Sensitivity',start:{C:4,drift:-10,closed:true},inputs:['C','drift'],
+ choices:[['open','Open loop'],['closed','Feedback'],['tiny','Try −1%'],['large','Try −30%']],
+ intro:'<b>Sensitivity</b> compares two percentage changes. If the plant gain changes by 1%, how much does the overall gain change? The dashed line is a local estimate.',
+ prompt:'Start at −10%. Toggle feedback. Then try a small change and a large one. When does the estimate match the exact curve most closely?',
+ q:'In a unity-feedback loop, C = 9 and G = 1. If G rises by 2%, what change in the closed-loop gain does the local estimate predict?',
+ answers:['+2%','−1.8%','+0.2%'],right:2,
+ hint:'Start with 1/(1 + CG). Multiply that sensitivity by the percentage change in G.',
+ solution:'The sensitivity is 1/(1 + 9) = 0.1. The estimated change is 0.1 × 2% = +0.2%. The exact change is about +0.196%.'},
+ {id:'furnace',name:'Furnace experiment',title:'Which fault moves the temperature farther?',src:'W04-2, pp. 2–3 · Industrial furnace',start:{fault:'heater',delta:0,seen:0},inputs:['delta'],
+ choices:[['heater','Heater −10%'],['baseline','Restore baseline'],['sensor','Sensor −10%'],['divider'],['chooseG','Vary G'],['chooseD','Vary D']],
+ intro:'The controller sees a sensor voltage. The quantity we care about is the <b>actual temperature</b>. The starting loop is calibrated so a 100 V command gives 100 °C.',
+ prompt:'Predict which fault matters more. Choose Heater −10%, restore baseline, then try Sensor −10%. Read the actual temperature each time.',
+ q:'A sensor loses 10% of its gain while the furnace gain stays fixed. What happens to the actual temperature?',
+ answers:['It rises by about 9.89%','It falls by exactly 9%','It rises by about 1.10%'],right:0,
+ hint:'The controller sees a smaller measurement at the same temperature. It increases the heater drive. Recalculate with D = 0.81.',
+ solution:'Y/R = 10/[1 + 10(0.81)] = 10/9.1. With a 100 V command the new temperature is 109.89 °C. The local estimate gives +9%.'},
+ {id:'laplace',name:'Recover the waveform',group:'Work the review',title:'Why are there two parts to the output?',src:'W04-2, pp. 3–4 · Exam 1 Laplace review',start:{freq:4,part:'re'},inputs:['freq'],
+ choices:[['re','Real part'],['im','Imaginary part'],['initial','At switch-on'],['late','After 2 s']],
+ intro:'The review uses <b>H(s) = 5/(s + 2)</b> with the input <b>e<sup>−j4t</sup></b>. Think of a rotating arrow. Its horizontal and vertical shadows are the real and imaginary parts.',
+ prompt:'At switch-on, the output must start at zero. Can the rotating part do that alone? Step through the split and watch the temporary term fade.',
+ steps:['Transform the input','Split into two fractions','Return to time','Read the two parts'],
+ q:'For the supplied H(s) and a clockwise input at 4 rad/s, which term fades away after switch-on?',
+ answers:['(0.5 + j)e⁻ʲ⁴ᵗ','−(0.5 + j)e⁻²ᵗ','−(0.5 + j)e⁻⁴ᵗ'],right:1,
+ hint:'Identify the real pole from s + 2. The 4 belongs to the rotation rate of the input.',
+ solution:'The plant pole at −2 gives e⁻²ᵗ. Its coefficient cancels the rotating term at t = 0. The remaining steady part is (0.5 + j)e⁻ʲ⁴ᵗ.'},
+ {id:'motor-check',name:'Solve a motor step',title:'Can you predict the motor’s final speed?',src:'W04-2, pp. 4–5 · Initial conditions and motor review',start:{V:10,K:1.25,tau:.5,w0:0},inputs:['V','K','tau'],
+ choices:[['rest','From rest'],['spinning','Already spinning'],['newcase','New numbers'],['after','Check 99%']],
+ intro:'Use the speed block <b>K/(τs + 1)</b>. Start from rest for the 10 V review problem. Then try a spinning motor to see which part of the answer comes from its starting speed.',
+ prompt:'Find the final speed and the time to close 99% of the starting gap. Enter both below. Does a different starting speed change the final one?',
+ steps:['Write the input','Split the fractions','Add the starting state'],
+ q:'Calculate the final speed and the time to close 99% of the initial gap.'}
+];
+const ranges={
+ V:['Voltage step',2,20,.5,'V'],a:['Path gain a',.5,4,.25,''],b:['Gain b',.5,4,.25,''],k:['Forward gain k',1,8,.5,''],D:['Sensor gain D',.25,1.5,.05,''],g:['Block gain G',2,6,.5,''],
+ A:['Feedback A',1,4,.25,''],B:['Bypass B',0,1,.01,''],C:['Controller C',1,12,.5,''],drift:['Plant change',-35,35,1,'%'],delta:['Change',-20,20,1,'%'],
+ freq:['Clockwise rate',1,6,.5,'rad/s'],K:['Gain K',.5,2,.05,'rad/s/V'],tau:['Time constant τ',.2,1.2,.05,'s']
+};
+let idx=0,s={},step=0,ratio=0,sim=null,chartBox,playing=false,frame=0;
+let passed=new Set(safe('checks','').split(',').filter(k=>lessons.some(l=>l.id===k)));
+const isStatic=()=>[3,6,7].includes(idx);
+const signed=(x,n=2)=>(x>0.5*10**(-n)?'+':'')+fmt(x,n);
+const changePct=(x,n=2)=>signed(x,n)+'%';
+const frac=(a,b)=>`<span class="frac"><span>${a}</span><span><span class="sr"> divided by </span>${b}</span></span>`;
+const curve=(name,f,key='a',style='')=>({name,f,key,style});
+const flat=(label,v,key='b')=>curve(label,t=>v,key,'dash');
+function motorData(V,K,tau,w0){
+ const final=V*K,rate=t=>exp(-t/tau);
+ return {final,w:t=>final+(w0-final)*rate(t),theta:t=>final*t+(w0-final)*tau*(1-rate(t)),forced:t=>final*(1-rate(t))};
+}
+function furnace(fault,delta){
+ const G=fault==='heater'?1+delta/100:1,D=fault==='sensor' ? .9*(1+delta/100):.9;
+ const loop=10*G*D,actual=1000*G/(1+loop),sens=fault==='heater' ? .1:-.9;
+ return {G,D,loop,actual,reading:D*actual,error:100-D*actual,gain:actual/100,sens,estimate:sens*delta,diff:actual-100};
+}
+function phasors(t){
+ const w=s.freq,re=10/(4+w*w),im=5*w/(4+w*w),c=cos(w*t),d=sin(w*t),e=exp(-2*t);
+ const rotating=[re*c+im*d,im*c-re*d],transient=[-re*e,-im*e];
+ return {re,im,rotating,transient,total:rotating.map((a,i)=>a+transient[i])};
+}
+function model(){
+ let z={duration:5,unit:'',title:'Step response',curves:[]};
+ if(idx===0){
+  const p=motorData(s.V,1.25,.5,0),angle=s.out==='angle';
+  Object.assign(z,p,{unit:angle?'rad':'rad/s',duration:3,title:angle?'Shaft angle':'Motor speed'});
+  z.curves=angle?[curve('Position',p.theta)]:[curve('Speed',p.w),flat('Final',p.final)];
+ }else if(idx===1){
+  const f=t=>s.a*(1-exp(-t)),series=s.mode==='series',sign=s.mode==='sub'?-1:1;
+  z.f=f;z.y=t=>series?s.b*f(t):f(t)+sign*s.b;z.final=series?s.a*s.b:s.a+sign*s.b;
+  z.curves=[curve('Output Y',z.y),curve('Path A',f,'c','dash'),flat('Unit input',1,'b')];
+ }else if(idx===2){
+  const den=1+s.k*s.D;z.final=s.k/den;z.duration=3;z.y=t=>z.final*(1-exp(-den*t));
+  z.curves=[curve('Actual Y',z.y),curve('Measured DY',t=>s.D*z.y(t),'c','dash'),flat('R = 1',1,'b')];
+ }else if(idx===3){
+  const pick=s.kind==='pick',factor=s.fix==='times'?s.g:s.fix==='divide'?1/s.g:1;
+  z={pick,factor,ref:pick?2:s.g*(2+1),got:pick?2*s.g*factor:2*s.g+factor};z.ok=abs(z.ref-z.got)<1e-8;
+ }else if(idx===4){
+  z.final=1/s.A;z.title='Unit-step output';z.x=t=>(1-exp(-s.A*t))/s.A;z.y=t=>z.x(t)+s.B*exp(-s.A*t);
+  z.curves=[curve('Output Y',z.y),curve('Integrator X',z.x,'c','dash'),flat('Final',z.final)];
+ }else if(idx===5){
+  const d=sqrt(3);z.duration=8;z.title='Unit-step output';z.y=t=>1-exp(-t)*(cos(d*t)-sin(d*t)/d);
+  z.original=t=>1-exp(-t)*(cos(d*t)+sin(d*t)/d);
+  z.peak=2*pi/(3*d);
+  z.curves=[curve('Full loop',z.y),...(s.compare?[curve('No zero',z.original,'c','dash')]:[]),flat('Target',1)];
+ }else if(idx===6){
+  const gain=g=>s.closed?s.C*g/(1+s.C*g):s.C*g;
+  z.base=gain(1);z.sens=s.closed?1/(1+s.C):1;z.exact=p=>100*(gain(1+p/100)/z.base-1);
+  z.actual=gain(1+s.drift/100);z.estimate=p=>p*z.sens;z.unit='%';z.title='Overall gain change (%)';z.duration=35;
+  z.curves=[curve('Exact',z.exact),curve('Estimate',z.estimate,'b','dash')];
+ }else if(idx===7){
+  z=furnace(s.fault,s.delta);
+ }else if(idx===8){
+  const part=s.part==='re'?0:1;
+  z.duration=4;z.title=part?'Imaginary part':'Real part';
+  z.curves=[curve('Total',t=>phasors(t).total[part]),curve('Rotating',t=>phasors(t).rotating[part],'b','dash'),curve('Fading',t=>phasors(t).transient[part],'c','dot')];
+ }else{
+  const p=motorData(s.V,s.K,s.tau,s.w0);
+  Object.assign(z,p,{duration:6*s.tau,unit:'rad/s',title:'Motor speed'});
+  z.curves=[curve('Actual',z.w),...(s.w0?[curve('From rest',z.forced,'c','dash')]:[]),flat('Final',p.final)];
+ }
+ return z;
+}
+function path(d,k='muted',sw=2,fill='none',dash=''){
+ return `<path d="${d}" stroke="${color(k)}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" fill="${color(fill)}" ${dash?`stroke-dasharray="${dash}"`:''}/>`;
+}
+function arrow(x,y,x2,y2,k='a',width=2){
+ const a=Math.atan2(y2-y,x2-x),r=min(8,hypot(x2-x,y2-y)*.45);
+ const side=sgn=>`${x2-r*cos(a+sgn*.52)} ${y2-r*sin(a+sgn*.52)}`;
+ return line(x,y,x2,y2,k,width)+path(`M${side(1)} L${x2} ${y2} L${side(-1)} Z`,k,.8,k);
+}
+const tag=(x,y,l,k='muted',cls='hint',align='middle')=>txt(x,y,l,k,align,cls);
+const wire=(x,y,xx,yy,k='axis',dash='')=>line(x,y,xx,yy,k,2.1,dash);
+const flow=(a,b,y,k='muted')=>arrow(a,y,b,y,k,2.1);
+const dot=(x,y,k='text')=>circle(x,y,3.5,k,k,1);
+function box(x,y,w,label,k='a',den=''){
+ const h=den?55:40;
+ let g=rect(x,y-h/2,w,h,k,.09,6)+`<rect x="${x}" y="${y-h/2}" width="${w}" height="${h}" rx="6" fill="none" stroke="${color(k)}" stroke-width="1.65"/>`;
+ if(den)g+=tag(x+w/2,y-7,label,k,'big')+line(x+10,y,x+w-10,y,k,1.2)+tag(x+w/2,y+18,den,k,'big');
+ else g+=tag(x+w/2,y+5,label,k,'big');
+ return g;
+}
+function sumNode(x,y,sign='−',above=false){
+ return circle(x,y,14,'muted','plot',1.75)+tag(x,y+5,'Σ','text','big')+tag(x-23,y-8,'+','text','symbol')+tag(x+15,y+(above?-18:27),sign,sign==='−'?'b':'text','symbol');
+}
+function single(n,d,left='R',right='Y',desc='Equivalent block',foot=''){
+ return tag(195,35,desc,'muted','big')+tag(17,105,left,'b','big')+flow(33,100,105)+box(105,100,180,n,'a',d)+flow(285,355,100)+tag(372,105,right,'a','big')+tag(195,170,foot,'muted','hint');
+}
+function arrowLabel(x,y,t,k='muted'){return tag(x,y,t,k,'big')}
+function motorDisplay(t){
+ const angle=s.out==='angle',w=sim.w(t),theta=sim.theta(t);
+ if(step===2)return single('1.25',angle?'s(0.5s + 1)':'0.5s + 1','V',angle?'Θ':'Ω',angle?'Voltage to position':'Voltage to speed',angle?'The extra 1/s accumulates speed.':'The time constant is 0.50 s.');
+ let g=tag(16,72,'V','b','big')+flow(30,51,67);
+ if(step===0){
+  g+=tag(186,23,'Current drives the rotor','text','big');
+  g+=box(51,67,77,'Circuit','c')+flow(128,175,67)+tag(152,55,'i','c','big')+box(175,67,73,'Rotor','a');
+  g+=dot(264,67)+wire(264,67,264,137)+flow(264,213,137)+box(132,137,81,'Ke ω','b')+wire(132,137,90,137)+arrow(90,137,90,87,'b');
+  g+=tag(106,106,'−','b','symbol')+tag(151,185,'Speed creates back EMF.','muted');
+ }else{
+  g+=tag(177,21,'Substitute i = (V − Ke ω) / R','text','big');
+  g+=box(51,67,197,'Kt','a','RJs + RB + Kt Ke')+tag(141,136,'Current is now inside the block.','muted');
+  g+=tag(141,165,angle?'θ = '+fmt(theta)+' rad':'ω = '+fmt(w)+' rad/s','a','big');
+ }
+ if(angle)g+=flow(248,297,67)+tag(271,53,'Ω','a','big')+box(297,67,49,'1/s','d')+flow(346,365,67)+tag(378,72,'Θ','d','big');
+ else g+=flow(248,352,67)+tag(369,72,'Ω','a','big');
+ g+=circle(327,145,33,'a','plot',2.3);
+ for(let i=0;i<12;i++){const a=pi*i/6;g+=line(327+25*cos(a),145-25*sin(a),327+30*cos(a),145-30*sin(a),'axis',1.55)}
+ g+=line(327,145,327+24*cos(theta),145-24*sin(theta),'a',3.8)+circle(327,145,5,'a');
+ g+=tag(327,199,angle?'Angle θ':'Rotor','a');
+ return g;
+}
+function paths(t){
+ const a=val(s.a),b=val(s.b),series=s.mode==='series',minus=s.mode==='sub';
+ if(step===1)return single(series?val(s.a*s.b):`${a} ${minus?'−':'+'} ${b}(s + 1)`,'s + 1','R','Y',series?'A × B':minus?'A − B':'A + B','The same input still gives the same output.');
+ let g=tag(14,109,'R','b','big')+tag(376,109,'Y','a','big');
+ if(series){
+  g+=flow(28,68,104)+box(68,104,102,a,'c','s + 1')+flow(170,244,104)+box(244,104,61,b,'b')+flow(305,359,104);
+  g+=tag(119,56,'A','c','big')+tag(275,56,'B','b','big')+tag(208,86,fmt(sim.f(t)),'c','big');
+  g+=tag(195,166,'Output of A becomes the input to B.','muted');
+ }else{
+  g+=flow(28,55,104)+dot(55,104)+wire(55,104,55,52)+flow(55,117,52)+box(117,52,106,a,'c','s + 1')+wire(223,52,309,52)+arrow(309,52,309,90,'c');
+  g+=wire(55,104,55,160)+flow(55,117,160)+box(117,160,106,b,'b')+wire(223,160,309,160)+arrow(309,160,309,118,'b');
+  g+=circle(309,104,14,'muted','plot')+tag(309,109,'Σ','text','big')+tag(328,86,'+','c','symbol')+tag(328,131,minus?'−':'+','b','symbol')+flow(323,359,104);
+  g+=tag(266,40,fmt(sim.f(t)),'c','big')+tag(266,150,fmt(s.b),'b','big')+tag(195,201,'Both paths receive R = 1.','muted');
+ }
+ return g;
+}
+function loopScene(t){
+ const k=val(s.k),D=val(s.D),dk=val(s.D*s.k,3),y=sim.y(t);
+ if(step===2)return single(k,`s + ${val(1+s.D*s.k,3)}`,'R','Y','Y / R = P / (1 + PD)','The sensor stays in the denominator.');
+ const moved=step===1,x=moved?139:75;
+ let g=tag(14,77,'R','b','big')+flow(27,moved?43:x-14,72);
+ if(moved)g+=box(43,72,57,'1/D','b')+flow(100,125,72);
+ g+=sumNode(x,72)+flow(x+14,193,72)+box(193,72,114,moved?dk:k,'a','s + 1')+flow(307,360,72)+tag(374,77,'Y','a','big');
+ g+=dot(331,72)+wire(331,72,331,158);
+ if(!moved)g+=flow(331,246,158)+box(149,158,97,'D = '+D,'c')+wire(149,158,x,158);
+ else g+=flow(331,217,158)+wire(217,158,x,158);
+ g+=arrow(x,158,x,86,'c')+tag(moved?173:141,59,moved?'E/D':'E','b','big')+tag(250,28,moved?'PD':'P','a','big');
+ g+=tag(196,200,moved?'Unity return path carries Y.':'Measurement DY = '+fmt(s.D*y),'c');
+ return g;
+}
+function junctionScene(){
+ let g=line(12,105,378,105,'grid',1.6,'5 5');
+ for(const row of [0,1]){
+  const y=row?146:49,k=row?'b':'a',name=row?'Moved':'Original';
+  g+=tag(12,y-28,name,'muted','hint','start')+tag(22,y+5,'2','d','big');
+  if(sim.pick){
+   g+=flow(39,129,y)+box(129,y,93,'G = '+val(s.g),'a')+flow(222,343,y)+tag(361,y+5,'Y','text','big');
+   const cx=row?254:84;
+   g+=dot(cx,y)+wire(cx,y,cx,y+37);
+   if(row)g+=flow(cx,281,y+37)+box(281,y+37,60,s.fix==='one'?'1':s.fix==='times'?'G':'1/G','b')+flow(341,354,y+37);
+   else g+=flow(cx,354,y+37);
+   g+=tag(370,y+42,'Z',k,'big');
+  }else{
+   const sum=row?284:94;
+   if(row)g+=flow(39,129,y)+box(129,y,88,'G = '+val(s.g),'a')+flow(217,270,y);
+   else g+=flow(39,80,y)+flow(108,152,y)+box(152,y,88,'G = '+val(s.g),'a');
+   g+=sumNode(sum,y,'+')+flow(row?298:240,350,y)+tag(368,y+5,'Y',k,'big');
+   if(!row)g+=tag(45,89,'1','c','big')+wire(57,85,94,85)+arrow(94,85,94,63,'c');
+   else g+=tag(110,195,'1','c','big')+flow(124,165,190)+box(165,190,58,s.fix==='one'?'1':s.fix==='times'?'G':'1/G','b')+wire(223,190,284,190)+arrow(284,190,284,160,'c');
+  }
+ }
+ return g;
+}
+function integratorScene(t){
+ const A=val(s.A),B=val(s.B);
+ if(step===4)return single('1 + Bs','s + A','U','Y','Separate the direct path',`B = ${B}     ·     remainder = ${val(1-s.A*s.B,4)}`);
+ if(step===3)return single('1 + Bs','s + A','U','Y','Add with a shared denominator','Y = X + BsX');
+ const inner=step<2;
+ let g=tag(14,114,'U','b','big')+tag(375,114,'Y','a','big');
+ if(inner){
+  g+=flow(28,52,109)+sumNode(66,109)+flow(80,141,109)+box(141,109,73,'1','a','s')+flow(214,303,109);
+  g+=dot(239,109)+wire(239,109,239,181)+flow(239,177,181)+box(111,181,66,'A','c')+wire(111,181,66,181)+arrow(66,181,66,123,'c');
+  g+=tag(111,95,'E','b','big')+tag(266,96,'X','a','big');
+ }else{
+  g+=flow(28,78,109)+box(78,109,105,'1','a','s + A')+flow(183,303,109)+dot(222,109)+tag(251,96,'X','a','big');
+  g+=tag(190,178,`X(t) = ${fmt(sim.x(t),3)}`,'a','big');
+ }
+ const branch=step===0?105:step===1?239:222,start=step===0?177:255;
+ g+=dot(branch,109)+wire(branch,109,branch,39)+flow(branch,start,39)+box(start,39,49,step?'Bs':'B','b')+wire(start+49,39,317,39)+arrow(317,39,317,95,'b');
+ g+=sumNode(317,109,'+',true)+flow(331,358,109);
+ if(step>0)g+=tag(116,43,'E = sX','b','big');
+ return g;
+}
+function fullLoop(){
+ if(step===4){
+  const X=r=>231+57*r,Y=i=>103-40*i;
+  let g=flow(26,361,103)+arrow(231,194,231,12,'muted')+tag(355,122,'Re')+tag(248,17,'Im');
+  g+=wire(X(-1),Y(sqrt(3)),X(-1),Y(-sqrt(3)),'grid','4 4')+circle(X(-2),Y(0),8,'c','plot',3)+tag(X(-2),Y(0)+26,'−2','c','big');
+  for(const sign of [-1,1]){
+   const x=X(-1),y=Y(sign*sqrt(3));
+   g+=line(x-6,y-6,x+6,y+6,'a',3)+line(x+6,y-6,x-6,y+6,'a',3)+tag(x-17,y+5,sign>0?'−1 + j√3':'−1 − j√3','a','big','end');
+  }
+  return g+tag(304,57,'×  Pole','a','big')+tag(304,82,'○  Zero','c','big');
+ }
+ if(step===3)return single('2s + 4','s² + 2s + 4','R','Y','The closed-loop block','Keep the numerator when you close the loop.');
+ let g=tag(13,102,'R','b','big')+flow(26,42,97)+sumNode(56,97)+flow(70,97,97)+tag(375,102,'Y','a','big');
+ if(step===0){
+  g+=dot(97,97)+wire(97,97,97,34)+flow(97,143,34)+box(143,34,55,'2','b')+wire(198,34,239,34)+arrow(239,34,239,83,'b');
+  g+=flow(97,143,97)+box(143,97,55,'4','c','s')+flow(198,225,97)+sumNode(239,97,'+',true)+flow(253,274,97)+box(274,97,51,'1','a','s')+flow(325,357,97);
+ }else if(step===1){
+  g+=flow(97,119,97)+box(119,97,102,'2s + 4','c','s')+flow(221,260,97)+box(260,97,65,'1','a','s')+flow(325,357,97);
+ }else g+=flow(97,138,97)+box(138,97,128,'2s + 4','a','s²')+flow(266,357,97);
+ g+=dot(341,97)+wire(341,97,341,173)+flow(341,191,173)+wire(191,173,56,173)+arrow(56,173,56,111,'muted')+tag(194,198,'Negative unity feedback');
+ return g;
+}
+function heatScene(){
+ const furnace=idx===7,closed=furnace||s.closed,C=furnace?10:s.C,G=furnace?sim.G:1+s.drift/100,D=furnace?sim.D:1;
+ let g=tag(13,83,'R','b','big')+flow(26,closed?45:110,78)+box(110,78,79,`C = ${val(C)}`,'d')+flow(189,223,78)+box(223,78,88,`G = ${val(G,3)}`,furnace&&s.fault==='sensor'?'a':'b')+flow(311,356,78)+tag(373,83,'Y','a','big');
+ g+=tag(150,42,'Controller')+tag(267,42,furnace?'Heater':'Plant');
+ if(closed){
+  g+=sumNode(59,78)+flow(73,110,78)+dot(332,78)+wire(332,78,332,159);
+  if(furnace)g+=flow(332,255,159)+box(137,159,118,'D = '+val(D,3),s.fault==='sensor'?'b':'c')+wire(137,159,59,159);
+  else g+=flow(332,185,159)+wire(185,159,59,159);
+  g+=arrow(59,159,59,92,'c')+tag(195,199,furnace?'Sensor returns '+fmt(sim.reading)+' V':'Unity sensor returns Y','c');
+ }else g+=tag(195,161,'No return path. H = CG.','muted','big');
+ return g;
+}
+function phasorScene(t){
+ const p=phasors(t),amp=hypot(p.re,p.im),sc=73/amp,cx=172,cy=102;
+ const point=v=>[cx+v[0]*sc,cy-v[1]*sc],u=point(p.rotating),v=point(p.total);
+ let g=wire(35,cy,316,cy)+wire(cx,15,cx,192)+tag(330,107,'Re')+tag(187,16,'Im')+circle(cx,cy,73,'grid','none',1.3);
+ g+=arrow(cx,cy,u[0],u[1],'b',2.7)+wire(u[0],u[1],v[0],v[1],'c','5 3')+circle(u[0],u[1],4,'b');
+ if(hypot(cx-v[0],cy-v[1])>5)g+=arrow(cx,cy,v[0],v[1],'a',2.6);
+ g+=circle(v[0],v[1],4,'a','a')+(s.part==='re'?wire(v[0],v[1],v[0],cy,'a','3 3'):wire(v[0],v[1],cx,v[1],'a','3 3'));
+ return g+tag(329,36,'Rotating','b','hint')+tag(329,55,'+ Fading','c','hint')+tag(329,74,'= Total','a','hint');
+}
+function stage(t){
+ const scene=[motorDisplay,paths,loopScene,junctionScene,integratorScene,fullLoop,heatScene,heatScene,phasorScene,examScene][idx];
+ put('stage',scene(t));
+}
+function examScene(t){
+ if(!step)return single('K','τs + 1','V','Ω','Motor speed from a voltage step',`V(s) = ${val(s.V)}/s     ·     τ = ${val(s.tau)} s`);
+ if(step===1)return single(val(s.V*s.K),'s(τs + 1)','1','Ω','Response from rest',`Ω(s) = ${val(s.V*s.K)}/s − ${val(s.V*s.K)}/(s + 1/τ)`);
+ return tag(63,47,'From input','a','big')+box(124,42,126,'Forced speed','a')+wire(250,42,300,42)+arrow(300,42,300,94,'a')+tag(63,173,'From start','c','big')+box(124,168,126,'Initial motion','c')+wire(250,168,300,168)+arrow(300,168,300,122,'c')+circle(300,108,14,'muted')+tag(300,113,'Σ','text','big')+flow(314,359,108)+tag(374,113,'ω','a','big')+tag(180,110,fmt(sim.w(t))+' rad/s','a','big');
+}
+function gauge(){
+ const node=$('chart'),W=node.clientWidth||340,H=node.clientHeight||238;
+ node.setAttribute('viewBox',`0 0 ${W} ${H}`);
+ let g='';
+ if(idx===3){
+  const upper=max(sim.ref,sim.got,2)*1.16;
+  const l=17,r=W-17,scale=x=>(r-l)*x/upper;
+  const target=l+scale(sim.ref);
+  g+=line(target,38,target,H-49,'axis',1.5,'4 4');
+  for(const [i,k,name,v] of [[0,'a','Original',sim.ref],[1,'b','After move',sim.got]]){
+   const y=H*(i ? .59 : .25);
+   g+=tag(l,y-12,name,k,'big','start')+tag(r,y-12,val(v,3),k,'big','end')+rect(l,y,r-l,17,'grid',1,4)+rect(l,y,scale(v),17,k,.88,4);
+  }
+  g+=tag(W/2,H-17,sim.ok?'✓  Both signals match':'Difference = '+signed(sim.got-sim.ref,3),sim.ok?'a':'b','big');
+  $('chartName').textContent=sim.pick?'Copied signal Z':'Output Y';put('legend','R = 2'+(sim.pick?'':' · Added input = 1'));
+  node.setAttribute('aria-label',`Original ${fmt(sim.ref)}, moved ${fmt(sim.got)}`);
+ }else{
+  const l=45,r=W-35,t=42,btm=H-40,x=u=>l+(u-75)/50*(r-l);
+  $('chartName').textContent='Temperature (°C)';put('legend',key('Actual','a')+key('Estimate','b','dash'));
+  for(const n of [80,90,100,110,120]){
+   g+=line(x(n),t,x(n),btm,n===100?'axis':'grid',n===100?1.7:1,n===100?'4 3':'')+tag(x(n),btm+17,n,'muted');
+  }
+  g+=tag(x(100),21,'Baseline 100 °C','muted','big');
+  for(const [v,y,k,label] of [[sim.actual,t+(btm-t)*.31,'a','Actual'],[100+sim.estimate,t+(btm-t)*.79,'b','Estimate']]){
+   g+=line(l,y,r,y,'grid',4)+line(x(100),y,x(v),y,k,4,k==='b'?'5 4':'')+circle(x(v),y,5.5,k,k==='b'?'plot':'a');
+   const point=clamp(x(v),72,W-72);
+   g+=tag(point,y-14,label+' '+fmt(v)+'°',k,'big');
+  }
+  g+=tag(W/2,H-3,'Fixed command · 100 V','muted');
+  node.setAttribute('aria-label',`Actual ${fmt(sim.actual)} degrees, local estimate ${fmt(100+sim.estimate)} degrees. Baseline 100 degrees.`);
+ }
+ node.innerHTML=g;
+}
+function drawChart(){
+ $('timeline').hidden=isStatic();$('chart').classList.toggle('static',isStatic());
+ if(isStatic()){stage(0);live(0);if(idx!==6){gauge();return}}
+ const z=sim,S=idx===6,x0=S?-35:0,x1=z.duration;
+ $('chartName').textContent=z.title+(!S&&z.unit?' ('+z.unit+')':'');
+ put('legend',z.curves.map(c=>key(c.name,c.key,c.style)).join(''));
+ let lo=0,hi=0;
+ for(const c of z.curves)for(let j=0;j<=600;j++){const v=c.f(x0+(x1-x0)*j/600);lo=min(lo,v);hi=max(hi,v)}
+ const pad=max((hi-lo)*.13,.001);lo-=pad*.73;hi+=pad;
+ const box=chartBox=graphBox('chart',x0,x1,lo,hi,41,17,15,37);
+ const {X,Y,W,H,l,t,end,btm,w,h}=box;
+ let g='';
+ for(const a of ticks(x0,x1,steps(x0,x1,max(3.8,w/49))))g+=line(X(a),t,X(a),btm,a===0?'axis':'grid')+txt(X(a),btm+16,val(a));
+ for(const a of ticks(lo,hi,steps(lo,hi,max(4,h/30))))g+=line(l,Y(a),end,Y(a),a===0?'axis':'grid')+txt(l-6,Y(a)+4,val(a,3),'muted','end');
+ g+=txt(end,H-3,S?'Plant change (%)':'Time (s)','muted','end');
+ for(const c of z.curves.slice().reverse())g+=poly(c.f,box,c.key,c.style?2.15:2.8,c.style==='dash'?'7 5':c.style==='dot'?'2 5':'',max(650,Math.ceil(w)));
+ if(idx===0&&s.out==='speed'||idx===9){
+  const x=X(idx===0 ? .5 : s.tau),y=Y(z.w(idx===0 ? .5 : s.tau));
+  g+=line(x,t,x,btm,'c',1.5,'4 4')+circle(x,y,4,'c')+txt(x+9,y-10,'τ','c','start','label');
+ }
+ if(idx===5){
+  const x=X(z.peak),y=Y(z.y(z.peak));g+=circle(x,y,4,'a')+txt(x+10,y-4,'Peak','a','start','label');
+ }
+ if(idx===4){
+  const y=Y(s.B);g+=circle(l,y,4,'a')+txt(l+7,clamp(y-11,t+9,btm-4),'B','a','start','label');
+ }
+ if(S){
+  const x=X(s.drift);g+=line(x,t,x,btm,'muted',1.2,'4 5')+circle(x,Y(z.estimate(s.drift)),6,'b')+circle(x,Y(z.exact(s.drift)),3.3,'a','a');
+ }
+ put('chart',g+'<g id="cursor"></g>');
+ $('chart').setAttribute('aria-label',S?`For ${val(s.drift)}% plant change, exact change ${changePct(z.exact(s.drift))}, estimate ${changePct(z.estimate(s.drift))}`:z.curves.map(c=>c.name+' at 0⁺ is '+fmt(c.f(0))+', at '+fmt(x1)+' seconds is '+fmt(c.f(x1))+' '+z.unit).join('. '));
+ if(!S)cursorAt(ratio);
+}
+function cursorAt(p){
+ if(isStatic())return;
+ ratio=clamp(p,0,1);const time=ratio*sim.duration,v=sim.curves[0].f(time),{X,Y,t,btm}=chartBox,x=X(time);
+ let g=line(x,t,x,btm,'text',1.2,'3 4','opacity=".72"');
+ for(const c of sim.curves.slice().reverse())g+=circle(x,Y(c.f(time)),4.4,'plot',c.key,1.6);
+ put('cursor',g);$('scrub').value=Math.round(ratio*1000);
+ $('scrub').setAttribute('aria-valuetext',`${fmt(time,3)} seconds, ${sim.title} ${fmt(v,3)} ${sim.unit}`);
+ put('read',`${fmt(time,3)} s &nbsp;<b>${fmt(v,3)} ${sim.unit}</b>`);
+ stage(time);live(time);
+}
+function live(t){
+ const z=sim;
+ let row='';
+ if(idx===0){
+  const w=z.w(t),current=(s.V-.4*w)/2;
+  row=metric('Applied voltage',val(s.V)+' V','Input step','b')+metric('Current',fmt(current)+' A','(V − Ke ω) / R','c')+metric('Shaft speed',fmt(w)+' rad/s','Output Ω',s.out==='speed'?'a':'text')+metric('Position',fmt(z.theta(t))+' rad','Output Θ',s.out==='angle'?'a':'text');
+ }else if(idx===1){
+  row=metric('Path A',fmt(z.f(t)),'At the cursor','c')+metric('Path B',fmt(s.mode==='series'?s.b*z.f(t):s.b),s.mode==='series'?'Second block output':'Before the summer','b')+metric('Output Y',fmt(z.y(t)),'At the cursor','a')+metric('Final output',val(z.final),'After the transient');
+ }else if(idx===2){
+  row=metric('Command R','1','Unit step')+metric('Error E',fmt(1-s.D*z.y(t),3),'R − DY','b')+metric('Sensor DY',fmt(s.D*z.y(t),3),'Returned signal','c')+metric('Actual Y',fmt(z.y(t),3),'Physical output','a');
+ }else if(idx===3){
+  row=metric('Block gain G',val(s.g),'Main path')+metric('Branch factor',val(z.factor,3),'After the move','b')+metric('Original',val(z.ref,3),'Target value')+metric('New signal',val(z.got,3),z.ok?'Match':'Adjust the factor',z.ok?'a':'b');
+ }else if(idx===4){
+  row=metric('Immediate Y(0⁺)',val(s.B,3),'Direct part B','b')+metric('Integrator X',fmt(z.x(t),3),'At the cursor','c')+metric('Output Y',fmt(z.y(t),3),'At the cursor','a')+metric('Final Y',fmt(z.final,3),'1 / A');
+ }else if(idx===5){
+  row=metric('Input R','1','Unit step')+metric('Output Y',fmt(z.y(t),3),'At the cursor','a')+metric('Overshoot',fmt((z.y(z.peak)-1)*100,1)+'%','Full loop','b')+(s.compare?metric('No-zero peak',fmt(1+exp(-pi/sqrt(3)),3),'Same denominator','c'):metric('Peak time',sec(z.peak),'Full loop'));
+ }else if(idx===6){
+  row=metric('Baseline H',fmt(z.base,3),'G = 1')+metric('Sensitivity',fmt(z.sens,3),'Local slope')+metric('Predicted ΔH',changePct(z.estimate(s.drift)),'Using the slope','b')+metric('Exact ΔH',changePct(z.exact(s.drift)),'From the new gain','a');
+ }else if(idx===7){
+  row=metric('Measured voltage',fmt(z.reading)+' V','D × Y','c')+metric('Actual temperature',fmt(z.actual)+' °C','Physical output','a')+metric('Predicted change',changePct(z.estimate),'Local estimate','b')+metric('Exact change',changePct(z.diff),'From 100 °C','a');
+ }else if(idx===8){
+  const p=phasors(t),i=s.part==='re'?0:1;
+  row=metric('Rotating part',fmt(p.rotating[i],3),'Steady component','b')+metric('Fading part',fmt(p.transient[i],3),'Transient','c')+metric('Total',fmt(p.total[i],3),i?'Imaginary part':'Real part','a')+metric('Steady amplitude',fmt(hypot(p.re,p.im),3),'Length of the arrow');
+ }else{
+  row=metric('Input step',val(s.V)+' V','At t = 0','b')+metric('Initial speed',val(s.w0)+' rad/s','ω₀','c')+metric('Current speed',fmt(z.w(t))+' rad/s','At the cursor','a')+metric('Gap closed',fmt(100*(1-exp(-t/s.tau)),2)+'%','Since startup');
+ }
+ put('metrics',row);
+}
+function pause(){
+ playing=false;cancelAnimationFrame(frame);$('play').textContent='▶ Play';
+}
+function play(){
+ if(playing){pause();return}
+ if(ratio>.999)ratio=0;
+ const from=performance.now(),start=ratio;
+ playing=true;$('play').textContent='Ⅱ Pause';
+ function tick(now){
+  cursorAt(start+(now-from)/(1000*clamp(sim.duration,4,14)));
+  if(ratio>=1)pause();else if(playing)frame=requestAnimationFrame(tick);
+ }
+ frame=requestAnimationFrame(tick);
+}
+function pointer(id,fn){
+ const node=$(id);let active=null;
+ const get=e=>{const b=node.getBoundingClientRect();fn(e.clientX-b.left,e.clientY-b.top)};
+ node.addEventListener('pointerdown',e=>{
+  if(isStatic()||!e.isPrimary||e.button!==0||node.dataset.drag==='no')return;
+  if(e.pointerType==='mouse')e.preventDefault();
+  active=e.pointerId;node.setPointerCapture(active);pause();get(e);
+ });
+ node.addEventListener('pointermove',e=>{if(e.pointerId===active)get(e)});
+ node.addEventListener('lostpointercapture',()=>{active=null});
+}
+pointer('chart',x=>cursorAt((x-chartBox.l)/chartBox.w));
+function teach(){
+ const z=sim,l=lessons[idx];
+ let title='',tagline='',formula='',caption='',more='',math='',steps=[],heading='';
+ const strip=t=>'<div class="row">'+t+'</div>';
+ if(idx===0){
+  const position=s.out==='angle';
+  title=['Physical motor','Current eliminated','Equivalent block'][step];tagline='Start at rest';
+  formula=step===0?'V − Ke ω = Ri':step===1?'RJω̇ + (RB + Kt Ke)ω = Kt V':(position?'Θ(s)':'Ω(s)')+' / V(s) = '+frac('1.25',position?'s(0.5s + 1)':'0.5s + 1');
+  steps=['Voltage creates current. Current turns the rotor. The rotor feeds an opposing voltage back to the circuit.','Replace current in the torque equation with (V − Ke ω)/R. Now only speed and applied voltage remain.','Turn a time derivative into multiplication by s, then divide output by input. Change the output to see what changes in the block.'];
+  caption=position?'Angle adds up speed over time. Once speed settles, the angle keeps increasing at a steady rate.':'The motor approaches <b>'+fmt(z.final)+' rad/s</b>. The time constant τ = 0.50 s is the time to reach about 63% of that speed.';
+  more=strip('<span>Input <b>V(s)</b></span><span>→</span><span>System <b>G(s)</b></span><span>→</span><span>Output <b>Y(s) = G(s)V(s)</b></span>');
+  heading='From two balances to one ratio';
+  math=block('1 · Remove the internal signal',`<p>Use the fast electrical approximation from Module 02. Set inductance L = 0 and external load torque to zero. R = 2 Ω, J = 0.08 kg·m², B = 0.08 N·m·s/rad, Kt = 0.4 N·m/A and Ke = 0.4 V·s/rad.</p>${eq('i = (V − Ke ω)/R<br>Jω̇ = Kt i − Bω')}<p>Substitute i, multiply by R and collect speed terms.</p>${eq('RJω̇ + (RB + Kt Ke)ω = Kt V<br>0.16ω̇ + 0.32ω = 0.4V')}`)+
+  block('2 · Transform, then divide',`<p>The Laplace transform rewrites a time signal as a function of s. With zero starting speed, ω̇ becomes sΩ(s). Divide through by 0.32.</p>${eq('(0.5s + 1)Ω(s) = 1.25V(s)<br>Ω(s)/V(s) = 1.25/(0.5s + 1)')}<p>Because θ̇ = ω, position is Θ(s) = Ω(s)/s from zero starting angle. For this ${val(s.V)} V step, V(s) = ${val(s.V)}/s. Multiply the chosen block by that input to get the output.</p>`);
+ }else if(idx===1){
+  const series=s.mode==='series',sign=s.mode==='sub'?'−':'+',a=val(s.a),b=val(s.b);
+  title=step?'One equivalent block':series?'Series connection':'Parallel connection';tagline='R = 1';
+  formula=step?(series?'Y/R = '+frac(val(s.a*s.b),'s + 1'):'Y/R = '+frac(`${a} ${sign} ${b}(s + 1)`,'s + 1')):series?'Y = B(A R)':`Y = A R ${sign} B R`;
+  steps=[series?'The output of A goes directly into B. Follow the two arrows from left to right.':'A filled dot copies R to both paths. Read the + or − at each input to the summer.',series?'Factor out R. The replacement block is BA. Both the starting value and final value stay the same.':`Factor out R. The replacement block is A ${sign} B. The direct path is still present inside the fraction.`];
+  caption=series?'The first block needs time to respond, so Y starts at zero. Multiplying by b changes its size.':`Path B sees the input directly. The output jumps to <b>${val(z.y(0))}</b> before path A has time to respond. It approaches <b>${val(z.final)}</b>.`;
+  more=strip(`<span>A = <b>${a}/(s + 1)</b></span><span>B = <b>${b}</b></span><span>Rule <b>${series?'multiply':'combine using the signs'}</b></span>`);
+  heading='Factor out the shared input';
+  math=block('Series',`<p>Call the intermediate signal X. Substitute X into the second block.</p>${eq(`X = AR &nbsp; Y = BX<br>Y = B(AR)<br>Y/R = BA = ${val(s.a*s.b)}/(s + 1)`)}<p>Both blocks act on the signal in sequence.</p>`)+block('Parallel',`<p>The branch outputs are AR and BR. Add or subtract them at the summer.</p>${eq(`Y/R = A ± B<br>= ${a}/(s + 1) ± ${b}<br>= [${a} ± ${b}(s + 1)]/(s + 1)`)}<p>For the unit step used here, R(s) = 1/s. The time response of A alone is ${a}(1 − e<sup>−t</sup>).</p>`);
+ }else if(idx===2){
+  title=['Negative feedback','Unity feedback','Closed-loop block'][step];tagline='R = 1';
+  formula=['E = R − DY','Y = PD(R/D − Y)','Y/R = '+frac('P','1 + PD')][step];
+  steps=['Write Y = PE and E = R − DY. The sensor gain belongs on the return path.','Factor D out of R − DY. Multiply P by D and put 1/D before the summer. Both changes are needed.','Move −PDY to the left side. Then Y + PDY = PR. Factoring out Y produces the plus sign.'];
+  caption=`The actual output approaches <b>${fmt(z.final,3)}</b>. The sensor reports <b>${fmt(z.final*s.D,3)}</b>. `+(s.D===1?'The curves coincide because D = 1.':'Closing the loop makes the measurement follow the command. A miscalibrated sensor can leave the actual value far away.');
+  more=strip(`<span>Forward <b>P = ${val(s.k)}/(s + 1)</b></span><span>Loop <b>PD = ${val(s.k*s.D,3)}/(s + 1)</b></span>`);
+  heading='Solve the feedback equation';
+  math=block('1 · Bring Y to one side',`${eq('Y = P(R − DY)<br>Y = PR − PDY<br>(1 + PD)Y = PR')}<p>The loop is negative because the summer subtracts the measurement. Moving that term to the left changes its sign.</p>`)+block('2 · Substitute the forward block',`${eq(`Y/R = P/(1 + PD)<br>= ${val(s.k)}/(s + 1 + ${val(s.k*s.D,3)})<br>= ${val(s.k)}/(s + ${val(1+s.k*s.D,3)})`)}<p>These poles are on the left, so the final output to a unit step equals the block evaluated at s = 0. Here that is ${fmt(z.final,3)}.</p>`);
+ }else if(idx===3){
+  title=z.pick?'Copy a signal':'Move an addition';tagline='Top → bottom';
+  formula=z.pick?'Z before = R':'Y before = G(R + 1)';
+  caption=z.ok?(z.pick?'The new tap sees GR. Dividing by G recovers R. The main output Y stays untouched.':'Both inputs used to pass through G. The extra input must still get that gain, even after the summer moves.'):(z.pick?'Moving the tap to the right gives it a larger value. Choose a factor that undoes the gain.':'The added input used to go through G too. It now needs its own copy of that gain.');
+  more=strip(`<span>Check <b>${z.pick?'Z':'Y'}</b></span><span>Before <b>${z.pick?'2':val(s.g)+' × (2 + 1)'}</b></span><span>After <b>${z.pick?'2 × '+val(s.g)+' × '+val(z.factor,3):'2 × '+val(s.g)+' + '+val(z.factor,3)}</b></span>`);
+  heading='Keep every affected signal unchanged';
+  math=block('A tap moves downstream',`<p>A tap copies a signal without consuming it. If it moves past G, its new input is already multiplied by G.</p>${eq('Original Z = R<br>Moved Z = (1/G)(GR) = R')}<p>Moving the tap upstream instead requires G. These algebraic moves assume the needed inverse exists.</p>`)+block('A summer moves downstream',`<p>When G follows a summer, it acts on both inputs. Call the extra input U.</p>${eq('G(R + U) = GR + GU')}<p>After moving the summer, give U its own G. Moving in the reverse direction requires 1/G on U. Preserve any minus sign.</p>`);
+ }else if(idx===4){
+  title=['Original diagram','Equivalent tap','Inner loop reduced','Two paths combined','Direct term exposed'][step];tagline='Unit step U';
+  formula=['X = E/s  ·  Y = X + BE','Y = X + BsX','X/U = '+frac('1','s + A'),'Y/U = '+frac('1 + Bs','s + A'),'Y/U = B + '+frac('1 − AB','s + A')][step];
+  steps=['The lower path feeds AX back to the input. The upper path takes E directly to the output through B.','Move the tap downstream of 1/s. Since X = E/s, replace E by sX. The copied branch now needs Bs.','Use negative feedback. Divide 1/s by (1 + A/s), then multiply top and bottom by s.','Factor X out of X + BsX, then substitute X = U/(s + A).','Divide the leading terms Bs and s to get B. Subtract B(s + A) from the numerator. The remainder is 1 − AB.'];
+  caption=abs(1-s.A*s.B)<1e-10?'The remainder vanishes. The output jumps straight to B. The integrator still changes inside the system.':`The step starts at <b>B = ${val(s.B,3)}</b> and ends at <b>1/A = ${fmt(1/s.A,3)}</b>. The bypass changes the start. The feedback gain sets the final level.`;
+  more=strip(`<span>Quotient <b>${val(s.B,3)}</b></span><span>Remainder <b>1 − ${val(s.A)} × ${val(s.B,4)} ≈ ${val(1-s.A*s.B,4)}</b></span>`);
+  heading='Check the reduction with equations';
+  math=block('1 · Solve without moving the dot',`${eq('E = U − AX &nbsp; X = E/s<br>sX = U − AX<br>X/U = 1/(s + A)')}<p>The output adds the upper branch BE. Substitute E = sX.</p>${eq('Y = (1 + Bs)X<br>Y/U = (1 + Bs)/(s + A)')}<p>The Bs block is a diagram identity here. You can implement the original bypass directly.</p>`)+block('2 · Read the quotient',`<p>For nonzero B the numerator and denominator have equal degree. This is a <b>proper</b> transfer function with a direct term. Long division separates that term.</p>${eq('1 + Bs = B(s + A) + (1 − AB)<br>Y/U = B + (1 − AB)/(s + A)')}<p>For a unit step, U = 1/s. The response is</p>${eq(`y(t) = 1/A + (B − 1/A)e<sup>−At</sup><br>≈ ${fmt(1/s.A,3)} + (${fmt(s.B-1/s.A,3)})e<sup>−${val(s.A)}t</sup>`)}`);
+ }else if(idx===5){
+  title=['Outer loop','One parallel block','Forward path P','Closed-loop T','Pole and zero map'][step];tagline=step===4?'s-plane':'R = 1';
+  formula=['E = R − Y','2 + 4/s = '+frac('2s + 4','s'),'P = '+frac('2s + 4','s²'),'T = '+frac('2s + 4','s² + 2s + 4'),'s² + 2s + 4 = (s + 1)² + 3'][step];
+  steps=['The first dot copies the same error. Both inputs to the second summer are positive. Leave the big outer loop in place.','Write 2 as 2s/s. Add the numerators to get 2s + 4.','Multiply by the remaining 1/s. The denominator becomes s².','Use T = P/(1 + P). Multiply both parts by s² to clear the nested fraction.','Solve the numerator for the zero and the denominator for the two poles. Compare the curve with the zero removed.'];
+  caption=s.compare?'Both curves end at 1. Adding the zero at −2 raises the peak from <b>1.163</b> to <b>'+fmt(z.y(z.peak),3)+'</b>. The poles are identical.':'The output stays the same through the reduction. At the last step you can read the pole locations directly from the quadratic.';
+  more=strip('<span><b>Continue in Module 04</b></span><span>Choose Add a zero → Module 03 example to move this zero.</span>');
+  heading='From the loop to a pole pair';
+  math=block('1 · Close the loop',`${eq('P = (2 + 4/s)(1/s)<br>T = (2s + 4)/(s² + 2s + 4)')}<p>Set the numerator to zero to get s = −2. Complete the square downstairs.</p>${eq('(s + 1)² = −3<br>poles = −1 ± j√3')}<p>Here j² = −1. The two roots have the same real part and opposite imaginary parts.</p>`)+block('2 · Compare equal final values',`<p>Keep the denominator. Replace the numerator by 4 to remove the zero while keeping T(0) = 1.</p>${eq('T₀ = 4/(s² + 2s + 4)<br>T = (1 + s/2)T₀')}<p>The full step adds half the slope of the zero-free step. Near startup the extra slope pushes the response upward.</p>${eq('y(t) = 1 − e<sup>−t</sup>[cos(√3 t) − sin(√3 t)/√3]')}`);
+ }else if(idx===6){
+  title=s.closed?'Feedback on':'Feedback off';tagline='Steady gain';
+  formula=s.closed?'H = '+frac('CG','1 + CG'):'H = CG';
+  caption=`A 1% increase in G causes about a <b>${fmt(z.sens,3)}%</b> increase in H near this starting point. `+(s.closed?'The tangent line estimates small changes best. Move farther from zero to see the difference.':'With no return path, the percentage changes match exactly. The two lines coincide.');
+  more=strip(`<span>Original G <b>1</b></span><span>Changed G <b>${fmt(1+s.drift/100)}</b></span><span>Changed H <b>${fmt(z.actual,4)}</b></span>`);
+  heading='How to find the sensitivity';
+  math=block('1 · Compare relative changes',`<p>For finite changes, divide the change in each quantity by its own starting value. The exact output change is</p>${eq(`100(Hnew/Hold − 1)<br>= 100(${fmt(z.actual,4)}/${fmt(z.base,4)} − 1)<br>≈ ${changePct(z.exact(s.drift),3)}`)}<p>The sensitivity at a point is the slope of this percentage graph at zero change.</p>`)+block('2 · Differentiate with C fixed',`${eq('S = (G/H) ∂H/∂G<br>∂[CG/(1 + CG)]/∂G = C/(1 + CG)²<br>S = 1/(1 + CG)')}<p>With feedback off, H = CG, so S = 1. For the current setting the local estimate is</p>${eq(`${fmt(z.sens,4)} × (${val(s.drift)}%) ≈ ${changePct(z.estimate(s.drift),3)}`)}`);
+ }else if(idx===7){
+  title='Furnace feedback';tagline='Steady state';
+  formula='Y / R = '+frac('CG','1 + CGD');
+  const heater=s.fault==='heater';
+  caption=!s.delta?'The baseline is 100 °C. The sensor returns 90 V, leaving 10 V of error. The controller multiplies that error by 10.':heater?(s.delta<0?'A weaker heater lowers the output. The loop sees a larger error and increases the drive, recovering most of the loss.':'A stronger heater raises the output. Feedback reduces the drive and limits that rise.'):(s.delta<0?'A weaker sensor underreports temperature. The controller raises the drive until the <b>actual furnace is hotter</b>.':'A stronger sensor reports more voltage per degree. The controller reduces drive, lowering the true temperature.');
+  more=strip(`<span>Controller error <b>${fmt(z.error)} V</b></span><span>Heater drive <b>${fmt(10*z.error)} V</b></span><span>Loop gain <b>${fmt(z.loop,2)}</b></span>`);
+  if(s.seen)more+=`<table><thead><tr><th>Change</th><th>Estimate</th><th>Exact</th><th>Actual</th></tr></thead><tbody>${['heater','sensor'].map((f,i)=>{const u=furnace(f,-10);return s.seen&(1<<i)?`<tr><th>${i?'Sensor':'Heater'} −10%</th><td>${changePct(u.estimate,1)}</td><td>${changePct(u.diff)}</td><td>${fmt(u.actual)} °C</td></tr>`:''}).join('')}</tbody></table>`;
+  heading='Why the sensor matters more here';
+  math=block('1 · Reduce the furnace',`<p>The controller C = 10 V/V drives a furnace with G = 1 °C/V. Its sensor gain D is 0.9 V/°C. Use R = 100 V as an illustrative command.</p>${eq('Y = CG(R − DY)<br>H = Y/R = CG/(1 + CGD)')}<p>With the current settings, use the new gain directly.</p>${eq(`Y = 100 × 10 × ${val(z.G,3)} / (1 + ${val(z.loop,3)})<br>= ${fmt(z.actual,3)} °C`)}`)+block('2 · Estimate with the original gains',`<p>At baseline CGD = 9. Hold the other gains fixed and differentiate H with respect to each gain.</p>${eq('S<sub>G</sub><sup>H</sup> = (G/H) ∂H/∂G = 1/(1 + CGD) = 0.1<br>S<sub>D</sub><sup>H</sup> = (D/H) ∂H/∂D = −CGD/(1 + CGD) = −0.9')}<p>Keep the sign of the change. A 10% drop means −10%. For G, 0.1 × (−10%) = −1%. For D, −0.9 × (−10%) = +9%. These are estimates. The table uses the exact block for the actual change.</p>`);
+ }else if(idx===8){
+  const p=phasors(0),w=val(s.freq),B=fmt(p.re,3)+' + '+fmt(p.im,3)+'j';
+  title='Complex output';tagline='Clockwise rotation';
+  formula=['R(s) = '+frac('1',`s + j${w}`),'Y(s) = '+frac('5',`(s + 2)(s + j${w})`),'y(t) = B(e<sup>−j'+w+'t</sup> − e<sup>−2t</sup>)','B ≈ '+B][step];
+  steps=['For t ≥ 0 a clockwise input e<sup>−jωt</sup> transforms to 1/(s + jω). Multiply it by the system block.','Use one term for each denominator factor. The coefficients are opposites, so the initial value is zero.','Each pole becomes its own exponential. The real pole −2 sets the decay. The input rate sets the rotation.','The orange arrow keeps rotating. The purple correction shrinks. Add them tip to tail to get the green output.'];
+  caption='The fading term cancels the rotating term at startup. By 2 s only <b>'+fmt(100*exp(-4),2)+'%</b> of its original size remains. Switch components to see both parts of the complex signal.';
+  more=strip(`<span>Steady magnitude <b>${fmt(hypot(p.re,p.im),3)}</b></span><span>Phase of B <b>+${fmt(Math.atan2(p.im,p.re)*180/pi,2)}°</b></span>`);
+  heading='Solve the complex input by partial fractions';
+  math=block('1 · Evaluate the two coefficients',`<p>Take zero initial conditions. The complex input is a compact way to track a cosine and a negative sine together.</p>${eq(`Y(s) = A/(s + 2) + B/(s + j${w})<br>A = 5/(−2 + j${w})<br>B = 5/(2 − j${w}) = −A`)}<p>Multiply top and bottom of B by the complex conjugate of the denominator.</p>${eq(`B = 5(2 + j${w})/(4 + ${w}²)<br>≈ ${B}`)}`)+block('2 · Check the exponent and sign',`${eq(`y(t) = B e<sup>−j${w}t</sup> − B e<sup>−2t</sup>`)}<p>At t = 0 the two terms cancel. The factor s + 2 gives e<sup>−2t</sup>. For the review input ω = 4, the 4 goes only in the rotating factor e<sup>−j4t</sup>.</p><p>At that setting B = 0.5 + j and A = −0.5 − j. The steady part has magnitude √1.25 ≈ 1.118 and rotates at 4 rad/s.</p>`);
+ }else{
+  title=['Voltage to speed','Forced response','Full response'][step];tagline='Step at 0 s';
+  formula=['V(s) = '+frac('A','s'),'Ωforced(s) = '+frac('AK','s(τs + 1)'),'ω(t) = AK + (ω₀ − AK)e<sup>−t/τ</sup>'][step];
+  steps=['The step height is A volts. Multiply A/s by the motor transfer function to get the response from rest.','Write the forced response as AK/s − AK/(s + 1/τ). One term is constant in time and the other decays.','Add the initial speed times e<sup>−t/τ</sup>. Starting motion affects the transient. It fades away for this stable motor.'];
+  caption='The default motor starts at zero. <b>Already spinning</b> starts it at 40% of final speed. The time test measures 99% of the change from that starting point.';
+  more=strip(`<span>A = <b>${val(s.V)} V</b></span><span>K = <b>${val(s.K)} rad/s/V</b></span><span>τ = <b>${val(s.tau)} s</b></span><span>ω₀ = <b>${val(s.w0,4)} rad/s</b></span>`);
+  heading='Include the initial value';
+  math=block('1 · Transform the speed equation',`${eq('τω̇ + ω = KV<br>τ(sΩ − ω₀) + Ω = KA/s<br>Ω = KA/[s(τs + 1)] + ω₀/(s + 1/τ)')}<p>Only the first term is input times transfer function. The second term comes from the initial condition.</p><p>The same rule gives ℒ{θ̈} = s²Θ − sθ₀ − ω₀ for the locked-load review in Module 02.</p>`)+block('2 · Measure the gap',`${eq('ω(t) = AK + (ω₀ − AK)e<sup>−t/τ</sup><br>Remaining fraction = e<sup>−t/τ</sup>')}<p>The remaining fraction is 0.01 after 99% of the change. Take the natural logarithm.</p>${eq('t = −τ ln(0.01) = τ ln(100) ≈ 4.605τ')}<p>In the 10 V review, the final speed is 10K. The K and τ sliders give numerical examples for the symbolic problem.</p>`);
+ }
+ $('sceneTitle').textContent=title;$('direction').textContent=tagline;put('formula',formula);
+ $('stage').setAttribute('aria-label',title+'. '+$('formula').textContent+'. '+(steps[step]||caption).replace(/<[^>]*>/g,''));
+ $('walk').hidden=!steps.length;
+ if(steps.length){
+  put('explainStep',`<span class="stepNum">STEP ${step+1} / ${steps.length}</span><b>${l.steps[step]}.</b> ${steps[step]}`);
+  $('prevStep').disabled=step===0;$('nextStep').disabled=step===steps.length-1;
+ }
+ put('caption',caption);put('extra',more);put('work',math);$('math').querySelector('summary').textContent='Show the math · '+heading;
+}
+function progress(){
+ $('count').textContent=passed.size+' / '+lessons.length;
+ $('prog').value=passed.size;
+ for(const [i,l] of lessons.entries()){
+  const el=$('link'+i);el.classList.toggle('done',passed.has(l.id));el.setAttribute('aria-label',`${i+1}. ${l.name}${passed.has(l.id)?', passed':''}`);
+  if(i===idx)el.setAttribute('aria-current','page');else el.removeAttribute('aria-current');
+ }
+ $('checklabel').textContent=(idx===9?'Final check':'Quick check')+(passed.has(lessons[idx].id)?' · Passed ✓':'');
+}
+function savePass(){
+ passed.add(lessons[idx].id);remember('checks',[...passed].join(','));progress();
+}
+function sync(){
+ $('controls').querySelectorAll('input').forEach(el=>{
+  const k=el.dataset.var;el.value=s[k];
+  const text=val(s[k],k==='B'?4:2)+(ranges[k][4]?' '+ranges[k][4]:'');
+  $('out-'+k).textContent=text;el.setAttribute('aria-valuetext',text);
+ });
+ const press=(key,checked)=>{if($(key))$(key).setAttribute('aria-pressed',String(checked))};
+ if(idx===0)for(const key of ['speed','angle'])press(key,s.out===key);
+ if(idx===1)for(const key of ['series','add','sub'])press(key,s.mode===key);
+ if(idx===2){press('unity',s.D===1);press('half',s.D===.5)}
+ if(idx===3){for(const key of ['pick','sum'])press(key,s.kind===key);for(const key of ['one','times','divide'])press(key,s.fix===key)}
+ if(idx===4){press('noB',s.B===0);press('cancel',abs(s.A*s.B-1)<1e-9)}
+ if(idx===5){press('compare',s.compare);$('compare').textContent=s.compare?'Hide zero-free curve':'Compare without the zero'}
+ if(idx===6){press('open',!s.closed);press('closed',s.closed)}
+ if(idx===7){
+  press('chooseG',s.fault==='heater');press('chooseD',s.fault==='sensor');press('baseline',s.delta===0);
+  press('heater',s.fault==='heater'&&s.delta===-10);press('sensor',s.fault==='sensor'&&s.delta===-10);
+  $('label-delta').textContent=(s.fault==='heater'?'Heater G':'Sensor D')+' change';
+ }
+ if(idx===8){press('re',s.part==='re');press('im',s.part==='im')}
+ if(idx===9){press('rest',s.w0===0);press('spinning',s.w0!==0)}
+}
+function changed(){
+ pause();sync();sim=model();teach();drawChart();
+}
+function controlLayout(){
+ const l=lessons[idx];
+ put('controls',l.inputs.map(k=>{
+  const [label,lo,hi,step]=ranges[k];
+  return `<label class="tuner" for="in-${k}"><span class="between"><span id="label-${k}">${label}</span><output id="out-${k}"></output></span><input type="range" min="${lo}" max="${hi}" step="${step}" id="in-${k}" data-var="${k}" value="${s[k]}"></label>`;
+ }).join('')+`<div class="action">${btn('reset','↺ Reset',null,'ghost')}</div>`);
+ put('options',l.choices.map(([k,n])=>k==='divider'?'<span class="bar"></span>':btn(k,n)).join(''));
+ if(!l.inputs.length){$('options').append($('reset'));$('controls').hidden=true}else $('controls').hidden=false;
+ $('controls').querySelectorAll('input').forEach(el=>el.oninput=()=>{
+  s[el.dataset.var]=+el.value;
+  if(idx===7&&s.delta===-10)s.seen|=s.fault==='heater'?1:2;
+  if(idx===9){if(s.w0)s.w0=.4*s.V*s.K;clearNumeric()}
+  changed();
+ });
+ action('reset',()=>{s={...l.start};step=0;ratio=0;resetQuestion();changed()});
+ action('prevStep',()=>{step=max(0,step-1);changed()});
+ action('nextStep',()=>{step=min(l.steps.length-1,step+1);changed()});
+ const set=patch=>{Object.assign(s,patch);changed()};
+ const jump=t=>{pause();cursorAt(t/sim.duration)};
+ for(const out of ['speed','angle'])action(out,()=>set({out}));
+ action('tau',()=>jump(.5));
+ for(const mode of ['series','add','sub'])action(mode,()=>set({mode}));
+ action('unity',()=>set({D:1}));action('half',()=>set({D:.5}));action('finish',()=>jump(sim.duration));
+ for(const kind of ['pick','sum'])action(kind,()=>set({kind,fix:'one'}));
+ for(const fix of ['one','times','divide'])action(fix,()=>set({fix}));
+ action('noB',()=>set({B:0}));action('cancel',()=>set({B:1/s.A}));action('bigger',()=>set({B:.8}));
+ action('compare',()=>set({compare:!s.compare}));action('peak',()=>jump(sim.peak));
+ action('open',()=>set({closed:false}));action('closed',()=>set({closed:true}));
+ action('tiny',()=>set({drift:-1}));action('large',()=>set({drift:-30}));
+ action('heater',()=>set({fault:'heater',delta:-10,seen:s.seen|1}));action('sensor',()=>set({fault:'sensor',delta:-10,seen:s.seen|2}));
+ action('baseline',()=>set({delta:0}));action('chooseG',()=>set({fault:'heater',delta:0}));action('chooseD',()=>set({fault:'sensor',delta:0}));
+ action('re',()=>set({part:'re'}));action('im',()=>set({part:'im'}));action('initial',()=>jump(0));action('late',()=>jump(2));
+ action('rest',()=>{clearNumeric();set({w0:0})});action('spinning',()=>{clearNumeric();set({w0:.4*s.V*s.K})});
+ action('newcase',()=>{clearNumeric();ratio=0;set(s.tau===.75?{K:1.4,V:6,tau:.35,w0:0}:{K:.8,V:8,tau:.75,w0:0})});
+ action('after',()=>jump(s.tau*log(100)));
+}
+function respond(str,ok=false){$('answer').classList.toggle('ok',ok);put('answer',str)}
+function clearNumeric(){respond('');$('speedAns').value='';$('timeAns').value=''}
+function resetQuestion(){
+ const l=lessons[idx],numeric=idx===9;
+ $('question').textContent=l.q;respond('');
+ $('choices').classList.toggle('numeric',numeric);$('choices').setAttribute('role',numeric?'group':'radiogroup');
+ put('choices',numeric?'<label>Final speed (rad/s)<input type="number" min="0" step="any" inputmode="decimal" id="speedAns" placeholder="ω∞"></label><label>1% time (s)<input type="number" min="0" step="any" inputmode="decimal" id="timeAns" placeholder="tₛ"></label><span class="note">Round each answer to two decimals.</span>':l.answers.map((str,j)=>`<label><input type="radio" name="choice" value="${j}">${str}</label>`).join(''));
+ put('qbuttons',btn('check','Check answer',null,'primary')+btn('hint','Hint')+btn('solve','Worked solution',null,'ghost')+btn('retry','Try again',null,'ghost'));
+ $('choices').oninput=()=>respond('');
+ $('choices').onkeydown=e=>{if(e.key==='Enter')$('check').click()};
+ const solution=()=>numeric?`<b>1.</b> Final speed = ${val(s.K)} × ${val(s.V)} = <b>${fmt(sim.final)} rad/s</b>.<br><b>2.</b> The remaining gap must be 1%. Solve e<sup>−t/τ</sup> = 0.01.<br><b>3.</b> t = ln(100) × ${val(s.tau)} = <b>${fmt(log(100)*s.tau)} s</b>. Use Check 99% to check.`:`<b>${l.answers[l.right]}.</b> ${l.solution}`;
+ action('check',()=>{
+  if(numeric){
+   const speed=$('speedAns').valueAsNumber,t=$('timeAns').valueAsNumber;
+   if(!Number.isFinite(speed)||!Number.isFinite(t))return respond('Enter both numbers first. Leave units out of the boxes.');
+   if(abs(speed-sim.final)>.00501)return respond('Check speed first. Multiply the input voltage by the steady gain K. The time constant controls how fast it gets there.');
+   if(abs(t-log(100)*s.tau)>.011)return respond('Your speed is right. At one τ, the motor has closed 63.2% of the gap. For 99%, multiply τ by ln(100), about 4.6.');
+   savePass();respond('<b>Both correct.</b> '+solution()+(passed.size===10?' You passed all ten checks.':''),true);
+  }else{
+   const input=$('choices').querySelector('input:checked');
+   if(!input)return respond('Select an answer first.');
+   const ok=+input.value===l.right;if(ok)savePass();
+   respond(ok?'<b>Correct.</b> '+l.solution:'<b>Try again.</b> '+l.hint,ok);
+  }
+ });
+ action('hint',()=>respond(numeric?'Multiply K by the voltage step. For the time, solve for the moment the remaining gap is 1%.':l.hint));
+ action('solve',()=>respond(solution()));
+ action('retry',()=>{if(numeric)clearNumeric();else $('choices').querySelectorAll('input').forEach(el=>el.checked=false);respond('');$('choices').querySelector('input').focus()});
+}
+function menu(open,focus=true){
+ $('sidebar').classList.toggle('open',open);$('openMenu').setAttribute('aria-expanded',open);
+ $('main').inert=open;
+ if(focus)(open?$('closeMenu'):$('openMenu')).focus();
+}
+function route(first=false){
+ let n=lessons.findIndex(l=>l.id===location.hash.slice(1));
+ if(n<0&&location.hash&&sim)return;
+ pause();menu(false,false);idx=max(0,n);
+ const lesson=lessons[idx];s={...lesson.start};step=0;ratio=0;
+ $('eyebrow').textContent=`Experiment ${String(idx+1).padStart(2,'0')} / 10  ·  ${lesson.name}`;
+ $('title').textContent=lesson.title;put('intro',lesson.intro);put('prompt','<b>Predict</b> '+lesson.prompt);
+ $('source').textContent='Based on '+lesson.src+'.';
+ $('math').open=false;
+ const prev=lessons[idx-1],next=lessons[idx+1];
+ put('navfoot',`<span>${prev?`<a href="#${prev.id}">← ${prev.name}</a>`:''}</span><a class="primary" href="#${next?next.id:lessons[0].id}">${next?'Next · '+next.name+' →':'Return to the start ↺'}</a>`);
+
+ controlLayout();resetQuestion();progress();changed();
+ if(!first)$('title').focus({preventScroll:true});
+ window.scrollTo(0,0);
+}
+function theme(value){
+ document.documentElement.dataset.theme=value;remember('theme',value);
+ put('theme',value==='dark'?'☼ <span class="long">Light</span>':'☾ <span class="long">Dark</span>');
+}
+put('links',lessons.map((l,i)=>(l.group?`<div class="group">${l.group}</div>`:'')+`<a id="link${i}" class="navitem" href="#${l.id}"><i>${String(i+1).padStart(2,'0')}</i>${l.name}</a>`).join(''));
+$('sidebar').addEventListener('click',e=>{
+ const a=e.target.closest('a');if(!a)return;
+ menu(false,false);
+ if(a.hash===location.hash){e.preventDefault();window.scrollTo(0,0);$('title').focus({preventScroll:true})}
+});
+action('openMenu',()=>menu(true));action('closeMenu',()=>menu(false));action('cover',()=>menu(false));
+window.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('sidebar').classList.contains('open'))menu(false)});
+action('clear',()=>{if(confirm('Clear your ten check marks in this module?')){passed.clear();remember('checks','');progress();resetQuestion()}});
+action('play',play);$('scrub').oninput=e=>{pause();cursorAt(+e.target.value/1000)};
+action('theme',()=>theme(document.documentElement.dataset.theme==='dark'?'light':'dark'));
+action('save',()=>{
+ const blob=new Blob([original],{type:'text/html;charset=utf-8'});
+ const link=document.createElement('a');link.href=URL.createObjectURL(blob);link.download=filename;
+ document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(link.href),3000);
+});
+theme(safe('theme','dark')==='light'?'light':'dark');
+window.addEventListener('hashchange',()=>route());
+window.addEventListener('resize',()=>{if(innerWidth>1010&&$('main').inert)menu(false,false)});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
+route(true);
+const sizes=new ResizeObserver(()=>{if(sim)drawChart()});
+sizes.observe($('chart'));
+</script>
+</body>
+</html>

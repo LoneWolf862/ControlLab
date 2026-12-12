@@ -1,0 +1,848 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Build physical models from free-body diagrams, circuit laws, and motor equations. Ten interactive experiments from ECEN 470.">
+<title>Control Lab | Module 02 | Modeling Physical Systems</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23101719'/%3E%3Cpath d='M12 39h12l8-21 9 30 7-19h5' fill='none' stroke='%237de2c4' stroke-width='5' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+:root{color-scheme:dark;--bg:#101719;--side:#0b1113;--panel:#182225;--sub:#1e2b2f;--plot:#111b1e;--text:#edf5f2;--muted:#b1c4c1;--line:#34474b;--grid:#2a3b3f;--axis:#779290;--a:#7de2c4;--b:#ffc188;--c:#c6b5ff;--d:#95cbff;--bad:#ff9aab;--tint:#1b3832;--on:#0b2921;--rail:242px;--mono:ui-monospace,Consolas,"Liberation Mono",monospace}
+:root[data-theme=light]{color-scheme:light;--bg:#f1f5f4;--side:#e3ede9;--panel:#fff;--sub:#eaf1ef;--plot:#f8fbfa;--text:#132a2b;--muted:#49645f;--line:#c5d5d0;--grid:#dfe9e6;--axis:#738986;--a:#006c53;--b:#99500f;--c:#6743b2;--d:#125f9e;--bad:#a82c47;--tint:#d3f0e6;--on:#fff}
+*{box-sizing:border-box}html{scroll-padding-top:14px}body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.5}button,select,input,summary{font:inherit}button,select,summary,a,input{touch-action:manipulation}button,select,a,summary{cursor:pointer}button,select{color:inherit;background:var(--sub);border:1px solid var(--line);border-radius:8px;padding:8px 13px;font-size:.88rem;line-height:1.38;font-weight:550}button:hover,select:hover,.choices label:hover{border-color:var(--a)}button:disabled{opacity:.5;cursor:default}a{color:var(--a);text-underline-offset:3px}button[aria-pressed=true]{color:var(--a);border-color:var(--a);background:var(--tint)}.primary{background:var(--a);color:var(--on);border-color:transparent;font-weight:660}.primary:hover{filter:brightness(1.09)}.ghost{background:transparent;color:var(--muted)}:focus-visible{outline:3px solid var(--b);outline-offset:3px}h1,h2,h3,p{margin:0}h1,h2,h3{font-weight:640;line-height:1.2}h1{font-size:clamp(1.88rem,3.25vw,2.75rem);letter-spacing:-.046em;line-height:1.15}h2{font-size:1.24rem;letter-spacing:-.024em}h3{font-size:1.02rem}strong,b{font-weight:650}small,.muted{color:var(--muted)}.accent{color:var(--a)}.warn{color:var(--b)}.conf{color:var(--c)}.danger{color:var(--bad)}[hidden]{display:none!important}.skip{position:absolute;top:-100px;background:var(--a);color:var(--on);padding:10px;z-index:50}.skip:focus{top:6px}.row,.between,.tools,.legend,.controls,.railhead,.opts,.action,.qbuttons,.brand,.tiny-row{display:flex;align-items:center;gap:10px}.between,.railhead{justify-content:space-between}.row,.legend,.opts,.action,.qbuttons,.controls,.tiny-row{flex-wrap:wrap}.rail{width:var(--rail);position:fixed;left:0;inset-block:0;background:var(--side);border-right:1px solid var(--line);overflow-y:auto;padding:24px 17px 20px;display:flex;flex-direction:column;z-index:10}.brand{font-size:1.27rem;line-height:1.2;letter-spacing:-.03em;font-weight:600;color:inherit;text-decoration:none}.brand svg{width:40px;height:40px;border:1px solid var(--line);padding:5px;border-radius:11px;color:var(--a)}.over,.group{font-size:.695rem;color:var(--muted);font-weight:630;text-transform:uppercase;letter-spacing:.13em}.brand small{font-size:.59rem;display:block;letter-spacing:.18em;margin-top:5px}.name{font-size:1.02rem;font-weight:600;margin:24px 3px 17px;line-height:1.42}.name .over{display:block;color:var(--a);margin-bottom:6px}
+.progress{color:var(--muted);font-size:.8rem;margin-inline:3px}progress{appearance:none;width:100%;height:5px;display:block;margin:9px 0;border-radius:4px;background:var(--line);overflow:hidden;border:0}progress::-webkit-progress-bar{background:var(--line)}progress::-webkit-progress-value{background:var(--a)}progress::-moz-progress-bar{background:var(--a)}
+.group{margin:18px 0 6px 8px;font-size:.65rem}.navitem{display:flex;gap:10px;padding:9px 8px;align-items:center;text-decoration:none;border-radius:7px;font-size:.867rem;color:var(--muted);line-height:1.25;margin-top:2px}.navitem i{font-style:normal;font: .78rem var(--mono);color:var(--muted)}.navitem[aria-current=page],.navitem:hover{background:var(--sub);color:var(--text)}.navitem[aria-current=page] i,.navitem.done i{color:var(--a)}.navitem.done:after{content:"✓";margin-left:auto;color:var(--a)}.bottom{margin-top:auto;padding:22px 4px 0;font-size:.77rem}.bottom button{border:0;background:none;padding:0;color:var(--muted);font-size:inherit;text-decoration:underline;text-underline-offset:4px}
+#closeMenu,#openMenu,#cover{display:none}.main{margin-left:var(--rail)}.top{border-bottom:1px solid var(--line)}.frame{max-width:1350px;margin:0 auto;padding-inline:clamp(20px,3.05vw,50px)}.top .frame{height:64px}.crumb{color:var(--muted);font-size:.85rem}.crumb b{color:var(--text)}.tools{gap:8px}.tools button{display:inline-flex;gap:7px;align-items:center;padding:7px 11px}.tools svg{width:16px;height:16px}.short{display:none}.topic{padding:24px 0 19px}.topic .over{color:var(--a);margin-bottom:7px}.intro{max-width:840px;font-size:1.025rem;margin-top:9px;color:var(--muted)}.intro b{color:var(--text)}
+.lab,.quiz,details{border:1px solid var(--line);border-radius:14px;background:var(--panel);margin-bottom:18px;overflow:hidden}.lab{box-shadow:0 10px 32px #0000000e}.prompt{background:var(--sub);padding:13px 19px;border-bottom:1px solid var(--line);font-size:.95rem}.prompt b:first-child{color:var(--a);margin-right:7px}.body{padding:16px 18px 17px}.controls{align-items:flex-end;gap:13px 23px;margin-bottom:16px}.tuner{display:block;flex:1 1 185px;min-width:0;font-size:.88rem}.tuner output{color:var(--a);font-family:var(--mono);font-size:.9rem;white-space:nowrap;font-weight:600}input{accent-color:var(--a)}input[type=range]{display:block;width:100%;min-width:0;margin:4px 0 0;height:24px;cursor:pointer}.opts,.action{gap:7px}.opts button,.action button{font-size:.83rem;padding:7px 11px}.action{margin-left:auto;align-self:center}.topline{display:flex;flex-flow:row wrap;align-items:center;gap:8px;padding:0 0 13px}.topline:empty{display:none}
+.figures{display:grid;grid-template-columns:minmax(285px, .83fr) minmax(0,1.62fr);gap:13px}.box{background:var(--plot);border:1px solid var(--line);border-radius:11px;min-width:0;display:flex;flex-direction:column}.boxhead{display:flex;align-items:center;justify-content:space-between;gap:7px;flex-wrap:wrap;padding:13px 15px 3px;font-size:.9rem;font-weight:650;line-height:1.3}.unit{font-size:.77rem;color:var(--muted);font-weight:450}.legend{font-size:.785rem;gap:6px 14px;color:var(--muted);font-weight:500;line-height:1.2}.legend i{display:inline-block;font-style:normal;text-align:center;vertical-align:middle;margin-right:5px;color:var(--key)}.sample{width:20px;border-top:3px solid var(--key);transform:translateY(-1px)}.sample.dash{border-top-style:dashed}.sample.dot{border-top-style:dotted}.sample.band{border-top-width:8px;opacity:.55}.key{font:700 1.1rem var(--mono)}
+.graph{width:100%;display:block;flex:1;height:clamp(230px,18.1vw,290px);min-height:226px;overflow:hidden;user-select:none;font-variant-numeric:tabular-nums}.graph text{font-family:inherit;font-size:12px;fill:var(--muted)}.graph text.label{font-weight:620;paint-order:stroke;stroke:var(--plot);stroke-width:4px;stroke-linejoin:round}.graph[data-drag=yes]{touch-action:none;cursor:crosshair}#chart{touch-action:pan-y;cursor:crosshair}.mapfoot{margin:0 13px 12px;font: .9rem/1.35 var(--mono);text-align:center;min-height:24px;display:flex;align-items:center;justify-content:center;color:var(--a)}.scroll{display:grid;grid-template-columns:auto minmax(40px,1fr) auto;align-items:center;gap:13px;padding:0 13px 10px}.scroll button{min-width:82px;padding:5px 10px;font-size:.82rem}.scroll input{margin:0}.scroll output{font: .8rem var(--mono);color:var(--muted);white-space:nowrap}.scroll output b{color:var(--a)}
+#car{display:block;width:100%;height:59px;margin:4px 0 0}.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(136px,1fr));gap:10px 0;margin-top:15px}.metric{padding:0 14px;border-left:1px solid var(--line);min-width:0}.metric:first-child{padding-left:2px;border-left:0}.metric span{font-size:.79rem;color:var(--muted);display:block}.metric strong{font-size:1.24rem;letter-spacing:-.024em;font-variant-numeric:tabular-nums;font-weight:620;display:block}.metric small{font-size:.77rem;display:block}.caption{margin-top:13px;padding-top:12px;border-top:1px solid var(--line);font-size:.935rem;color:var(--muted)}.caption b,.caption strong{color:var(--text)}.extra:empty{display:none}.extra{margin:14px 0 0}.extra p{font-size:.91rem;margin:8px 0 0}.note{font-size:.86rem;color:var(--muted)}.extra .row{gap:7px 10px}.extra button{font-size:.82rem}.extra .on{color:var(--a)}
+details summary{padding:15px 19px;cursor:pointer;font-weight:590;color:var(--a);font-size:.94rem}details[open] summary{border-bottom:1px solid var(--line)}.explain{padding:16px 20px 18px;display:grid;gap:12px 24px;grid-template-columns:repeat(2,minmax(0,1fr));font-size:.94rem}.explain p{color:var(--muted);margin:6px 0}.explain b{color:var(--text)}.eq{display:block;background:var(--plot);border-radius:7px;line-height:1.6;padding:10px 13px;overflow-wrap:anywhere;margin:9px 0;color:var(--a);font: .96rem/1.6 var(--mono)}.stephead{color:var(--text);font-size:1rem}.quiz{padding:19px}.quiz .over{color:var(--a);margin-bottom:7px}.quiz h2{font-size:1.14rem}.choices{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.choices label{cursor:pointer;background:var(--sub);border:1px solid var(--line);border-radius:8px;display:flex;align-items:center;padding:8px 12px;gap:8px;font-size:.91rem}.choices input{margin:0;flex-shrink:0;width:16px;height:16px}.choices label:has(:checked){background:var(--tint);border-color:var(--a)}.qbuttons{margin-top:15px}.answer,.notice{font-size:.925rem;line-height:1.5;padding:10px 13px;margin-top:13px;background:var(--sub);border-left:3px solid var(--b);border-radius:6px;overflow-wrap:anywhere}.answer.ok,.notice{border-left-color:var(--a);background:var(--tint)}.answer:empty,.notice:empty{display:none}.notice{margin:0 0 15px}.notice button{padding:6px 10px;font-size:.82rem}.notice .opts{margin-top:9px}.navfoot{margin:22px 0}.navfoot a{font-size:.91rem;font-weight:600;text-decoration:none}.navfoot a.primary{padding:10px 15px;border-radius:8px}footer{font-size:.8rem;color:var(--muted);padding:0 0 29px;line-height:1.7}footer p{max-width:800px}
+table{width:100%;font-size:.87rem;border-spacing:0;border-collapse:collapse;font-variant-numeric:tabular-nums}th,td{border-bottom:1px solid var(--line);padding:8px;text-align:right;font-weight:480}th:first-child,td:first-child{text-align:left}thead th{color:var(--muted);font-size:.79rem}tbody tr.selected{background:var(--tint);color:var(--a)}tbody th{font-weight:630}.formula{font-family:var(--mono);overflow-wrap:anywhere}.guide{font-size:.85rem;color:var(--muted)}.guide label{display:flex;gap:6px;align-items:center}.guide input{width:16px;height:16px}.goal{display:grid;gap:10px;grid-template-columns:repeat(3,1fr);margin-top:12px}.goal div{padding:10px 12px;background:var(--sub);border-radius:8px;font-size:.87rem;border-left:3px solid var(--b)}.goal .met{color:var(--a);border-color:var(--a)}.goal b{display:block;font-size:1rem}.sr{position:absolute;left:-9999px;overflow:hidden;height:1px;width:1px}
+@media(max-width:1150px){:root{--rail:217px}.rail{padding-inline:12px}.frame{padding-inline:20px}.figures{grid-template-columns:270px minmax(0,1fr)}.body{padding:15px}.controls{gap:12px}.action button{padding-inline:9px}.navitem{font-size:.83rem}.metric{padding-inline:10px}}
+@media(max-width:1010px){:root{--rail:0px}.rail{visibility:hidden;width:min(85vw,285px);padding:21px;box-shadow:0 0 0 100vmax #0000}.rail.open{visibility:visible}.rail.open+#cover{display:block;position:fixed;inset:0;background:#06100fc4;z-index:9}#openMenu,#closeMenu{display:block}.frame{padding-inline:19px}.top .frame{height:59px}.crumb .long{display:none}.short{display:inline}.navitem{padding:11px}.main{min-width:0}}
+@media(max-width:760px){.figures,.explain{grid-template-columns:minmax(0,1fr)}.frame{padding-inline:14px}.body{padding:13px}.prompt{padding:12px 14px}.topic{padding:19px 1px 15px}.intro{font-size:.96rem}.controls{gap:12px 15px}.tuner{flex:1 1 175px}.action{margin-left:0}.graph{min-height:220px;height:245px}#map{min-height:194px;height:202px}.boxhead{padding:11px 12px 4px}.mapfoot{font-size:.84rem;margin-bottom:7px}.top .tools button{padding:7px 9px}.tools .long{display:none}.crumb{font-size:.8rem}.figures{gap:10px}.metrics{grid-template-columns:repeat(2,1fr);gap:12px}.metric,.metric:first-child{padding:0;border:none}.metric strong{font-size:1.16rem}.scroll{gap:9px;padding-inline:10px}.scroll output{font-size:.77rem}.scroll button{min-width:69px;padding:6px}.goal{grid-template-columns:1fr;gap:6px}.goal div{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;padding:8px 10px}.navfoot{gap:18px}.navfoot a:last-child{text-align:right}.quiz{padding:15px}.explain{padding:14px}.choices{display:grid;grid-template-columns:1fr}table{font-size:.8rem}td,th{padding:7px 4px}thead th{font-size:.76rem}.qbuttons button{font-size:.84rem}.name{margin:18px 3px}.legend{font-size:.75rem}}
+@media(max-width:420px){.frame{padding-inline:10px}.tools{gap:5px}.tools button{font-size:.81rem}.body{padding:11px}.scroll{grid-template-columns:auto 1fr}.scroll output{grid-column:1/-1;text-align:center}.scroll button{min-width:77px}.navfoot a{font-size:.82rem}th,td{padding:6px 3px}.top .frame{gap:6px}.boxhead{gap:5px}.metric span{font-size:.76rem}.extra button{padding:7px 9px}}
+@media print{.rail,.top,.scroll,.navfoot,.action,.qbuttons{display:none!important}.main{margin:0}.frame{padding:0}.lab,.quiz,details{break-inside:avoid}.topic{padding:10px 0}}
+svg.graph{contain:size;flex:1 0 clamp(222px,17vw,285px)}
+h1:focus{outline:none}
+.figures{grid-template-columns:minmax(320px,1fr) minmax(0,1.32fr)}
+#stage{display:block;width:100%;height:100%;max-height:323px;min-height:216px;flex:1 0 210px;contain:size;margin:auto;user-select:none}
+#stage text{font-size:13px;font-weight:500;letter-spacing:.01em}#stage text.bold{font-weight:680;font-size:14px}
+#stage text.unit{font-size:12px}#stage text.mono{font-family:var(--mono)}
+.machine{display:flex;flex-direction:column;align-items:stretch;justify-content:center}
+.machine .boxhead{padding-bottom:5px}.machine .unit{font-size:.78rem}
+#formula{min-height:33px;color:var(--a);font: .9rem/1.55 var(--mono);margin:2px 9px 10px;text-align:center;overflow-wrap:anywhere}
+#chart.static{flex-basis:250px;cursor:default;touch-action:auto}
+#chart .barname{font-size:13px;font-weight:600}
+.answer input,.numeric input{font:1rem var(--mono);color:var(--text);background:var(--plot);border:1px solid var(--axis);border-radius:6px;padding:8px;width:110px;max-width:100%}
+#choices.numeric{display:flex;flex-wrap:wrap}
+.numeric label{align-items:center;display:grid;grid-template-columns:auto 110px;gap:10px;max-width:100%}
+.controls{gap:10px 19px}.action{align-self:center}.tuner{flex-basis:180px}
+#directions{display:flex;gap:6px 12px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+#directions .opts{margin-top:0}#directions strong{display:inline-block;font-size:.87rem;min-width:61px}
+#drawStatus{font-size:.88rem;margin:8px 0 0;color:var(--muted)}.topline{gap:7px}.topline button{font-size:.835rem;padding:7px 11px}
+#extra .row{border:1px solid var(--line);background:var(--plot);font-size:.88rem;border-radius:8px;padding:9px 12px;justify-content:space-evenly;gap:5px 14px;line-height:1.5}
+#extra .row b{color:var(--a);font-variant-numeric:tabular-nums}
+#extra .row small{font-size:.8rem}.scroll{padding-top:4px}.scroll output{font-size:.8rem}
+@media(max-width:1150px){.figures{grid-template-columns:minmax(291px,.95fr) minmax(0,1.17fr)}.tuner{flex-basis:151px}.metric strong{font-size:1.13rem}.scroll{gap:7px}.scroll output{font-size:.73rem}.scroll button{min-width:68px}.controls{gap:12px}}
+@media(max-width:760px){
+ .figures{grid-template-columns:minmax(0,1fr)}svg.graph,#chart.static{flex:0 0 224px;height:224px}#stage{flex:0 0 207px;height:207px;min-height:190px}#formula{min-height:22px;font-size:.84rem}
+ .boxhead{padding-top:10px}.topic .over{letter-spacing:.08em}.prompt{font-size:.914rem}
+ .tuner{font-size:.86rem;flex:1 1 168px}.controls{margin-bottom:12px;gap:7px 12px}
+ .topic{padding-top:14px}.tuner input[type=range]{margin-top:0}.metric strong{font-size:1.11rem}
+ #extra .row{font-size:.81rem;justify-content:flex-start}.numeric label{width:100%}.scroll output{font-size:.8rem}
+}
+@media(max-width:385px){.body{padding:9px}.metric strong{font-size:1.04rem}.tuner{flex-basis:150px}#stage{flex-basis:193px}#choices.numeric label{grid-template-columns:1fr}.tuner .between{flex-wrap:wrap;gap:3px}.controls .tuner{flex-basis:100%}}
+</style>
+</head>
+<body>
+<a class="skip" href="#lesson">Skip to experiment</a>
+<aside class="rail" id="sidebar" aria-label="Module navigation">
+ <div class="railhead"><a href="#forces" class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M2 18h7l4-11 6 19 4-12h7" stroke="currentColor" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Control <b class="accent">Lab</b><small>ECEN 470</small></span></a><button id="closeMenu" aria-label="Close lessons">✕</button></div>
+ <div class="name"><span class="over">Module 02</span>Modeling Physical<br>Systems</div>
+ <div class="progress"><div class="between"><span>Checks passed</span><span id="count">0 / 10</span></div><progress id="prog" value="0" max="10" aria-label="Checks passed"></progress></div>
+ <nav id="links" aria-label="Lessons"></nav>
+ <div class="bottom"><p id="localMsg">Progress stays in this browser.</p><button id="clear">Clear progress</button></div>
+</aside>
+<div id="cover"></div>
+<div class="main" id="main">
+<header class="top"><div class="frame between">
+ <div class="tools"><button id="openMenu" aria-controls="sidebar" aria-expanded="false" aria-label="Show lessons">☰ <span class="long">Lessons</span></button><div class="crumb"><b>Module 02</b><span class="long"> &nbsp; / &nbsp; Modeling Physical Systems</span></div></div>
+ <div class="tools"><button id="theme" title="Switch light or dark theme" aria-label="Switch light or dark theme"></button><button id="save" title="Download a fresh offline copy" aria-label="Download HTML"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2v11m-4-4 4 4 4-4M3 13v4h14v-4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Save HTML</span></button></div>
+</div></header>
+<main class="frame" id="lesson" tabindex="-1">
+ <noscript>Please open this file in a browser with JavaScript enabled to use the interactive plots.</noscript>
+ <section class="topic"><div class="over" id="eyebrow"></div><h1 id="title" tabindex="-1"></h1><p class="intro" id="intro"></p></section>
+ <section class="lab" aria-label="Interactive experiment">
+ <div id="prompt" class="prompt"></div>
+ <div class="body">
+  <div id="controls" class="controls"></div><div id="options" class="topline"></div><div id="prediction" class="notice"></div>
+  <div class="figures">
+   <div class="box machine"><div class="boxhead"><span id="sceneTitle"></span><span class="unit" id="direction"></span></div>
+    <svg id="stage" viewBox="0 0 372 216" role="img" aria-label="System diagram"></svg><div id="formula"></div>
+   </div>
+   <div class="box"><div class="boxhead"><span id="chartName"></span><div class="legend" id="legend"></div></div>
+    <svg id="chart" class="graph" role="img" aria-label="Response over time"></svg>
+    <div class="scroll" id="timeline"><button id="play">▶ Play</button><label class="sr" for="scrub">Move the time cursor</label><input id="scrub" type="range" min="0" max="1000" step="1" value="0"><output id="read"></output></div>
+   </div>
+  </div>
+  <div id="metrics" class="metrics"></div>
+  <div id="extra" class="extra"></div>
+  <div id="caption" class="caption"></div>
+ </div>
+ </section>
+ <details id="math"><summary>Show the math</summary><div class="explain" id="work"></div></details>
+ <section class="quiz" aria-labelledby="question"><div class="over" id="checklabel">Quick check</div><h2 id="question"></h2><div id="choices" class="choices" role="radiogroup" aria-labelledby="question"></div><div class="qbuttons" id="qbuttons"></div><div class="answer" id="answer" role="status"></div></section>
+ <nav class="navfoot between" id="navfoot" aria-label="Previous and next lesson"></nav>
+ <footer><p id="source"></p><p>ECEN 470 · Control Lab M02 · All calculations run offline. Save HTML gives you a clean copy.</p></footer>
+</main>
+</div>
+<script>
+'use strict';
+const original = '<!doctype html>\n'+document.documentElement.outerHTML;
+const filename = 'ControlLab-M02-Modeling-Physical-Systems.html';
+const $ = id=>document.getElementById(id);
+const put = (id,html)=>{$(id).innerHTML=html};
+const clamp = (x,a,b)=>Math.min(b,Math.max(a,x));
+const fmt = (x,n=2)=>Number.isFinite(x)?(Math.abs(x)<.5*10**(-n)?0:x).toFixed(n).replace('-','−'):'—';
+const val = (x,n=2)=>fmt(x,n).replace(/(\.\d*?[1-9])0+$|\.0+$/,'$1');
+const sec = x=>Number.isFinite(x)?fmt(x,3)+' s':'—';
+const pct = x=>x>0&&x<.005?'&lt;0.01%':fmt(x,2)+'%';
+const safe = (k,d)=>{try{return localStorage.getItem('controlLab.m02.'+k)??d}catch{return d}};
+function remember(k,v){try{localStorage.setItem('controlLab.m02.'+k,v)}catch{$('localMsg').textContent='Progress lasts for this session.'}}
+const pi=Math.PI,{sin,cos,exp,sqrt,hypot,log,abs,max,min}=Math;
+const colors={a:'var(--a)',b:'var(--b)',c:'var(--c)',d:'var(--d)',bad:'var(--bad)',text:'var(--text)',muted:'var(--muted)',axis:'var(--axis)',grid:'var(--grid)',plot:'var(--plot)'};
+const color=k=>colors[k]||k;
+function line(x1,y1,x2,y2,k='grid',width=1,dash='',extra=''){
+ return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${color(k)}" stroke-width="${width}" ${dash?`stroke-dasharray="${dash}"`:''} ${extra}/>`;
+}
+function txt(x,y,t,k='muted',anchor='middle',cls=''){
+ return `<text x="${x}" y="${y}" text-anchor="${anchor}" class="${cls}" style="fill:${color(k)}">${t}</text>`;
+}
+function circle(x,y,r,k='a',fill='plot',sw=2){
+ return `<circle cx="${x}" cy="${y}" r="${r}" stroke="${color(k)}" fill="${color(fill)}" stroke-width="${sw}"/>`;
+}
+function rect(x,y,w,h,k,opacity=1,r=0){return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${color(k)}" opacity="${opacity}"/>`}
+function key(label,k,shape=''){return `<span><i aria-hidden="true" style="--key:${color(k)}" class="sample ${shape}"></i>${label}</span>`}
+function marker(label,k,symbol){return `<span><i aria-hidden="true" style="--key:${color(k)}" class="key">${symbol}</i>${label}</span>`}
+function poly(fn,box,k,stroke=2.6,dash='',count=550,opacity=1){
+ const {X,Y,x0,x1}=box;let d='';
+ for(let i=0;i<=count;i++){
+  const t=x0+(x1-x0)*i/count;
+  d+=(i?'L':'M')+X(t).toFixed(2)+' '+Y(fn(t)).toFixed(2);
+ }
+ return `<path d="${d}" stroke="${color(k)}" stroke-width="${stroke}" opacity="${opacity}" fill="none" stroke-linejoin="round" stroke-linecap="round" ${dash?`stroke-dasharray="${dash}"`:''}/>`;
+}
+function graphBox(id,x0,x1,y0,y1,l,r,t,b){
+ const node=$(id),W=node.clientWidth||300,H=node.clientHeight||240;
+ node.setAttribute('viewBox',`0 0 ${W} ${H}`);
+ const w=W-l-r,h=H-t-b, X=x=>l+(x-x0)/(x1-x0)*w,Y=y=>t+(y1-y)/(y1-y0)*h;
+ return {W,H,l,t,w,h,X,Y,x0,x1,y0,y1,end:W-r,btm:H-b};
+}
+function steps(lo,hi,n){
+ const raw=(hi-lo)/n,u=10**Math.floor(Math.log10(raw));
+ return [1,2,2.5,5,10].find(a=>a*u>=raw-1e-10)*u;
+}
+function ticks(lo,hi,step){
+ const out=[];for(let j=Math.ceil(lo/step-1e-7);j<=Math.floor(hi/step+1e-7);j++)out.push(j*step);
+ return out;
+}
+function metric(label,y,tip='',k='text'){
+ return `<div class="metric"><span>${label}</span><strong style="color:${color(k)}">${y}</strong>${tip?`<small>${tip}</small>`:''}</div>`;
+}
+function block(title,body){return `<div><h3 class="stephead">${title}</h3>${body}</div>`}
+function eq(t){return `<div class="eq">${t}</div>`}
+const btn=(id,title,on=null,css='')=>`<button id="${id}" class="${css}" ${on===null?'':`aria-pressed="${on}"`}>${title}</button>`;
+const action=(id,f)=>{if($(id))$(id).onclick=f};
+const lessons=[
+ {id:'forces',name:'Draw the forces',group:'From forces to motion',title:'Which way will the cart accelerate?',src:'W01-1, pp. 2–3 · Single-cart warm-up',
+ scene:'Spring and damper',sign:'Right is positive →',start:{x:.5,v:-.5,F:3,ks:0,bs:0},keys:['x','v','F'],
+ intro:'Freeze the cart for a moment. A <b>spring</b> pulls it toward its resting position. A <b>damper</b> resists its motion. A hand pushes to the right.',
+ prompt:'The cart is moving left. Which force flips if you choose <b>Reverse motion</b>? Try it, then use <b>Draw arrows</b> on a new case.',
+ q:'A 2 kg cart is 0.5 m right of center and moving right at 1 m/s. With k = 8 N/m, b = 2 N·s/m and a 4 N push, what is its acceleration?',
+ answers:['+1 m/s²','−1 m/s²','−2 m/s²'],right:1,
+ hint:'Find the spring and damper forces separately. Both point left in this case. Then divide the sum by 2 kg.',
+ solution:'The balance is 4 − 8(0.5) − 2(1) = −2 N. Divide by 2 kg to get −1 m/s². The cart can be moving right while accelerating left.'},
+ {id:'damping',name:'Change the damping',title:'Why does the cart pass its resting point?',src:'W02-1, pp. 1–3',
+ scene:'Driven cart',sign:'Right is positive →',start:{b:1.2,k:8,m:1,vertical:false},keys:['b','k','m'],
+ intro:'Apply a constant force to a mass at rest. At the balance point the spring matches the push. The mass can still have <b>speed</b>, so it keeps going.',
+ prompt:'Choose <b>No damper</b> and press Play. Does the motion ever stop? Try <b>Critical</b> with the same mass and spring. Then switch to the hanging spring from the notes.',
+ q:'A 2 kg mass hangs on a spring with k = 20 N/m. What extension balances its weight? Use g = 9.81 m/s².',
+ answers:['0.491 m','1.962 m','0.981 m'],right:2,
+ hint:'At rest, speed and acceleration are zero. Balance the spring force ky against the weight mg.',
+ solution:'ky = mg gives y = 2 × 9.81 / 20 = 0.981 m. The damper changes how it gets there. Its force is zero at rest.'},
+ {id:'two-masses',name:'Link two masses',title:'How does a push reach the other cart?',src:'W01-1, pp. 2–3',
+ scene:'Two coupled carts',sign:'Right is positive →',start:{k2:8,b2:1.2,F2:3,output:'position'},keys:['k2','b2','F2'],
+ intro:'Only cart 2 gets a push. The middle spring stretches when the carts separate. The middle damper reacts when their <b>speeds differ</b>.',
+ prompt:'At the instant the push starts, does cart 1 accelerate? Press Play, then select <b>Link forces</b>. Compare the forces on the two carts.',
+ q:'Both carts move right at 0.8 m/s. Cart 2 is displaced 0.2 m farther than cart 1. If k₂ = 10 N/m, what does the link do to cart 1?',
+ answers:['Pulls right with 2 N','Pulls left with 2 N','Exerts zero force'],right:0,
+ hint:'The relative velocity is zero, but the relative displacement is 0.2 m.',
+ solution:'The link damper contributes zero. The stretched spring pulls cart 1 right with 10(0.2) = 2 N. It pulls cart 2 left with 2 N.'},
+ {id:'rotation',name:'Turn a shaft',title:'What changes when the masses rotate?',src:'W01-2, p. 1',
+ scene:'Two rotating disks',sign:'Counterclockwise is +',start:{J:.5,kr:3,tr:1,output:'angle'},keys:['J','kr','tr'],
+ intro:'A twisting force is a <b>torque</b>. A disk’s <b>inertia J</b> sets how hard it is to speed up. The link twists when the disks turn through different angles.',
+ prompt:'Watch disk 2 at the start. Double its inertia with <b>Heavy disk</b>. Does the same torque produce more or less angular acceleration?',
+ q:'A disk has inertia 0.25 kg·m². The drive applies +1.5 N·m and the shaft pushes back with 0.5 N·m. What is its angular acceleration?',
+ answers:['2 rad/s²','6 rad/s²','4 rad/s²'],right:2,
+ hint:'Subtract the opposing torque first. Then divide net torque by inertia.',
+ solution:'The net torque is 1 N·m, so α = 1 / 0.25 = 4 rad/s². This is the rotating version of a = F/m.'},
+ {id:'circuit-laws',name:'Balance a circuit',group:'Follow the electricity',title:'Where does the current go?',src:'W01-2, pp. 1–2 · Resistive example',
+ scene:'Parallel branches',sign:'Current in mA',start:{V:9,R1:1,R3:2,open:false,output:'current'},keys:['V','R1','R3'],
+ intro:'A wire junction is a <b>node</b>. Current splits there. Around a complete <b>loop</b>, the voltage rises and drops balance.',
+ prompt:'Open the R₃ branch. Does the current through R₂ increase or decrease? Switch between <b>Current</b> and <b>Voltage</b> to see why.',
+ q:'A junction receives 6 mA. One branch takes 2 mA. If the other branch has 4 V across it, what is its resistance?',
+ answers:['2 kΩ','1 kΩ','0.67 kΩ'],right:1,
+ hint:'Find the second current from what enters and leaves the junction. Use R = V/I on that branch.',
+ solution:'The second current is 6 − 2 = 4 mA. Its resistance is 4 V / 4 mA = 1 kΩ.'},
+ {id:'op-amp',name:'Invert & sum',title:'Why does the amplifier flip the sign?',src:'W01-2, pp. 2–3',
+ scene:'Inverting amplifier',sign:'Ideal, linear operation',start:{v1:1,rf:20,v2:-.5,sum:false},keys:['v1','rf'],
+ intro:'The amplifier uses feedback to hold the − input near the grounded + input. The input pin takes no current in this model, so current must flow through the feedback resistor.',
+ prompt:'Start with a positive input. Increase Rf. Which way does the output move? Choose <b>Two inputs</b> and try to bring the output back to zero.',
+ q:'An ideal inverting amplifier uses R₁ = 10 kΩ, Rf = 30 kΩ and an input of −0.5 V. What output do you expect?',
+ answers:['+1.5 V','−1.5 V','+0.167 V'],right:0,
+ hint:'The gain is the negative of the resistance ratio. A negative input reverses the sign a second time.',
+ solution:'The gain is −30/10 = −3. Multiply by −0.5 V to get +1.5 V, assuming the amplifier stays in its linear range.'},
+ {id:'dc-motor',name:'Drive a DC motor',group:'Connect the models',title:'How does voltage turn into motion?',src:'W01-2, pp. 3–5',
+ scene:'Armature and rotor',sign:'Positive rotation ↺',start:{Vm:10,L:.08,output:'speed',omit:false},keys:['Vm','L'],
+ intro:'Voltage drives <b>current</b>. Current produces <b>torque</b>. As the motor spins, it generates an opposing voltage called <b>back EMF</b>.',
+ prompt:'Press Play. Compare <b>Current</b> with <b>Speed</b> during startup. Then choose <b>Position</b> without changing the voltage. Which output keeps growing?',
+ q:'A motor has R = 2 Ω and Ke = 0.4 V·s/rad. At a steady speed of 10 rad/s with 10 V applied, what current flows?',
+ answers:['5 A','7 A','3 A'],right:2,
+ hint:'First find the back EMF from Ke times speed. Subtract that voltage before applying Ohm’s law.',
+ solution:'The motor generates 0.4 × 10 = 4 V. The resistor sees 10 − 4 = 6 V, so i = 6 / 2 = 3 A.'},
+ {id:'flexible-load',name:'Attach a load',title:'Why does the load lag behind the rotor?',src:'W02-1, p. 1',
+ scene:'Motor and flexible shaft',sign:'Positive rotation ↺',start:{Vm:6,ksf:2,bsf:.06,output:'speed'},keys:['ksf','bsf','Vm'],
+ intro:'A flexible shaft transfers torque from the motor to a load. The rotor can turn ahead, storing energy in the twist. The load can then catch up and even pass it.',
+ prompt:'Try <b>Loose coupling</b> and play the motion. Look for the first time the load spins faster. Add damping and compare the two speeds.',
+ q:'The rotor and load have equal speeds, but the rotor leads by 0.3 rad. For k = 2 N·m/rad, how much shaft torque acts on the load?',
+ answers:['0 N·m','+0.6 N·m','−0.6 N·m'],right:1,
+ hint:'Equal speed removes the damping term. The shaft is still twisted.',
+ solution:'The spring sends 2 × 0.3 = +0.6 N·m to the load and −0.6 N·m to the rotor.'},
+ {id:'locked-load',name:'Lock the load',group:'Exam practice',title:'What if the rotor starts twisted?',src:'W04-2, p. 4 · Mechanical motor review',
+ scene:'Clamped load',sign:'Load angle fixed at 0',start:{theta0:.6,omega0:0,Tm:0},keys:['theta0','omega0','Tm'],
+ intro:'Hold the load fixed. Now the motor can twist the shaft against a stationary end. Its <b>initial angle and speed</b> can produce motion even with the drive turned off.',
+ prompt:'Start at 0.6 rad with zero drive. Will it stay there? Press Play. Compare with <b>Start at rest</b>, then apply a torque step.',
+ q:'With the load locked and initial angle θ₀, which expression belongs in the Laplace transform of the rotor’s speed?',
+ answers:['sΘ(s) − θ₀','sΘ(s) + θ₀','Θ(s) / s'],right:0,
+ hint:'Transforming a time derivative multiplies by s and subtracts the initial value.',
+ solution:'The transform of θ̇ is sΘ(s) − θ₀. For θ̈, repeat the rule to get s²Θ(s) − sθ₀ − ω₀. These terms account for stored motion and twist.'},
+ {id:'motor-review',name:'Solve the motor step',title:'When is the motor up to speed?',src:'W04-2, p. 5 and W01-2, p. 5 · First-order motor review',
+ scene:'First-order motor',sign:'Voltage step at 0 s',start:{Vm:10,K:1.25,tau:.5},keys:['Vm','K','tau'],
+ intro:'In the review problem, the motor gets a <b>10 V step</b>. Gain K sets the final speed. The time constant τ sets how quickly it gets there.',
+ prompt:'Predict the final speed and the first time the motor reaches 99% of it. Check the two values below, then change τ and try a fresh case.',
+ q:'Calculate the final speed and the 1% settling time for the current settings.'}
+];
+let idx=0,s={},ratio=0,sim=null,chartBox,playing=false,frame=0;
+let passed=new Set(safe('checks','').split(',').filter(k=>lessons.some(l=>l.id===k)));
+const isStatic=()=>idx===0||idx===4||idx===5;
+const units={x:['Position x',-1,1,.05,'m'],v:['Velocity v',-2,2,.1,'m/s'],F:['Push F',0,8,.5,'N'],
+ m:['Mass m',.5,2,.1,'kg'],k:['Spring k',4,16,.5,'N/m'],b:['Damper b',0,12,.1,'N·s/m'],
+ k2:['Link spring k₂',3,14,.5,'N/m'],b2:['Link damper b₂',0,4,.1,'N·s/m'],F2:['Push on cart 2',1,5,.5,'N'],
+ J:['Inertia J₂',.25,1.5,.05,'kg·m²'],kr:['Shaft k₂',1,6,.25,'N·m/rad'],tr:['Torque τ',.25,2,.25,'N·m'],
+ V:['Supply',3,12,.5,'V'],R1:['Series R₁',.5,4,.25,'kΩ'],R3:['Branch R₃',.5,6,.25,'kΩ'],
+ v1:['Input V₁',-2,2,.1,'V'],v2:['Input V₂',-2,2,.1,'V'],rf:['Feedback Rf',5,40,1,'kΩ'],
+ Vm:['Voltage',2,20,.5,'V'],L:['Inductance L',.02,.6,.02,'H'],ksf:['Shaft k',.5,6,.1,'N·m/rad'],bsf:['Damping b',0,.6,.01,'N·m·s/rad'],
+ theta0:['Start angle θ₀',-1,1,.05,'rad'],omega0:['Start speed ω₀',-3,3,.1,'rad/s'],Tm:['Torque τₘ',-1,1,.1,'N·m'],
+ K:['Gain K',.5,2,.05,'rad/s/V'],tau:['Time constant τ',.2,1.2,.05,'s']
+};
+function stat(){
+ if(idx===0){const spring=-8*s.x,damper=-2*s.v,net=s.F+spring+damper;return {spring,damper,net,a:net/2}}
+ if(idx===4){const rp=1/(.5+(s.open?0:1/s.R3)),i=s.V/(s.R1+rp),vn=i*rp;return {i,vn,i2:vn/2,i3:s.open?0:vn/s.R3,vR:i*s.R1}}
+ const one=-s.rf/10*s.v1,two=s.sum?-s.rf/10*s.v2:0;
+ return {one,two,out:one+two,i1:s.v1/10,i2:s.sum?s.v2/10:0};
+}
+// Fixed-step RK4. For the smallest electrical time constant (0.01 s),
+// there are at least eight integration steps per time constant.
+function integrate(duration,state,deriv,read){
+ const n=Math.ceil(duration*800),dt=duration/n,values=[];
+ const add=(a,b,c)=>a.map((u,i)=>u+b[i]*c);
+ for(let i=0;i<=n;i++){
+  const t=dt*i;values.push(read(state,t));
+  if(i===n)break;
+  const k1=deriv(state),k2=deriv(add(state,k1,dt/2)),k3=deriv(add(state,k2,dt/2)),k4=deriv(add(state,k3,dt));
+  state=state.map((v,j)=>v+dt*(k1[j]+2*k2[j]+2*k3[j]+k4[j])/6);
+ }
+ return {duration,values,at:t=>values[clamp(Math.round(t/dt),0,n)]};
+}
+const series=(name,field,key='a',style='')=>({name,field,key,style});
+const dual=(a,b,x='a',y='b')=>[series(a,x),series(b,y,'b','dash')];
+function model(){
+ if(isStatic())return stat();
+ let z;
+ if(idx===1){
+  const {b,k,m}=s,F=s.vertical?m*9.81:4,eq=F/k;
+  z=integrate(8,[0,0],([x,v])=>[v,(F-k*x-b*v)/m],([x,v],t)=>({x,v,ideal:eq*(1-cos(sqrt(k/m)*t)),a:(F-k*x-b*v)/m,rest:eq}));
+  z.eq=eq;z.F=F;z.unit='m';z.title=s.vertical?'Extension':'Position';z.curves=[series(s.vertical?'Mass':'Cart','x'),series('Balance','rest','b','dash')];
+  if(b>0)z.curves.push(series('No damping','ideal','c','dot'));
+ }else if(idx===2||idx===3){
+  const rot=idx===3,m1=rot ? .45:1,m2=rot?s.J:1.5,k1=rot?2:6,k2=rot?s.kr:s.k2,b1=rot ? .35:.65,b2=rot ? .24:s.b2,F=rot?s.tr:s.F2;
+  const link=(x,v,y,u)=>k2*(y-x)+b2*(u-v);
+  z=integrate(10,[0,0,0,0],([x,v,y,u])=>{
+   const l=link(x,v,y,u);
+   return [v,(l-k1*x-b1*v)/m1,u,(F-l-(rot?0:b1*u))/m2];
+  },([x,v,y,u])=>({x,y,v,u,link:link(x,v,y,u),opposite:-link(x,v,y,u),d:y-x}));
+  z.k1=k1;z.k2=k2;z.F=F;z.m2=m2;
+  if(s.output==='force'){z.title='Link force';z.unit='N';z.curves=dual('On 1','On 2','link','opposite')}
+  else if(s.output==='twist'){z.title='Twist';z.unit='rad';z.curves=[series('θ₂ − θ₁','d')]}
+  else {z.title=rot?'Angle':'Displacement';z.unit=rot?'rad':'m';z.curves=dual(rot?'Disk 1':'Cart 1',rot?'Disk 2':'Cart 2','x','y')}
+ }else if(idx===6){
+  const {Vm,L,omit,output}=s;
+  const current=(i,w)=>omit?(Vm-.4*w)/2:i;
+  z=integrate(4,[0,0,0],([i,w,x])=>[omit?0:(Vm-2*i-.4*w)/L,(.4*current(i,w)-.08*w)/.08,w],([i,w,x],t)=>{
+   const short=1.25*Vm*(1-exp(-2*t)),shortx=1.25*Vm*(t-.5*(1-exp(-2*t)));
+   return {i:current(i,w),w,x,emf:.4*w,short,shortx,shorti:(Vm-.4*short)/2};
+  });
+  const [title,unit,name,base]=({speed:['Speed','rad/s','w','short'],position:['Position','rad','x','shortx'],current:['Current','A','i','shorti']})[output];
+  z.title=title;z.unit=unit;z.curves=omit?[series('L = 0',name)]:dual('With L','L = 0',name,base);
+ }else if(idx===7){
+  const {Vm,ksf:k,bsf:b}=s;
+  const link=(x,w,y,u)=>k*(x-y)+b*(w-u);
+  z=integrate(6,[0,0,0,0,0],([i,x,w,y,u])=>{
+   const torque=link(x,w,y,u);
+   return [(Vm-2*i-.4*w)/.08,w,(.4*i-.08*w-torque)/.08,u,torque/.12];
+  },([i,x,w,y,u])=>({i,x,y,w,u,d:x-y,torque:link(x,w,y,u)}));
+  if(s.output==='speed'){z.title='Speed';z.unit='rad/s';z.curves=dual('Rotor','Load','w','u')}
+  else{z.title='Shaft twist';z.unit='rad';z.curves=[series('θ₁ − θ₂','d')]}
+ }else if(idx===8){
+  const {theta0,omega0,Tm}=s;
+  z=integrate(5,[theta0,omega0,0,0],([x,w,y,u])=>[w,(Tm-.2*w-2*x)/.08,u,(Tm-.2*u-2*y)/.08],([x,w,y,u])=>({x,w,y,u}));
+  z.title='Rotor angle';z.unit='rad';z.curves=dual('Actual','Zero start','x','y');
+ }else{
+  const final=s.K*s.Vm;
+  z=integrate(6*s.tau,[0,0],([w,x])=>[(final-w)/s.tau,w],([w,x])=>({w,x,target:final}));
+  z.at=t=>({w:final*(1-exp(-t/s.tau)),x:final*(t-s.tau*(1-exp(-t/s.tau))),target:final});
+  z.final=final;z.title='Speed';z.unit='rad/s';z.curves=dual('Motor','Final speed','w','target');
+ }
+ z.maxima={};for(const r of z.values){for(const key in r)z.maxima[key]=max(z.maxima[key]||0,abs(r[key]))}
+ return z;
+}
+function path(d,k='muted',sw=2,fill='none',dash=''){
+ return `<path d="${d}" stroke="${color(k)}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" fill="${color(fill)}" ${dash?`stroke-dasharray="${dash}"`:''}/>`;
+}
+function arrow(x,y,x2,y2,k='a',width=2){
+ const a=Math.atan2(y2-y,x2-x),r=min(8,hypot(x2-x,y2-y)*.45);
+ const side=sgn=>`${x2-r*cos(a+sgn*.52)} ${y2-r*sin(a+sgn*.52)}`;
+ return line(x,y,x2,y2,k,width)+path(`M${side(1)} L${x2} ${y2} L${side(-1)} Z`,k,.8,k);
+}
+function along(x,y,l,k='muted',n=6,amp=7){
+ let d=`M${x} ${y}h${l*.16}`;
+ for(let i=0;i<2*n;i++)d+=`L${x+l*(.16+.68*(i+.5)/(2*n))} ${y+(i%2?amp:-amp)}`;
+ return path(d+`L${x+.84*l} ${y}H${x+l}`,k,2);
+}
+function damper(x,y,L,k='c'){
+ const e=x+L*.4;
+ return path(`M${x} ${y}H${e} m12 -9H${e}v18h12 M${e+7} ${y-6}v12 M${e+7} ${y}H${x+L}`,k,2.3);
+}
+function wall(x,y,h){
+ let g=line(x,y,x,y+h,'axis',3);
+ for(let j=0;j<h-5;j+=8)g+=line(x-7,y+j+7,x,y+j,'axis',1.3);return g;
+}
+function track(y){let g=line(12,y,360,y,'axis',2);for(let j=18;j<358;j+=13)g+=line(j,y,j-6,y+6,'grid',1.6);return g}
+function body(x,y,w,h,label,k='a'){
+ let g=rect(x-w/2,y-h/2,w,h,k,.16,7)+path(`M${x-w/2+6} ${y-h/2}h${w-12}q6 0 6 6v${h-12}q0 6 -6 6h${12-w}q-6 0 -6 -6v${12-h}q0 -6 6 -6Z`,k,1.8);
+ g+=txt(x,y+5,label,k,'middle','bold');
+ for(let j of [-1,1])g+=circle(x+w*.28*j,y+h/2+6,5.6,k,'plot',2);
+ return g;
+}
+function vec(x,y,force,k,label,scale=5){
+ if(abs(force)<1e-7)return txt(x,y+3,label+' = 0',k);
+ const dx=Math.sign(force)*min(57,21+scale*abs(force));
+ return arrow(x,y,x+dx,y,k,2.6)+txt(x+dx/2,y-8,label,k);
+}
+function singleCart(r){
+ const quiz=idx===0&&s.draw,free=idx===0,x=free?s.x:r.x,v=free?s.v:r.v;
+ const F=free?s.F:sim.F,k=free?8:s.k,b=free?2:s.b;
+ if(!free&&s.vertical){
+  const scale=114/(2*sim.eq),yy=60+x*scale;
+  let g=line(82,15,286,15,'axis',3);
+  for(let x=90;x<286;x+=11)g+=line(x,15,x+5,9,'axis',1.5);
+  g+=`<g transform="translate(161 15) rotate(90)">${along(0,0,yy-33,'b',5,8)}</g>`;
+  if(b>0)g+=`<g transform="translate(206 15) rotate(90)">${damper(0,0,yy-33)}</g>`;
+  g+=line(62,117,318,117,'muted',1.3,'6 5')+txt(65,109,'mg / k','muted','start')+rect(140,yy-18,90,36,'a',.2,6)+path(`M140 ${yy-18}h90v36h-90z`,'a',2);
+  g+=txt(185,yy+4,val(s.m)+' kg','a','middle','bold')+arrow(249,yy-10,249,yy+25,'a',2.5)+txt(258,yy+14,'mg','a','start');
+  if(x>.0001)g+=arrow(109,yy+5,109,yy+5-27*x/sim.eq,'b',2.2);
+  g+=txt(99,yy-2,x>.0001?'ky':'ky = 0','b','end')+txt(185,209,'Spring force grows with extension','muted');
+  return g;
+ }
+ const center=free?178:121,px=free?center+x*60:center+x*144/(2*sim.eq);
+ const fs=quiz?s.ks*abs(k*x):-k*x,fb=quiz?s.bs*abs(b*v):-b*v;
+ let g=track(155)+wall(19,72,83)+line(center,52,center,156,'axis',1.2,'4 4')+txt(center,44,'x = 0','muted');
+ g+=along(19,98,px-52,'b',6)+txt((px-14)/2,80,'k','b');
+ if(b>0)g+=damper(19,128,px-52,'c')+txt((px-14)/2,147,'b','c');
+ g+=body(px,115,66,56,free?'2 kg':val(s.m)+' kg');
+ if(F>0)g+=arrow(px+34,115,px+79,115,'a',2.7)+txt(px+56,104,'F','a','middle','bold');
+ if(abs(v)>.0005)g+=arrow(px,22,px+Math.sign(v)*46,22,'d',2.5)+txt(px-Math.sign(v)*10,26,'v','d');
+ else g+=txt(px,24,'v = 0','d');
+ if(abs(x)>.00001)g+=arrow(center,62,px,62,'muted',1.7);
+ if(free){
+  g+=txt(18,196,'Forces','muted','start');
+  if(quiz&&s.ks===null)g+=txt(128,195,'Spring ?','b');else g+=vec(128,197,fs,'b','Spring');
+  if(quiz&&s.bs===null)g+=txt(258,195,'Damper ?','c');else g+=vec(258,197,fb,'c','Damper');
+ }else g+=txt(186,192,`x = ${fmt(x,3)} m     ·     v = ${fmt(v)} m/s`,'a','middle','mono');
+ return g;
+}
+function carts(r){
+ const scale=89/max(.1,sim.maxima.y,sim.maxima.x),x=64+scale*r.x,y=190+scale*r.y;
+ let g=track(151)+wall(11,79,72)+along(11,120,x-33,'muted',4,6)+txt((x-10)/2,99,'k₁');
+ g+=along(x+22,106,y-x-44,'d',6,6)+txt((x+y)/2,89,'k₂','d');
+ if(s.b2>0)g+=damper(x+22,130,y-x-44)+txt((x+y)/2,151,'b₂','c');
+ g+=body(x,118,44,42,'m₁')+body(y,118,44,42,'m₂','b')+arrow(y+23,116,y+64,116,'a',2.6)+txt(y+46,104,'F','a');
+ g+=txt(x,25,'Cart 1','a','middle','bold')+txt(y,25,'Cart 2','b','middle','bold');
+ g+=vec(x,61,r.link,'a','Link',3)+vec(y,61,-r.link,'b','Link',3);
+ g+=txt(186,179,'Both carts have ground friction b₁','muted')+txt(186,205,`Stretch = x₂ − x₁ = ${fmt(r.d,3)} m`,'d','middle','mono');
+ return g;
+}
+function disk(cx,cy,r,angle,k,label){
+ let g=circle(cx,cy,r,k,'plot',2.6)+circle(cx,cy,r-5,'grid','none',4);
+ for(let i=0;i<12;i++){
+  const t=i*pi/6;
+  g+=line(cx+cos(t)*(r-11),cy-sin(t)*(r-11),cx+cos(t)*(r-6),cy-sin(t)*(r-6),'axis',1.3);
+ }
+ const xx=cx+cos(angle)*(r-10),yy=cy-sin(angle)*(r-10);
+ g+=line(cx,cy,xx,yy,k,4)+circle(xx,yy,4.6,k,k,1)+circle(cx,cy,7,k,'plot',2.2);
+ if(label)g+=txt(cx,cy+r+24,label,k,'middle','bold');
+ return g;
+}
+function arc(cx,cy,r,k='a',cw=false){
+ const a=cw?-1:1;
+ return path(`M${cx+r} ${cy} A${r} ${r} 0 0 ${cw?1:0} ${cx} ${cy-a*r}`,k,2.1)+arrow(cx+14,cy-a*r,cx-1,cy-a*r,k,2);
+}
+function shaft(r){
+ const isRot=idx===3,locked=idx===8;
+ let g=along(108,86,150,'d',8,7)+damper(108,120,150);
+ const theta2=locked?0:r.y;
+ g+=txt(185,68,isRot?'k₂':'k','d')+txt(185,145,isRot?'b₂':locked?'b₂':'b','c');
+ g+=disk(69,102,46,r.x,'a',isRot?'Disk 1':'Rotor')+disk(301,102,46,theta2,'b',isRot?'Disk 2':locked?'Locked':'Load');
+ g+=txt(69,24,fmt(r.x)+' rad','a','middle','mono')+txt(301,24,fmt(theta2)+' rad','b','middle','mono');
+ if(isRot)g+=arc(301,102,57,'b');
+ else if(!locked||s.Tm!==0)g+=arc(69,102,57,'a',locked&&s.Tm<0);
+ if(locked)g+=wall(358,51,102)+line(347,102,358,102,'b',4);
+ g+=txt(186,202,isRot?'Twist θ₂ − θ₁ = '+fmt(r.d)+' rad':'Twist θ₁ − θ₂ = '+fmt(r.x-theta2)+' rad','text','middle','mono');
+ return g;
+}
+function source(x,y,label){
+ return circle(x,y,19,'muted','plot',2)+txt(x,y-4,'+','text')+txt(x,y+13,'−','text')+txt(x+10,y-28,label,'a','start','bold');
+}
+function ground(x,y){return line(x,y,x,y+8,'muted',2)+line(x-12,y+8,x+12,y+8,'muted',2)+line(x-8,y+13,x+8,y+13,'muted',2)+line(x-3,y+18,x+3,y+18,'muted',2)}
+function circuit(){
+ let g=path('M36 86V43H103 M168 43H320 M36 124V174H320V139 M197 43V83 M197 139V174')+source(36,105,val(s.V)+' V');
+ g+=along(103,43,65,'a',5,6)+txt(135,23,'R₁ '+val(s.R1)+' kΩ','a');
+ g+=arrow(53,43,88,43,'a',2.5)+txt(70,31,'I₁','a');
+ g+=circle(197,43,4,'d','d')+txt(198,25,'A','d','middle','bold');
+ g+=`<g transform="translate(197 83) rotate(90)">${along(0,0,56,'b',5,6)}</g>`;
+ g+=arrow(197,49,197,76,'b',2.6)+txt(183,68,'I₂','b','end')+txt(182,110,'R₂','b','end')+txt(182,128,'2 kΩ','b','end');
+ g+=`<g transform="translate(320 83) rotate(90)">${along(0,0,56,'c',5,6)}</g>`;
+ g+=circle(320,43,3,'c')+circle(320,83,3,'c')+line(320,80,s.open?346:320,46,'c',2.3)+txt(302,110,'R₃','c','end')+txt(302,128,val(s.R3)+' kΩ','c','end');
+ if(!s.open)g+=arrow(238,43,276,43,'c',2.5);
+ g+=txt(257,29,s.open?'Open':'I₃','c')+ground(197,174)+txt(221,196,'0 V','muted','start')+txt(98,154,'Vₐ = '+fmt(sim.vn)+' V','d');
+ return g;
+}
+function amplifier(){
+ const y=99;
+ let g=path('M176 62L176 181L286 122Z','a',2.4,'var(--sub)')+txt(191,104,'−','text','middle','bold')+txt(191,154,'+','text','middle','bold');
+ g+=path('M176 149H147V171 M139 99V33H191 M252 33H311V122 M286 122H350')+ground(147,171);
+ g+=along(191,33,61,'c',5,6)+txt(220,15,'Rf '+val(s.rf)+' kΩ','c');
+ const input=(n,yy,k,v)=>txt(10,yy+4,'V'+n,'text','start')+circle(37,yy,3,k)+along(40,yy,73,k,5,6)+line(113,yy,139,yy,'muted',2)+txt(76,yy-14,'10 kΩ',k)+txt(74,yy+24,val(v)+' V',k);
+ g+=line(139,y,176,y,'muted',2)+input('₁',y,'b',s.v1)+circle(139,y,3,'a','a');
+ if(s.sum)g+=input('₂',162,'d',s.v2)+line(139,162,139,99,'muted',2);
+ g+=txt(150,83,'0 V','a')+circle(311,122,3,'a','a')+circle(351,122,4,'a')+txt(306,145,'Vout','muted')+txt(306,166,fmt(sim.out)+' V','a','middle','bold');
+ if(abs(sim.out)>.00001)g+=arrow(sim.out<0?147:181,33,sim.out<0?181:147,33,'c',2.1);
+ return g;
+}
+function motor(r){
+ const review=idx===9;
+ if(review){
+  let g=disk(185,100,65,r.x,'a','Rotor')+arc(185,100,78,'a')+txt(185,209,fmt(r.w,2)+' rad/s','a','middle','mono');
+  g+=arrow(19,100,107,100,'b',2.6)+txt(60,84,val(s.Vm)+' V','b','middle','bold')+txt(317,95,'Angle','muted')+txt(317,114,fmt(r.x)+' rad','a');
+  return g;
+ }
+ let g=source(32,110,val(s.Vm)+' V')+path('M32 91V32H77 M135 32H161 M233 32H284V56 M284 160V189H32V129');
+ g+=along(77,32,58,'b',5,5)+txt(106,16,'R','b')+txt(197,16,s.omit?'L = 0':'L','c');
+ g+=s.omit?line(161,32,233,32,'c',2):path('M161 32q9 -19 18 0q9 -19 18 0q9 -19 18 0q9 -19 18 0','c',2);
+ g+=arrow(40,32,70,32,'a',2.4)+txt(56,19,'i','a');
+ g+=disk(284,108,52,r.x,'a','')+arc(284,108,61,'a')+txt(299,180,'Rotor','a','start');
+ g+=txt(143,83,'Current','muted')+txt(143,104,fmt(r.i)+' A','a','middle','bold')+txt(143,134,'Back EMF','muted')+txt(143,155,fmt(r.emf)+' V','b','middle','bold');
+ g+=txt(218,99,'+','b')+txt(218,127,'−','b');return g;
+}
+function drawStage(r){
+ const scene=idx===0||idx===1?singleCart(r):idx===2?carts(r):[3,7,8].includes(idx)?shaft(r):idx===4?circuit():idx===5?amplifier():motor(r);
+ put('stage',scene);$('stage').setAttribute('aria-label',$('sceneTitle').textContent+'. '+$('direction').textContent+'. '+$('formula').textContent);
+}
+function arithmetic(){
+ switch(idx){
+  case 0:{
+   const spring=s.draw?s.ks*abs(8*s.x):sim.spring,damper=s.draw?s.bs*abs(2*s.v):sim.damper;
+   return {title:s.draw?'Your force diagram':'Force balance',unit:'N',rows:[['Push',s.F,'a'],['Spring',spring,'b'],['Damper',damper,'c'],['Net',s.F+spring+damper,'d']]};
+  }
+  case 4:return s.output==='current'?{title:'Current at node A',unit:'mA',rows:[['In · I₁',sim.i,'a'],['Out · I₂',sim.i2,'b'],['Out · I₃',sim.i3,'c'],['I₂ + I₃',sim.i2+sim.i3,'d']]}:{title:'Voltage around the loop',unit:'V',rows:[['Supply',s.V,'a'],['R₁ drop',sim.vR,'b'],['R₂ drop',sim.vn,'c'],['Sum',sim.vR+sim.vn,'d']]};
+  default:return {title:'Output contributions',unit:'V',rows:[['From V₁',sim.one,'b'],...(s.sum?[['From V₂',sim.two,'d']]:[]),['Output',sim.out,'a']]};
+ }
+}
+function drawBars(){
+ const {title,unit,rows}=arithmetic(),signed=idx!==4;
+ $('chartName').textContent=title+' ('+unit+')';put('legend',signed?'− left &nbsp; · &nbsp; + right':'Compare top and bottom');
+ const node=$('chart'),W=node.clientWidth||360,H=node.clientHeight||230;
+ node.setAttribute('viewBox',`0 0 ${W} ${H}`);
+ const l=W>400?83:71,r=W-15,t=8,btm=H-32,w=r-l,step=(btm-t)/rows.length;
+ const largest=max(1,...rows.map(v=>abs(v[1]))),tick=steps(0,largest,signed?2.5:4.5);
+ const end=Math.ceil(largest/tick)*tick,lo=signed?-end:0,X=x=>l+(x-lo)*w/(end-lo);
+ let g='';
+ for(const a of ticks(lo,end,tick)){
+  g+=line(X(a),t,X(a),btm,a===0?'axis':'grid',a===0?1.6:1)+txt(X(a),btm+18,val(a,2));
+ }
+ rows.forEach(([label,value,k],i)=>{
+  const y=t+(i+.5)*step,sign=value<0?-1:1,px=X(value);
+  if(i===rows.length-1)g+=line(12,y-step/2,r,y-step/2,'axis',1.2,'4 4');
+  g+=txt(l-10,y+4,label,k,'end','barname')+rect(min(px,X(0)),y-9,abs(px-X(0)),18,k,.78,4);
+  const at=clamp(px+sign*5,l+21,r-21);
+  g+=txt(at,y-14,(value>.000001&&signed?'+':'')+fmt(value),k,'middle','label');
+ });
+ node.innerHTML=g;
+ node.setAttribute('aria-label',title+'. '+rows.map(([l,v])=>l+' '+fmt(v)+' '+unit).join('. '));
+}
+function drawChart(){
+ $('timeline').hidden=isStatic();
+ $('chart').classList.toggle('static',isStatic());
+ if(isStatic()){drawBars();drawStage(sim);values(sim,0);return}
+ const {duration,curves,values:states}=sim;
+ $('chartName').textContent=sim.title+' ('+sim.unit+')';
+ put('legend',curves.map(c=>key(c.name,c.key,c.style)).join(''));
+ let lo=0,hi=0;
+ for(const st of states)for(const c of curves){lo=min(lo,st[c.field]);hi=max(hi,st[c.field])}
+ if(hi-lo<.00001){hi=1;lo=-1}
+ const pad=.11*(hi-lo);hi+=pad;lo-=pad*.68;
+ const box=chartBox=graphBox('chart',0,duration,lo,hi,43,17,19,36);
+ const {X,Y,t,w,h,btm,end,l,W,H}=box;
+ let g='';
+ for(const a of ticks(0,duration,steps(0,duration,max(3,w/52))))g+=line(X(a),t,X(a),btm,'grid')+txt(X(a),btm+16,val(a));
+ for(const a of ticks(lo,hi,steps(lo,hi,max(4,h/27))))g+=line(l,Y(a),end,Y(a),a===0?'axis':'grid')+txt(l-7,Y(a)+4,val(a,3),'muted','end');
+ g+=txt(end,H-3,'Time (s)','muted','end');
+ for(const c of curves.slice().reverse())g+=poly(t=>sim.at(t)[c.field],box,c.key,c.style?2.1:2.85,c.style==='dash'?'7 5':c.style==='dot'?'2 5':'',max(750,Math.floor(w*1.5)));
+ if(idx===9){
+  for(const [t0,label,k] of [[s.tau,'63.2%','c'],[log(100)*s.tau,'99%','a']]){
+   const x=X(t0),y=Y(sim.final*(1-exp(-t0/s.tau)));g+=line(x,y,x,btm,k,1.5,'5 4')+circle(x,y,4,k)+txt(x,btm-12,label,k,'middle','label');
+  }
+ }
+ if(idx===6&&s.output==='current'&&!s.omit){
+  const i=sim.values.findIndex(v=>v.i===sim.maxima.i),x=X(duration*i/(sim.values.length-1)),y=Y(sim.maxima.i);
+  g+=circle(x,y,3.8,'a')+txt(x+9,y-6,'Peak','a','start','label');
+ }
+ g+='<g id="cursor"></g>';
+ put('chart',g);$('chart').setAttribute('aria-label',`${sim.title} versus time, 0 to ${val(duration)} seconds. ${curves.map(c=>c.name+' at end '+fmt(states.at(-1)[c.field])+' '+sim.unit).join('. ')}`);
+ cursorAt(ratio);
+}
+function cursorAt(p){
+ if(isStatic())return;
+ ratio=clamp(p,0,1);
+ const time=ratio*sim.duration,r=sim.at(time),{X,Y,btm,t}=chartBox,x=X(time);
+ let g=line(x,t,x,btm,'text',1.2,'3 4','opacity=".72"');
+ for(const c of sim.curves.slice().reverse())g+=circle(x,Y(r[c.field]),4.5,'plot',c.key,1.6);
+ put('cursor',g);$('scrub').value=Math.round(ratio*1000);
+ const output=r[sim.curves[0].field];
+ $('scrub').setAttribute('aria-valuetext',`${fmt(time,3)} seconds, ${sim.title} ${fmt(output,3)} ${sim.unit}`);
+ put('read',`${fmt(time,2)} s &nbsp; <b>${fmt(output,2)} ${sim.unit}</b>`);
+ drawStage(r);values(r,time);
+}
+function values(r,t){
+ const v=(name,x,u,k='text',tip='')=>metric(name,fmt(x)+' '+u,tip,k);
+ let row='',extra='';
+ if(idx===0){
+  const test=s.draw,fs=test?s.ks*abs(8*s.x):r.spring,fb=test?s.bs*abs(2*s.v):r.damper,net=s.F+fs+fb;
+  row=v('Spring',fs,'N','b')+v('Damper',fb,'N','c')+v(test?'Drawn net':'Net force',net,'N','d')+v(test?'Your prediction':'Acceleration',net/2,'m/s²','a');
+  extra=test?'Each arrow you choose changes your predicted net force.':'<span>Push, spring and damper</span><b>'+val(s.F)+' + ('+val(fs)+') + ('+val(fb)+') = '+val(r.net)+' N</b><span>Divide by 2 kg</span><b>'+fmt(r.a)+' m/s²</b>';
+ }else if(idx===1){
+  row=v('Balance point',sim.eq,'m','b')+v('Position',r.x,'m','a')+v('Velocity',r.v,'m/s')+v('Acceleration',r.a,'m/s²');
+  extra=`<span>${s.vertical?'Weight':'Push'} <b>${fmt(sim.F)} N</b></span><span>Spring <b>${fmt(-s.k*r.x)} N</b></span><span>Damper <b>${fmt(-s.b*r.v)} N</b></span><span>Net <b>${fmt(s.m*r.a)} N</b></span>`;
+ }else if(idx===2){
+  row=v('Cart 1 · x₁',r.x,'m','a')+v('Cart 2 · x₂',r.y,'m','b')+v('Link on 1',r.link,'N','a')+v('Link on 2',-r.link,'N','b');
+  extra=`<span>Relative position <b>${fmt(r.d)} m</b></span><span>Relative speed <b>${fmt(r.u-r.v)} m/s</b></span><span>Link <b>${fmt(s.k2*r.d)} + (${fmt(s.b2*(r.u-r.v))}) N</b></span>`;
+ }else if(idx===3){
+  row=v('Disk 1 · θ₁',r.x,'rad','a')+v('Disk 2 · θ₂',r.y,'rad','b')+v('Link torque on 1',r.link,'N·m')+v('Initial α₂',s.tr/s.J,'rad/s²','d');
+  extra='<span>Mass → <b>Inertia J</b></span><span>Force → <b>Torque τ</b></span><span>Position → <b>Angle θ</b></span><span>Velocity → <b>Speed ω</b></span>';
+ }else if(idx===4){
+  row=v('Supply current',r.i,'mA','a')+v('Through R₂',r.i2,'mA','b')+v('Through R₃',r.i3,'mA','c')+v('Node A',r.vn,'V','d');
+  extra=`<span>Junction <b>${fmt(r.i)} ≈ ${fmt(r.i2)} + ${fmt(r.i3)} mA</b></span><span>Loop <b>${fmt(s.V)} ≈ ${fmt(r.vR)} + ${fmt(r.vn)} V</b></span>`;
+ }else if(idx===5){
+  row=v('Current I₁',r.i1,'mA','b')+(s.sum?v('Current I₂',r.i2,'mA','d'):'')+v('Feedback current',r.i1+r.i2,'mA','c')+v('Output',r.out,'V','a');
+  extra=`<span>Gain per input <b>−${val(s.rf)}/10 = ${val(-s.rf/10)}</b></span><span>Input sum <b>${fmt(s.v1+(s.sum?s.v2:0))} V</b></span>`;
+ }else if(idx===6){
+  row=v('Current',r.i,'A','a')+v('Motor torque',.4*r.i,'N·m')+v('Speed',r.w,'rad/s','a')+v('Position',r.x,'rad');
+  extra=`<span>Supply <b>${fmt(s.Vm)} V</b></span><span>R drop <b>${fmt(2*r.i)} V</b></span><span>L drop <b>${fmt(s.Vm-2*r.i-r.emf)} V</b></span><span>Back EMF <b>${fmt(r.emf)} V</b></span>`;
+ }else if(idx===7){
+  row=v('Rotor speed',r.w,'rad/s','a')+v('Load speed',r.u,'rad/s','b')+v('Shaft twist',r.d,'rad','d')+v('Shaft torque',r.torque,'N·m');
+  extra=`<span>Drive <b>${fmt(.4*r.i)} N·m</b></span><span>Rotor drag <b>${fmt(-.08*r.w)} N·m</b></span><span>Shaft on rotor <b>${fmt(-r.torque)} N·m</b></span>`;
+ }else if(idx===8){
+  row=v('Rotor angle',r.x,'rad','a')+v('Zero-start angle',r.y,'rad','b')+v('Rotor speed',r.w,'rad/s')+v('Initial acceleration',(s.Tm-.2*s.omega0-2*s.theta0)/.08,'rad/s²');
+  extra=`<span>Motion from initial state <b>${fmt(r.x-r.y,3)} rad</b></span><span>Final angle <b>${fmt(s.Tm/2,3)} rad</b></span>`;
+ }else{
+  row=v('Elapsed time',t,'s')+v('Motor speed',r.w,'rad/s','a')+v('Fraction of final',100*r.w/sim.final,'%','d')+v('Position',r.x,'rad');
+  extra='<span>Start at rest</span><span>Voltage step <b>'+val(s.Vm)+' V</b></span><span>Gain <b>'+val(s.K)+' rad/s/V</b></span><span>τ <b>'+val(s.tau)+' s</b></span>';
+ }
+ put('metrics',row);put('extra','<div class="row">'+extra+'</div>');
+}
+function pause(){
+ playing=false;cancelAnimationFrame(frame);$('play').textContent='▶ Play';
+}
+function play(){
+ if(playing){pause();return}
+ if(ratio>.999)ratio=0;
+ const from=performance.now(),start=ratio;
+ playing=true;$('play').textContent='Ⅱ Pause';
+ function tick(now){
+  cursorAt(start+(now-from)/(1000*clamp(sim.duration,4,14)));
+  if(ratio>=1)pause();else if(playing)frame=requestAnimationFrame(tick);
+ }
+ frame=requestAnimationFrame(tick);
+}
+function pointer(id,fn){
+ const node=$(id);let active=null;
+ const get=e=>{const b=node.getBoundingClientRect();fn(e.clientX-b.left,e.clientY-b.top)};
+ node.addEventListener('pointerdown',e=>{
+  if(isStatic()||!e.isPrimary||e.button!==0||node.dataset.drag==='no')return;
+  if(e.pointerType==='mouse')e.preventDefault();
+  active=e.pointerId;node.setPointerCapture(active);pause();get(e);
+ });
+ node.addEventListener('pointermove',e=>{if(e.pointerId===active)get(e)});
+ node.addEventListener('lostpointercapture',()=>{active=null});
+}
+pointer('chart',x=>cursorAt((x-chartBox.l)/chartBox.w));
+function teach(){
+ let formula,caption,math,subtitle;
+ const L=lessons[idx];$('sceneTitle').textContent=idx===1&&s.vertical?'Hanging spring':idx===5&&s.sum?'Inverting summer':L.scene;
+ $('direction').textContent=idx===1&&s.vertical?'Down is positive ↓':L.sign;
+ if(idx===0){
+  const r=sim;
+  formula='2a = F − 8x − 2v';
+  caption=s.draw?'A free-body diagram shows only forces acting on the chosen object. Select a direction for each force, then check your drawing.':`<b>${abs(r.net)<1e-6?'The forces balance.':r.net>0?'The acceleration points right.':'The acceleration points left.'}</b> ${abs(r.net)<1e-6&&s.v?'Zero acceleration at this instant means the velocity is momentarily unchanged. The cart is still moving.':'Position sets the spring force. Velocity sets the damper force. Change just one slider and follow its arrow.'}`;
+  subtitle='Free-body diagram to equation';
+  math=block('1 · Choose the positive direction',`<p>Choose right as positive. Measure x from the relaxed spring position and let v be velocity. Isolate the cart. Weight and the floor’s support cancel vertically.</p>${eq('Push = +F<br>Spring = −kx<br>Damper = −bv')}<p>A leftward velocity is negative. Multiplying it by −b makes the damping force positive.</p>`)+
+  block('2 · Add the forces on this mass',`<p>Newton’s law says net force equals mass times acceleration.</p>${eq('ma = F − kx − bv<br>a = (F − kx − bv) / m')}${eq(`a = [${val(s.F)} − 8(${val(s.x)}) − 2(${val(s.v)})] / 2<br>= ${fmt(r.a)} m/s²`)}<p>Here m = 2 kg, k = 8 N/m and b = 2 N·s/m. A dot means a time derivative. ẋ is velocity and ẍ is acceleration.</p>`);
+ }else if(idx===1){
+  const crit=2*sqrt(s.m*s.k),d=abs(s.b-crit)<1e-6?'Critical damping':s.b===0?'No damping':s.b<crit?'Light damping':'Heavy damping';
+  formula=s.vertical?'mÿ = mg − ky − bẏ':'mẍ = F − kx − bẋ';
+  caption=`<b>${d}.</b> ${s.b===0?'Energy moves between the spring and mass. With no dissipation, the swings continue.':s.b<crit-1e-6?'The damper removes energy each time the mass moves. Compare the peaks with the dotted curve.':s.b>crit+1e-6?'The motion approaches balance slowly without overshooting. Compare with Critical.':'The mass reaches the neighborhood of the balance point quickly without passing it.'} The balance point is <b>${fmt(sim.eq,3)} m</b>.`;
+  subtitle='Spring response and gravity';
+  math=block('1 · Balance the constant input',`<p>Start at zero displacement and velocity. In the hanging example, measure y downward from the unstretched length. Gravity provides a constant force mg.</p>${eq(s.vertical?`F = mg = ${fmt(sim.F)} N<br>y at balance = mg/k = ${fmt(sim.eq,3)} m`:`F = 4 N<br>x at balance = F/k = ${fmt(sim.eq,3)} m`)}<p>The mass can pass through this location while moving. At rest, the damping force is zero.</p>`)+
+  block('2 · Predict the motion',`<p>With zero initial conditions the displacement transform is the force transform divided by ms² + bs + k. For a constant force switched on at zero, F(s) = F/s.</p>${eq(`ωₙ = √(k/m) = ${fmt(sqrt(s.k/s.m))} rad/s<br>b critical = 2√(mk) = ${fmt(crit,3)} N·s/m`)}<p>With b = 0 the exact response is ${s.vertical?'y':'x'}(t) = (F/k)[1 − cos(ωₙt)]. At each peak it reaches twice the balance displacement.</p>`);
+ }else if(idx===2){
+  formula='Link = k₂(x₂ − x₁) + b₂(v₂ − v₁)';
+  caption='At the start, the link has no stretch and no speed difference. <b>Cart 2 accelerates first.</b> As the carts separate, the link pulls cart 1 along. The two link forces always add to zero.';
+  subtitle='Two free-body diagrams';
+  math=block('1 · Cut the link on paper',`<p>Measure both positions to the right from their starting positions. Call the link force on cart 1 H. The same link applies −H to cart 2.</p>${eq('H = k₂(x₂ − x₁) + b₂(v₂ − v₁)')}<p>Each cart has a separate ground damper b₁. Only cart 1 has a spring to the wall.</p>`)+block('2 · Write one balance per cart',`${eq('m₁a₁ = H − k₁x₁ − b₁v₁<br>m₂a₂ = F − H − b₁v₂')}<p>Here m₁ = 1 kg, m₂ = 1.5 kg, k₁ = 6 N/m and b₁ = 0.65 N·s/m. Initially a₁ = 0 and a₂ = ${fmt(s.F2/1.5)} m/s².</p><p>At rest H = F. Check the final displacements against x₁ = F/k₁ = ${fmt(s.F2/6)} m and x₂ = x₁ + F/k₂ = ${fmt(s.F2/6+s.F2/s.k2)} m.</p>`);
+ }else if(idx===3){
+  formula='Jα = sum of torques';
+  caption=`The pointer shows angle. The plot keeps counting even after a full turn. At the start the shaft is relaxed, so <b>α₂ = ${val(s.tr)} / ${val(s.J)} = ${fmt(s.tr/s.J)} rad/s²</b>.`;
+  subtitle='Turn force balances into torque balances';
+  math=block('1 · Choose a viewpoint',`<p>Look from the right end of the shaft. Take counterclockwise as positive for both angles. Let H be the link torque on disk 1.</p>${eq('ω = θ̇ &nbsp; α = θ̈<br>H = k₂(θ₂ − θ₁) + b₂(ω₂ − ω₁)')}<p>Radians measure angle. Angular velocity is in rad/s and torque is in N·m.</p>`)+block('2 · Add torques for each disk',`${eq('J₁α₁ = H − k₁θ₁ − b₁ω₁<br>J₂α₂ = τ − H')}<p>Disk 1 has a grounding spring and damper. Disk 2 receives the input torque. The link acts in opposite directions on the two disks.</p><p>Here J₁ = 0.45 kg·m², k₁ = 2 N·m/rad, b₁ = 0.35 and b₂ = 0.24 N·m·s/rad.</p>`);
+ }else if(idx===4){
+  formula=s.output==='current'?'I₁ = I₂ + I₃':'Vs = I₁R₁ + Vₐ';
+  caption=s.open?'Opening R₃ eliminates its current. The supply now delivers less total current, so <b>R₁ drops less voltage</b>. More voltage reaches R₂, and its current increases.':'A and ground are the two ends of each parallel branch. Both resistors see the same voltage. The smaller resistance carries more current.';
+  subtitle='Ohm’s law, KCL and KVL';
+  math=block('1 · Follow a loop',`<p>Ohm’s law is V = IR. In kΩ and mA the product is volts. Combine the branches and use Kirchhoff’s voltage law (KVL) around the loop.</p>${eq(`${s.open?'Rp = R₂':'1/Rp = 1/R₂ + 1/R₃'}<br>Rp = ${fmt(sim.vn/sim.i,3)} kΩ<br>I₁ = Vs/(R₁ + Rp) = ${fmt(sim.i,3)} mA`)}<p>Vs − I₁R₁ − Vₐ = 0, so Vₐ = ${fmt(sim.vn,3)} V.</p>`)+block('2 · Check the node',`<p>Kirchhoff’s current law (KCL) says the total entering a junction equals the total leaving it.</p>${eq(`I₂ = Vₐ/R₂ = ${fmt(sim.i2,3)} mA<br>${s.open?'I₃ = 0 mA (open)':`I₃ = Vₐ/R₃ = ${fmt(sim.i3,3)} mA`}<br>I₁ − I₂ − I₃ = 0`)}<p>A tiny mismatch between displayed values comes from rounding.</p>`);
+ }else if(idx===5){
+  formula=s.sum?'Vout = −Rf(V₁/R₁ + V₂/R₂)':'Vout = −(Rf/R₁)V₁';
+  caption=s.sum?'The two input currents add at the − node. Equal and opposite inputs cancel because both input resistors are 10 kΩ.':'A positive input sends current toward the − node. The output moves negative to carry that current through Rf. Increasing Rf requires a larger voltage change.';
+  subtitle='Current balance at the input';
+  math=block('1 · Mark the virtual ground',`<p>With negative feedback and linear operation, the ideal amplifier holds V₋ = V₊ = 0 V. Neither input pin draws current.</p>${eq(`I₁ = V₁ / 10 kΩ = ${fmt(sim.i1)} mA`+(s.sum?`<br>I₂ = V₂ / 10 kΩ = ${fmt(sim.i2)} mA`:''))}<p>The − node acts like a ground for voltage. All input current continues through the feedback path.</p>`)+block('2 · Apply KCL',`${eq(`If = ${s.sum?'I₁ + I₂':'I₁'} = (0 − Vout)/Rf<br>Vout = −${val(s.rf)} × (${fmt(sim.i1+sim.i2)}) = ${fmt(sim.out)} V`)}<p>The model assumes enough supply voltage for the result. Real amplifiers have output limits, finite gain and limited bandwidth.</p>`);
+ }else if(idx===6){
+  formula='V = Ri + L di/dt + Ke ω';
+  caption=`At rest there is no back EMF. As speed rises the motor generates a voltage that opposes the supply. <b>Speed levels off at ${fmt(s.Vm*1.25)} rad/s.</b> Position keeps growing because the shaft keeps turning.`;
+  subtitle='Connect the circuit and the rotor';
+  math=block('1 · Write the two balances',`<p>In the notes, moving wire generates voltage and current produces force. For a perpendicular wire segment the magnitudes are Bℓv and Bℓi. The motor constants combine the field and geometry.</p>${eq('V = Ri + L di/dt + Ke ω<br>J dω/dt = Kt i − Bω<br>dθ/dt = ω')}<p>R = 2 Ω, J = 0.08 kg·m², B = 0.08 N·m·s/rad. Ke = 0.4 V·s/rad and Kt = 0.4 N·m/A. No external load torque is applied.</p>`)+block('2 · Choose a model and output',`<p>An equation of motion tracks the internal quantities. A transfer function relates a chosen output to an input, starting from zero initial conditions.</p>${eq('Ω(s)/V(s) = Kt / [(Ls + R)(Js + B) + Kt Ke]<br>Θ(s)/V(s) = [Ω(s)/V(s)] / s')}<p>With L = 0, current adjusts instantly. Match the speed model to K/(τs + 1).</p>${eq('K = Kt / (RB + Kt Ke) = 1.25 rad/s/V<br>τ = RJ / (RB + Kt Ke) = 0.50 s')}<p>Here L/R = ${fmt(s.L/2,3)} s. ${s.L/2<.055?'It is short compared with 0.50 s. The shortcut can still miss the initial rise in current.':'Compare the full model carefully. The electrical transient now takes an appreciable part of the startup.'}</p>`);
+ }else if(idx===7){
+  formula='H = k(θ₁ − θ₂) + b(ω₁ − ω₂)';
+  caption='The motor now drives <b>disk 1</b>. Shaft torque H acts forward on the load and backward on the rotor when H is positive. Damping reduces the repeated speed differences.';
+  subtitle='Write the flexible-load equations';
+  math=block('1 · Isolate the rotor',`<p>The rotor generates the back EMF, so use ω₁ in the circuit. Keep the motor’s bearing drag B separate from the shaft damping b.</p>${eq('L di/dt = V − Ri − Ke ω₁<br>J₁ dω₁/dt = Kt i − Bω₁ − H')}<p>R = 2 Ω, L = 0.08 H, Ke = 0.4 V·s/rad, Kt = 0.4 N·m/A, B = 0.08 N·m·s/rad and J₁ = 0.08 kg·m².</p>`)+block('2 · Isolate the load',`<p>The load has inertia J₂ = 0.12 kg·m² and no independent friction in this example. The shaft supplies all its torque.</p>${eq('J₂ dω₂/dt = H<br>H = k(θ₁ − θ₂) + b(ω₁ − ω₂)<br>θ̇₁ = ω₁ &nbsp; θ̇₂ = ω₂')}<p>Adding the two mechanical balances cancels H. That is a quick way to check the signs of the internal torques.</p>`);
+ }else if(idx===8){
+  formula='0.08 θ̈ + 0.20 θ̇ + 2θ = τₘ';
+  caption=`The clamp fixes <b>θ₂ = ω₂ = 0</b>. Both damping terms now oppose the rotor. The gap between the curves comes entirely from the starting angle and speed. Both approach ${fmt(s.Tm/2)} rad.`;
+  subtitle='Exam review · derive the initial-condition terms';
+  math=block('1 · Write both equations first',`${eq('H = k(θ₁ − θ₂) + b₂(ω₁ − ω₂)<br>J₁α₁ = τₘ − b₁ω₁ − H<br>J₂α₂ = H')}<p>Holding the load fixed adds a clamp reaction that balances H. Substitute θ₂ = ω₂ = 0 into the rotor equation.</p>${eq('J₁θ̈₁ + (b₁ + b₂)θ̇₁ + kθ₁ = τₘ')}<p>Here J₁ = 0.08 kg·m², b₁ = 0.08, b₂ = 0.12 N·m·s/rad and k = 2 N·m/rad.</p>`)+block('2 · Keep the starting state',`<p>Use θ₀ and ω₀ for the starting angle and speed. Let B = b₁ + b₂ and D = J₁s² + Bs + k.</p>${eq('ℒ{θ̈₁} = s²Θ₁ − sθ₀ − ω₀<br>ℒ{θ̇₁} = sΘ₁ − θ₀')}<p>Collect the Θ₁ terms on the left, then divide by D.</p>${eq('Θ₁ = Tₘ(s)/D + [(J₁s + B)θ₀ + J₁ω₀]/D')}<p>For this step Tₘ(s) = ${val(s.Tm)}/s. The first fraction gives the dashed line. The second supplies the extra motion.</p>`);
+ }else{
+  formula='Ω(s) / V(s) = K / (τs + 1)';
+  caption='The speed climbs through <b>63.2%</b> after one time constant. The 1% settling test asks when only 1% of the original gap remains. Here the curve rises without overshoot.';
+  subtitle='Exam review · from a voltage step to speed';
+  math=block('1 · Transform the voltage step',`<p>The default 10 V input gives V(s) = 10/s. Use your current step height A = ${val(s.Vm)} V in the same steps.</p>${eq('Ω(s) = AK / [s(τs + 1)]<br>= AK/s − AK/(s + 1/τ)')}<p>Convert each term to time.</p>${eq('ω(t) = AK(1 − e<sup>−t/τ</sup>)')}<p>The exponential fades to zero, leaving AK.</p>`)+block('2 · Find the 1% time',`<p>Set the remaining gap to 1% of the final speed. Divide by AK.</p>${eq('0.01 = e<sup>−t/τ</sup><br>t = −τ ln(0.01) = 4.60517τ')}<p>For this first-order model the factor ln(100) is exact. Changing gain stretches the vertical scale and leaves the time constant alone.</p>`);
+ }
+ $('formula').textContent=formula;put('caption',caption);put('work',math);$('math').querySelector('summary').textContent='Show the math · '+subtitle;
+}
+function progress(){
+ $('count').textContent=passed.size+' / '+lessons.length;
+ $('prog').value=passed.size;
+ for(const [i,l] of lessons.entries()){
+  const el=$('link'+i);el.classList.toggle('done',passed.has(l.id));el.setAttribute('aria-label',`${i+1}. ${l.name}${passed.has(l.id)?', passed':''}`);
+  if(i===idx)el.setAttribute('aria-current','page');else el.removeAttribute('aria-current');
+ }
+ $('checklabel').textContent=(idx===9?'Final check':'Quick check')+(passed.has(lessons[idx].id)?' · Passed ✓':'');
+}
+function savePass(){
+ passed.add(lessons[idx].id);remember('checks',[...passed].join(','));progress();
+}
+const actions=[
+ [['flip','Reverse motion'],['draw','Draw arrows']],
+ [['free','No damper'],['critical','Critical'],['heavy','Heavy damping'],['vertical','Hanging spring']],
+ [['position','Displacement'],['force','Link forces'],['soft','Softer link'],['stiff','Stiffer link']],
+ [['angle','Angles'],['twist','Twist'],['lightDisk','Light disk'],['heavyDisk','Heavy disk']],
+ [['current','Current'],['voltage','Voltage'],['open','Open R₃']],
+ [['single','One input'],['sum','Two inputs'],['invert','Reverse V₁']],
+ [['current','Current'],['speed','Speed'],['position','Position'],['omit','Ignore L'],['largeL','Large L']],
+ [['speed','Speed'],['twist','Twist'],['loose','Loose coupling'],['dampen','Add damping']],
+ [['rest','Start at rest'],['twisted','Start twisted'],['torque','Torque step']],
+ [['oneTau','Jump to τ'],['at99','Jump to 99%'],['ex10','Review · 10 V'],['ex20','Lecture · 20 V'],['newcase','New case']]
+];
+function controlLayout(){
+ const keys=lessons[idx].keys.slice();if(idx===5&&s.sum)keys.splice(1,0,'v2');
+ put('controls',keys.map(k=>{
+  const [label,lo,upper,step,unit]=units[k],hi=k==='Vm'&&idx!==9?12:upper;
+  return `<label class="tuner" for="in-${k}"><span class="between"><span>${label}</span><output id="out-${k}"></output></span><input data-var="${k}" id="in-${k}" type="range" min="${lo}" max="${hi}" step="${step}" value="${s[k]}"></label>`;
+ }).join('')+`<div class="action">${btn('reset','↺ Reset',null,'ghost')}</div>`);
+ put('options',actions[idx].map(([id,title])=>btn(id,title)).join(''));
+ $('controls').querySelectorAll('input').forEach(el=>el.oninput=()=>{
+  s[el.dataset.var]=+el.value;
+  if(idx===0&&s.draw){s.ks=s.bs=0;drawControls()}
+  if(idx===6&&el.dataset.var==='L')s.omit=false;
+  if(idx===9)clearNumeric();
+  changed();
+ });
+ action('reset',()=>{s={...lessons[idx].start};ratio=0;controlLayout();resetQuestion();changed();$('reset').focus({preventScroll:true})});
+ const change=(values,restart=false)=>{Object.assign(s,values);if(restart)ratio=0;changed()};
+ for(const mode of ['speed','current','position','force','twist','angle','voltage'])action(mode,()=>change({output:mode}));
+ action('flip',()=>{s.v=s.v===0?-1:-s.v;s.ks=s.bs=0;drawControls();changed()});
+ action('draw',()=>{s.draw=!s.draw;s.ks=s.bs=0;if(s.draw){s.x=-.5;s.v=1}drawControls();changed()});
+ action('free',()=>change({b:0}));action('critical',()=>change({b:2*sqrt(s.m*s.k)}));action('heavy',()=>change({b:12}));
+ action('vertical',()=>change({vertical:!s.vertical},true));
+ action('soft',()=>change({k2:3}));action('stiff',()=>change({k2:14}));
+ action('lightDisk',()=>change({J:.5}));action('heavyDisk',()=>change({J:1}));
+ action('open',()=>change({open:!s.open}));
+ for(const key of ['single','sum'])action(key,()=>{s.sum=key==='sum';controlLayout();changed();$(key).focus({preventScroll:true})});
+ action('invert',()=>change({v1:-s.v1}));
+ action('omit',()=>change({omit:!s.omit}));action('largeL',()=>change({L:.6,omit:false}));
+ action('loose',()=>change({ksf:.8,bsf:0}));action('dampen',()=>change({bsf:.48}));
+ action('rest',()=>change({theta0:0,omega0:0},true));action('twisted',()=>change({theta0:.6,omega0:0},true));action('torque',()=>change({Tm:.8},true));
+ action('oneTau',()=>{pause();cursorAt(1/6)});action('at99',()=>{pause();cursorAt(log(100)/6)});
+ action('ex10',()=>{clearNumeric();change({Vm:10},true)});action('ex20',()=>{clearNumeric();change({Vm:20},true)});
+ action('newcase',()=>{clearNumeric();change(s.tau===.75?{K:1.4,Vm:6,tau:.35}:{K:.8,Vm:8,tau:.75},true)});
+ drawControls();
+}
+function drawControls(){
+ if(idx!==0||!s.draw){put('prediction','');return}
+ const choose=(k,title)=>`<div class="opts" role="group" aria-label="${title} force"><strong>${title}</strong>${[-1,0,1].map(n=>btn(k+(n+1),['← Left','Zero','Right →'][n+1],false)).join('')}</div>`;
+ put('prediction',`<div id="directions">${choose('ks','Spring')+choose('bs','Damper')+btn('checkF','Check arrows',null,'primary')}</div><p id="drawStatus" role="status">Draw the forces on this cart. A zero choice means no force.</p>`);
+ s.ks=s.bs=null;
+ for(const key of ['ks','bs'])for(let j=0;j<3;j++)action(key+j,()=>{
+  s[key]=j-1;changed();$('drawStatus').textContent='Check both arrows when you are ready.';
+ });
+ action('checkF',()=>{
+  $('drawStatus').textContent=s.ks===null||s.bs===null?'Choose both forces, including any that are zero.':
+    s.ks!==Math.sign(-s.x)?'Check the spring. It pulls toward x = 0, and vanishes at x = 0.':
+    s.bs!==Math.sign(-s.v)?'Check the damper. It opposes velocity, and vanishes at zero velocity.':
+    `Correct. The net force is ${fmt(sim.net)} N, giving a = ${fmt(sim.a)} m/s².`;
+ });
+}
+function sync(){
+ $('controls').querySelectorAll('input').forEach(el=>{
+  const k=el.dataset.var;el.value=s[k];
+  const text=val(s[k],k==='b'?3:2)+' '+units[k][4];
+  $('out-'+k).textContent=text;el.setAttribute('aria-valuetext',text);
+ });
+ const press=(id,on)=>{if($(id))$(id).setAttribute('aria-pressed',String(on))};
+ if(s.output)for(const mode of ['speed','current','position','force','twist','angle','voltage'])press(mode,mode===s.output);
+ if(idx===0){
+  $('draw').textContent=s.draw?'Show actual forces':'Draw arrows';press('draw',!!s.draw);
+  if(s.draw)for(const k of ['ks','bs'])for(let j=0;j<3;j++)press(k+j,s[k]===j-1);
+ }
+ if(idx===1){
+  $('vertical').textContent=s.vertical?'Horizontal cart':'Hanging spring';press('vertical',s.vertical);press('critical',abs(s.b-2*sqrt(s.m*s.k))<1e-6);
+  press('free',s.b===0);press('heavy',s.b===12);
+ }
+ if(idx===3){press('lightDisk',s.J===.5);press('heavyDisk',s.J===1)}
+ if(idx===4){$('open').textContent=s.open?'Close R₃':'Open R₃';press('open',s.open)}
+ if(idx===5){press('sum',s.sum);press('single',!s.sum)}
+ if(idx===6){press('omit',s.omit);$('omit').textContent=s.omit?'Restore L':'Ignore L'}
+}
+function changed(){
+ pause();sync();sim=model();teach();drawChart();
+}
+function respond(str,ok=false){$('answer').classList.toggle('ok',ok);put('answer',str)}
+function clearNumeric(){respond('');$('speedAns').value='';$('timeAns').value=''}
+function resetQuestion(){
+ const l=lessons[idx],numeric=idx===9;
+ $('question').textContent=l.q;respond('');
+ $('choices').classList.toggle('numeric',numeric);$('choices').setAttribute('role',numeric?'group':'radiogroup');
+ put('choices',numeric?'<label>Final speed (rad/s)<input type="number" min="0" step="any" inputmode="decimal" id="speedAns" placeholder="ω∞"></label><label>1% time (s)<input type="number" min="0" step="any" inputmode="decimal" id="timeAns" placeholder="tₛ"></label><span class="note">Round each answer to two decimals.</span>':l.answers.map((str,j)=>`<label><input type="radio" name="choice" value="${j}">${str}</label>`).join(''));
+ put('qbuttons',btn('check','Check answer',null,'primary')+btn('hint','Hint')+btn('solve','Worked solution',null,'ghost')+btn('retry','Try again',null,'ghost'));
+ $('choices').oninput=()=>respond('');
+ $('choices').onkeydown=e=>{if(e.key==='Enter')$('check').click()};
+ const solution=()=>numeric?`<b>1.</b> Final speed = ${val(s.K)} × ${val(s.Vm)} = <b>${fmt(sim.final)} rad/s</b>.<br><b>2.</b> The remaining gap must be 1%. Solve e<sup>−t/τ</sup> = 0.01.<br><b>3.</b> t = ln(100) × ${val(s.tau)} = <b>${fmt(log(100)*s.tau)} s</b>. Use Jump to 99% to check.`:`<b>${l.answers[l.right]}.</b> ${l.solution}`;
+ action('check',()=>{
+  if(numeric){
+   const speed=$('speedAns').valueAsNumber,t=$('timeAns').valueAsNumber;
+   if(!Number.isFinite(speed)||!Number.isFinite(t))return respond('Enter both numbers first. Leave units out of the boxes.');
+   if(abs(speed-sim.final)>.00501)return respond('Check speed first. Multiply the input voltage by the steady gain K. The time constant controls how fast it gets there.');
+   if(abs(t-log(100)*s.tau)>.011)return respond('Your speed is right. At one τ, the motor has only reached 63.2%. For 99%, multiply τ by ln(100), about 4.6.');
+   savePass();respond('<b>Both correct.</b> '+solution()+(passed.size===10?' You passed all ten checks.':''),true);
+  }else{
+   const input=$('choices').querySelector('input:checked');
+   if(!input)return respond('Select an answer first.');
+   const ok=+input.value===l.right;if(ok)savePass();
+   respond(ok?'<b>Correct.</b> '+l.solution:'<b>Try again.</b> '+l.hint,ok);
+  }
+ });
+ action('hint',()=>respond(numeric?'Multiply K by the voltage step. For the time, solve for the moment the remaining gap is 1%.':l.hint));
+ action('solve',()=>respond(solution()));
+ action('retry',()=>{if(numeric)clearNumeric();else $('choices').querySelectorAll('input').forEach(el=>el.checked=false);respond('');$('choices').querySelector('input').focus()});
+}
+function menu(open,focus=true){
+ $('sidebar').classList.toggle('open',open);$('openMenu').setAttribute('aria-expanded',open);
+ $('main').inert=open;
+ if(focus)(open?$('closeMenu'):$('openMenu')).focus();
+}
+function route(first=false){
+ let n=lessons.findIndex(l=>l.id===location.hash.slice(1));
+ if(n<0&&location.hash&&sim)return;
+ pause();menu(false,false);idx=max(0,n);
+ const lesson=lessons[idx];s={...lesson.start};ratio=0;
+ $('eyebrow').textContent=`Experiment ${String(idx+1).padStart(2,'0')} / 10  ·  ${lesson.name}`;
+ $('title').textContent=lesson.title;put('intro',lesson.intro);put('prompt','<b>Predict</b> '+lesson.prompt);
+ $('source').textContent='Based on '+lesson.src+'.';
+ $('math').open=false;
+ const prev=lessons[idx-1],next=lessons[idx+1];
+ put('navfoot',`<span>${prev?`<a href="#${prev.id}">← ${prev.name}</a>`:''}</span><a class="primary" href="#${next?next.id:lessons[0].id}">${next?'Next · '+next.name+' →':'Return to the start ↺'}</a>`);
+
+ controlLayout();resetQuestion();progress();changed();
+ if(!first)$('title').focus({preventScroll:true});
+ window.scrollTo(0,0);
+}
+function theme(value){
+ document.documentElement.dataset.theme=value;remember('theme',value);
+ put('theme',value==='dark'?'☼ <span class="long">Light</span>':'☾ <span class="long">Dark</span>');
+}
+put('links',lessons.map((l,i)=>(l.group?`<div class="group">${l.group}</div>`:'')+`<a id="link${i}" class="navitem" href="#${l.id}"><i>${String(i+1).padStart(2,'0')}</i>${l.name}</a>`).join(''));
+$('sidebar').addEventListener('click',e=>{
+ const a=e.target.closest('a');if(!a)return;
+ menu(false,false);
+ if(a.hash===location.hash){e.preventDefault();window.scrollTo(0,0);$('title').focus({preventScroll:true})}
+});
+action('openMenu',()=>menu(true));action('closeMenu',()=>menu(false));action('cover',()=>menu(false));
+window.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('sidebar').classList.contains('open'))menu(false)});
+action('clear',()=>{if(confirm('Clear your ten check marks in this module?')){passed.clear();remember('checks','');progress();resetQuestion()}});
+action('play',play);$('scrub').oninput=e=>{pause();cursorAt(+e.target.value/1000)};
+action('theme',()=>theme(document.documentElement.dataset.theme==='dark'?'light':'dark'));
+action('save',()=>{
+ const blob=new Blob([original],{type:'text/html;charset=utf-8'});
+ const link=document.createElement('a');link.href=URL.createObjectURL(blob);link.download=filename;
+ document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(link.href),3000);
+});
+theme(safe('theme','dark')==='light'?'light':'dark');
+window.addEventListener('hashchange',()=>route());
+window.addEventListener('resize',()=>{if(innerWidth>1010&&$('main').inert)menu(false,false)});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
+route(true);
+const sizes=new ResizeObserver(()=>{if(sim)drawChart()});
+sizes.observe($('chart'));
+</script>
+</body>
+</html>

@@ -1,0 +1,534 @@
+<!doctype html>
+<html lang="en" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark light"><meta name="description" content="A self-contained interactive course in lead and lag compensation."><title>Control Lab | Module 13 | Bode Lead and Lag</title><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='8' fill='%23191f27'/%3E%3Cpath d='M3 26h8l7-15 7 13h12' fill='none' stroke='%2383dfc0' stroke-width='3'/%3E%3C/svg%3E"><style>*{box-sizing:border-box}html{--bg:#0d141a;--surface:#16212a;--raised:#1a2832;--plot:#101b22;--line:#344550;--grid:#2a3c47;--text:#eef6f6;--muted:#b0c1cc;--a:#78e2bf;--b:#ffc779;--c:#d9a8ff;--d:#90caff;--bad:#ffac9d;--danger:#39252a;--tint:#17332e;--ink:#10241e;color-scheme:dark;font:16px/1.53 "Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--text)}html[data-theme=light]{--bg:#f6f8f7;--surface:#fff;--raised:#eef4f2;--plot:#f9fbfa;--line:#c5d3d2;--grid:#dbe4e4;--text:#172d30;--muted:#445e65;--a:#087152;--b:#945100;--c:#7133a0;--d:#175e9d;--bad:#a83322;--danger:#ffedeb;--tint:#def2e9;--ink:#fff;color-scheme:light}body{margin:0}h1,h2,h3,p{margin:0}button,input,select{font:inherit}button,select,input[type=number]{color:var(--text);background:var(--surface);border:1px solid var(--line);border-radius:7px}button,select{cursor:pointer}button{padding:6px 11px;font-size:.86rem;font-weight:600;line-height:1.35}button:hover,a.link:hover{border-color:var(--a)}a{color:var(--a)}button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--b);outline-offset:3px}button[aria-pressed=true]{background:var(--tint);color:var(--a);border-color:var(--a)}button:disabled{opacity:.38;cursor:default}svg{display:block}main{min-width:0;outline:none}.top{height:59px;display:flex;align-items:center;gap:23px;padding:0 clamp(13px,3vw,50px);border-bottom:1px solid var(--line);background:var(--surface)}.brand{color:var(--text);text-decoration:none;font-size:1.18rem;letter-spacing:-.7px;display:flex;align-items:center;white-space:pre}.brand svg{width:29px;height:29px;margin-right:9px;fill:none;stroke:var(--a);stroke-width:2.8}.brand b{color:var(--a)}#course-name{color:var(--muted);font-size:.83rem;border-left:1px solid var(--line);padding-left:20px}.head-actions{margin-left:auto;display:flex;gap:8px}.layout{max-width:1560px;margin:auto;display:grid;grid-template-columns:226px minmax(0,1fr);gap:clamp(20px,3vw,54px);padding:0 clamp(12px,3vw,50px)}aside{padding:27px 12px 30px 0;border-right:1px solid var(--line)}.rail{position:sticky;top:14px;max-height:calc(100dvh - 27px);overflow:auto;padding-right:10px;scrollbar-width:thin}.rail h2{font-size:1.08rem;line-height:1.24;margin:0 0 21px}.n-group,.eyebrow,.mini,.st-label{color:var(--muted);font-size:.68rem;letter-spacing:.11em;font-weight:700;text-transform:uppercase}.n-group{margin:16px 6px 4px}.n-item{display:flex;align-items:center;gap:8px;color:var(--muted);text-decoration:none;font-size:.855rem;line-height:1.24;padding:7px 7px;border-radius:5px}.n-item i{height:8px;width:8px;border:1px solid var(--muted);border-radius:50%;flex:0 0 auto}.n-item[aria-current=page]{color:var(--a);background:var(--tint);font-weight:650}.n-item[aria-current=page] i,.n-item.done i{background:var(--a);border-color:var(--a)}.n-item:hover{color:var(--text)}.progress-row{display:flex;justify-content:space-between;color:var(--muted);font-size:.76rem;margin-top:24px}progress{height:6px;accent-color:var(--a);width:100%}.mobile{display:none}.hero{padding:25px 0 18px}.eyebrow{color:var(--a);margin-bottom:5px}h1{font-size:clamp(1.8rem,3vw,3.25rem);line-height:1.07;letter-spacing:-.046em;max-width:1000px}.intro{max-width:80ch;color:var(--muted);font-size:1rem;margin:9px 0 0}.work{border:1px solid var(--line);border-radius:13px;overflow:hidden;background:var(--surface);box-shadow:0 7px 22px #0001}.stagehead{display:flex;align-items:center;gap:13px;padding:12px 17px;background:var(--raised);border-bottom:1px solid var(--line);flex-wrap:wrap}.stage-list{display:flex;gap:5px;flex-wrap:wrap}.stage-list button{width:30px;height:28px;padding:0}.st-label{min-width:max-content}.stage-title{font-size:1.38rem;letter-spacing:-.025em;margin-bottom:4px}.stage-copy{padding:13px 18px 11px}.step-text{font-size:.94rem;line-height:1.46;max-width:96ch}.formula{display:block;font:600 clamp(.78rem,1.2vw,.93rem)/1.52 Consolas,"Cascadia Mono",monospace;white-space:normal;overflow-wrap:anywhere;color:var(--a);background:var(--tint);border-left:3px solid var(--a);padding:6px 10px;margin-top:8px;border-radius:0 5px 5px 0}.bench{display:grid;grid-template-columns:minmax(0,1fr) minmax(178px,24%);border-top:1px solid var(--line)}.visual{min-width:0;padding:13px;background:var(--plot)}.knobs{padding:13px 15px;background:var(--surface);border-left:1px solid var(--line);min-width:0}.watch{font-size:.91rem;line-height:1.42;margin:4px 0 12px}.watch-head{color:var(--b)}.ctrl{display:block;margin:11px 0}.ctrl>span:first-child,.ctrl legend{display:block;font-size:.76rem;font-weight:650;margin-bottom:5px;color:var(--muted)}.ctrl fieldset,fieldset.ctrl{min-width:0;margin-inline:0;padding:0;border:0}.ctrl output{color:var(--text);display:block;font:600 .84rem Consolas,monospace}.ctrl input[type=range]{width:100%;accent-color:var(--a);margin:5px 0}.buttons,.choices{display:flex;gap:5px;flex-wrap:wrap}.choices button{font-size:.78rem}.reset{font-size:.76rem;color:var(--muted);padding:5px 9px}.legend{display:flex;gap:13px;flex-wrap:wrap;align-items:center;color:var(--muted);font-size:.75rem;line-height:1.35;margin:0 0 7px}.legend span{display:inline-flex;align-items:center;gap:6px}.legend i{width:19px;height:0;border-top:2.5px solid var(--sw)}.legend i.dashed{border-top-style:dashed}.axis-title{font-size:.78rem;font-weight:600;margin:3px 0 1px}.chart-svg{width:100%;overflow:visible}.chart-svg text,.diagram text,.pendulum-scene text{font-family:"Segoe UI",Arial,sans-serif;font-size:10px;fill:var(--muted)}.chart-svg text.note-tick{font-size:9px}.chart-svg[data-probe]{cursor:crosshair}.diagram{width:min(100%,480px);margin:0 auto 10px}.diagram text{font-size:14px;fill:var(--text)}.wire{stroke:var(--muted);stroke-width:1.5;fill:none}.block{fill:var(--raised);stroke:var(--muted);stroke-width:1.3}.pendulum-scene{width:min(100%,410px);margin:auto}.pendulum-scene text{font-size:12px}.pendulum-scene .angle-read{fill:var(--a)}.metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:10px;border-top:1px solid var(--line);padding-top:9px;gap:8px}.metrics small{display:block;font-size:.68rem;color:var(--muted);line-height:1.25}.metrics strong{display:block;font:650 clamp(.79rem,1.25vw,1.04rem)/1.38 Consolas,monospace;overflow-wrap:anywhere;margin-top:4px}.pass,.good{color:var(--a)}.fail,.warn{color:var(--bad)}.read-note,.poleline,.notes{font-size:.82rem;color:var(--muted);line-height:1.4}.read-note{padding:9px 17px;border-top:1px solid var(--line)}.stage-bar{display:flex;align-items:center;justify-content:space-between;background:var(--raised);gap:10px;padding:9px 17px;border-top:1px solid var(--line)}.stage-bar .next,.primary{background:var(--a);color:var(--ink);border-color:var(--a)}.check,.refbox{margin:19px 0 0;padding:16px 18px;border:1px solid var(--line);border-radius:10px}.check h2,.refbox h2{font-size:1.16rem}.check>p{font-size:.95rem;margin:5px 0 9px}.check form{display:flex;align-items:center;gap:8px}.check form input{width:112px;padding:6px 9px}.feedback{font-size:.88rem;margin-top:8px}.hint,.answer,.refbox details{font-size:.85rem;color:var(--muted);margin-top:8px}.hint summary,.answer summary,.refbox summary{color:var(--text);cursor:pointer}.hint p,.answer p,.refbox details>div{margin:6px 0}.foot{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 0 35px;color:var(--muted);font-size:.79rem}.foot a{text-decoration:none}.refbox{color:var(--muted);font-size:.88rem}.refbox h2{color:var(--text)}.refbox p{margin:8px 0}.refbox pre{white-space:pre-wrap;overflow-wrap:anywhere;text-align:left;font-size:.76rem;color:var(--text);max-height:300px;overflow:auto}.refbox table{width:100%;border-collapse:collapse;font-size:.83rem}.refbox th,.refbox td{text-align:left;padding:6px 7px;border-bottom:1px solid var(--line)}.skip{position:absolute;left:8px;top:-55px;background:var(--surface);padding:7px;z-index:8}.skip:focus{top:3px}.sr-only{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}.qchoices button{text-align:left}
+@media(min-width:1500px){main{max-width:1120px}.visual{padding:16px 20px}}@media(max-width:1050px){.layout{grid-template-columns:185px minmax(0,1fr);gap:17px;padding:0 15px}.knobs{padding:11px}.stage-copy{padding:12px}.bench{grid-template-columns:minmax(0,1fr) 174px}}@media(max-width:800px){.layout{display:block;padding:0 13px}.layout>aside{display:none}.mobile{display:flex;align-items:center;gap:9px;margin-top:13px}.mobile label{font-size:.77rem;color:var(--muted)}.mobile select{max-width:100%;width:100%;padding:6px 8px;font-size:.85rem}.hero{padding:17px 0}.top{height:52px;gap:9px}.brand{font-size:1.04rem}.brand svg{margin-right:4px;width:23px}.head-actions{gap:4px}.head-actions button{font-size:.74rem}.bench{grid-template-columns:minmax(0,1fr) 180px}}@media(max-width:610px){.bench{display:flex;flex-direction:column}.knobs{border-left:0;border-top:1px solid var(--line);padding:12px}.ctrl{margin:8px 0}.visual{padding:10px}.hero h1{font-size:2rem}#course-name{display:none}.top{padding:0 11px}.layout{padding:0 9px}.stagehead{padding:9px}.stage-bar{padding:8px 10px}.foot{align-items:flex-start}.formula{font-size:.78rem}.watch{margin-bottom:6px}.narrow-off{display:none}.stage-title{font-size:1.2rem}.metrics strong{font-size:.85rem}}
+@media print{.top,.rail,.mobile,.knobs,.stage-bar,.foot,.stage-list,.head-actions{display:none}.layout,.bench{display:block;padding:0}.work,.check{break-inside:avoid}html{color-scheme:light;background:white;color:black}}
+
+.mobile-switch{display:none}@media(max-width:610px){.mobile-switch{display:block;margin:0 0 9px auto;font-size:.74rem}.knobs .mobile-switch{margin:10px 0 0 auto}}.chart-svg text{font-size:10.5px}.chart-svg text.note-tick{font-size:9.5px}</style></head>
+<body><a class="skip" href="#lesson-main">Skip to lesson</a><header class="top"><a class="brand" id="home" href="#signal"><svg viewBox="0 0 35 30" aria-hidden="true"><path d="M1 21h7l7-15 7 17h12"/></svg>Control <b>Lab</b></a><span id="course-name">Module 13 · Bode lead and lag</span><div class="head-actions"><button id="theme" aria-label="Switch color theme">Light mode</button><button data-export="html">Save HTML</button></div></header>
+<div class="layout"><aside><div class="rail"><h2>Lead & lag compensation</h2><nav id="nav" aria-label="Lesson contents"></nav><div class="progress-row"><span>Practice checks</span><strong id="progress-label"></strong></div><progress id="progress" value="0" aria-label="Completed practice checks"></progress></div></aside><div class="mobile"><label for="jump">Lesson</label><select id="jump"></select></div><main id="lesson-main" tabindex="-1"></main></div><noscript>Enable JavaScript in your browser to run the experiments in this offline lesson.</noscript>
+<script id="python-check" type="text/plain">"""Independent checks for Control Lab. Run with Python 3 and NumPy."""
+import numpy as np
+
+def poly_at_jw(poly):
+    """Coefficients (ascending powers) of |poly(jw)|² as a polynomial in w²."""
+    p = np.poly1d(poly)
+    prod = np.polymul(p, p(np.poly1d([-1., 0.])))
+    return np.array([float(prod[2*i]) * (-1)**i for i in range(p.order+1)])
+
+def crossing(num, den, target):
+    lhs, rhs = poly_at_jw(num), target**2 * poly_at_jw(den)
+    diff = np.polynomial.polynomial.polysub(lhs, rhs)
+    roots = np.roots(diff[::-1])
+    candidates = sorted(r.real**.5 for r in roots if abs(r.imag) < 1e-7 and r.real > 0)
+    def mag(w):
+        return abs(np.polyval(num, 1j*w) / np.polyval(den, 1j*w))
+    return next((w for w in candidates if mag(w*.99999) > target > mag(w*1.00001)), None)
+
+def check(name, plant_num, plant_den, gain, alpha, time, boost=False, unwrap_pend=False):
+    den = np.poly1d(plant_den)
+    num = np.poly1d([plant_num * gain * (alpha if boost else 1)])
+    if alpha != 1:
+        den *= np.poly1d([alpha*time, 1])
+        num *= np.poly1d([time, 1])
+    char = den+num
+    poles = np.roots(char)
+    stable = all(z.real < -1e-8 for z in poles)
+    wc = crossing(num, den, 1)
+    def arg(p):
+        return np.angle(np.polyval(p, 1j*wc), deg=True)
+    ang = arg(num)-arg(den)
+    if unwrap_pend and ang > 0: ang -= 360
+    if ang > 0 and not unwrap_pend: ang -= 360
+    pm = 180+ang
+    bw = crossing(num, char, abs(num(0)/char(0))/np.sqrt(2)) if stable else None
+    print(f"\n{name}\n  crossover {wc:.4f} rad/s, PM {pm:.3f} degrees")
+    if stable: print(f"  BW {bw:.4f} rad/s")
+    print("  closed-loop poles", np.round(poles, 4))
+    return wc, pm, bw, stable
+
+def factors(*corners, integrator=False):
+    result = np.poly1d([1,0] if integrator else [1])
+    for corner in corners:
+        result *= np.poly1d([1/corner,1])
+    return result
+
+if __name__ == '__main__':
+    temp = factors(.5,1,2)
+    for a in (1,.36,.15):
+        check('Temperature lead',1,temp,9,a,.99)
+    result=check('Servo final',100,factors(10,50,integrator=True),.2,.03,.2)
+    assert abs(result[1]-55.0255)<.005 and abs(result[2]-55.4374)<.005
+    result=check('Temperature lag',1,temp,3,3,10,boost=True)
+    assert abs(result[1]-48.9782)<.005 and 1/(1+3*3)==.1
+    group = factors(10,100,100,integrator=True)
+    check('Ramp first pass',10,group,.5,20,2.2,boost=True)
+    result=check('Ramp refined',10,group,.35,32,3,boost=True)
+    assert result[1]>60 and 1/(10*.35*32)<.01
+    check('Unity-DC lag',10,factors(1.4,3,integrator=True),1,12,12)
+    check('Unity-DC lead',5,factors(1,5,integrator=True),1,.03,1.2)
+
+
+</script><script>
+'use strict';
+const C = {
+  add:([a,b],[c,d])=>[a+c,b+d],
+  mul:([a,b],[c,d])=>[a*c-b*d,a*d+b*c],
+  div:([a,b],[c,d])=>[(a*c+b*d)/(c*c+d*d),(b*c-a*d)/(c*c+d*d)],
+  abs:([a,b])=>Math.hypot(a,b)
+};
+const rad=Math.PI/180, db=x=>20*Math.log10(Math.max(1e-16,x));
+const lead=(w,z,p,k=1)=>C.div([k,k*w/z],[1,w/p]);
+const closeLoop=l=>C.div(l,C.add([1,0],l));
+const wave=(v,w,t)=>v[0]*Math.sin(w*t)+v[1]*Math.cos(w*t);
+
+const A='var(--a)', B='var(--b)', V='var(--c)', BLUE='var(--d)', M='var(--muted)', RED='var(--bad)';
+const fmt=(v,d=2)=>Number.isFinite(v)?v.toFixed(d).replace(/^-0(?:\.0+)?$/,(s)=>s.substring(1)):'—';
+const trim=(v,d=3)=>Number.isFinite(v)?String(+v.toFixed(d)):'—';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const series=(name,fn,color=A,dash=false)=>({name,fn,color,dash});
+const dataset=(name,xy,color=A,dash=false)=>({name,xy,color,dash});
+function legend(items){return '<div class="legend">'+items.map(s=>`<span><i style="--sw:${s.color}" class="${s.dash?'dashed':''}"></i>${esc(s.name)}</span>`).join('')+'</div>';}
+function marks(x,label,color=A){return {x,label,color};}
+function horizontal(y,label,color=M){return {y,label,color};}
+function point(x,y,color=A,kind='dot'){return {x,y,color,kind};}
+let plotSeq=0;
+function plot(opts){
+  const W=Math.max(218,Math.floor(document.getElementById('graphs').getBoundingClientRect().width)),H=opts.height||145;
+  const L=W<370?37:43,R=13,T=opts.v?.some(a=>a.label)?22:9,BT=opts.xlabel?38:23;
+  const width=W-L-R,height=H-T-BT,[minX,maxX]=opts.x,[minY,maxY]=opts.y;
+  const scaleX=v=>L+width*(opts.log?Math.log(v/minX)/Math.log(maxX/minX):(v-minX)/(maxX-minX));
+  const scaleY=v=>T+height*(1-(v-minY)/(maxY-minY));
+  const n=v=>Number.isFinite(v)?String(+v.toFixed(2)):'0';
+  const line=(x1,y1,x2,y2,attrs)=>`<line x1="${n(x1)}" y1="${n(y1)}" x2="${n(x2)}" y2="${n(y2)}" ${attrs}/>`;
+  const txt=(x,y,name,attrs='')=>`<text x="${n(x)}" y="${n(y)}" ${attrs}>${esc(name)}</text>`;
+  const inX=x=>Number.isFinite(x)&&x>=minX&&x<=maxX, inY=y=>Number.isFinite(y)&&y>=minY&&y<=maxY;
+  const id='clip'+(++plotSeq),grid='stroke="var(--grid)" stroke-width="1"';
+  const parts=[`<defs><clipPath id="${id}"><rect x="${L}" y="${T}" width="${width}" height="${height}"/></clipPath></defs>`];
+  if(opts.rhp)parts.push(`<rect x="${n(scaleX(0))}" y="${T}" width="${n(W-R-scaleX(0))}" height="${height}" fill="var(--danger)" opacity=".85"/>`);
+  const xt=opts.xt||(opts.log?[.01,.1,1,10,100]:[]);const yt=opts.yt||[];
+  xt.filter(inX).forEach(t=>{const x=scaleX(t);parts.push(line(x,T,x,H-BT,grid),txt(x,H-BT+15,trim(t),`text-anchor="middle"`));});
+  yt.filter(inY).forEach(t=>{const y=scaleY(t);parts.push(line(L,y,W-R,y,grid),txt(L-5,y+4,trim(t,4),'text-anchor="end"'));});
+  let lastX=-1000,level=0;
+  (opts.v||[]).filter(v=>inX(v.x)).sort((a,b)=>a.x-b.x).forEach(v=>{
+    const x=scaleX(v.x);
+    parts.push(line(x,T,x,H-BT,`stroke="${v.color}" stroke-dasharray="3 4" opacity=".8"`));
+    if(v.label){
+      if(x-lastX<43)level=1-level;else level=0;
+      const labelX=Math.max(L+8,Math.min(W-R-9,x));
+      parts.push(txt(labelX,level?20:10,v.label,`class="note-tick" text-anchor="middle" style="fill:${v.color}"`));lastX=x;
+    }
+  });
+  (opts.h||[]).filter(v=>inY(v.y)).forEach(v=>{
+    const y=scaleY(v.y);
+    parts.push(line(L,y,W-R,y,`stroke="${v.color}" stroke-dasharray="4 4" opacity=".8"`));
+    if(v.label)parts.push(txt(W-R-3,Math.max(T+9,Math.min(H-BT-2,y+(v.below?11:-4))),v.label,`class="note-tick" text-anchor="end" style="fill:${v.color};paint-order:stroke;stroke:var(--plot);stroke-width:3px"`));
+  });
+  if(opts.pmBracket){
+    const dot=opts.pmBracket,x=scaleX(dot.x)+7,a=scaleY(-180),b=scaleY(dot.y);
+    const stroke='stroke="var(--a)" stroke-width="1.4"';
+    if(inX(dot.x)&&inY(-180)&&inY(dot.y)&&Math.abs(a-b)>5){
+      parts.push(line(x,a,x,b,stroke),line(x-3,a,x+3,a,stroke),line(x-3,b,x+3,b,stroke));
+      if(Math.abs(a-b)>16)parts.push(txt(x+4,(a+b)/2+3,'PM','class="note-tick" style="fill:var(--a);paint-order:stroke;stroke:var(--plot);stroke-width:3px"'));
+    }
+  }
+  const inside=[];
+  for(const item of opts.series||[]){
+    const xy=item.xy||Array.from({length:300},(_,i)=>{const x=opts.log?minX*(maxX/minX)**(i/299):minX+(maxX-minX)*i/299;return [x,item.fn(x)];});
+    let draw=false;
+    const d=xy.map(([x,y])=>{
+      if(!Number.isFinite(x)||!Number.isFinite(y)||(opts.log&&x<=0)){draw=false;return '';}
+      const sx=Math.max(-W*6,Math.min(W*6,scaleX(x))),sy=Math.max(-H*6,Math.min(H*6,scaleY(y)));
+      const s=(draw?'L':'M')+n(sx)+' '+n(sy);draw=true;return s;
+    }).join(' ');
+    inside.push(`<path d="${d}" fill="none" stroke="${item.color}" stroke-width="${item.width||2.35}" ${item.dash?'stroke-dasharray="6 4"':''} stroke-linejoin="round" stroke-linecap="round"/>`);
+  }
+  (opts.arrows||[]).forEach(a=>{
+    const x=scaleX(a[0][0]),y=scaleY(a[0][1]),angle=Math.atan2(scaleY(a[1][1])-y,scaleX(a[1][0])-x)/rad;
+    inside.push(`<path d="M-6 -3L1 0L-6 3" transform="translate(${n(x)} ${n(y)}) rotate(${n(angle)})" fill="none" stroke="${A}" stroke-width="2"/>`);
+  });
+  (opts.points||[]).forEach(({x,y,color,kind})=>{
+    if(!inX(x)||!inY(y))return;const xx=scaleX(x),yy=scaleY(y);
+    if(kind==='pole')inside.push(line(xx-5,yy-5,xx+5,yy+5,`stroke="${color}" stroke-width="2.3"`),line(xx-5,yy+5,xx+5,yy-5,`stroke="${color}" stroke-width="2.3"`));
+    else inside.push(`<circle cx="${n(xx)}" cy="${n(yy)}" r="${kind==='zero'?5:4}" fill="${kind==='zero'?'var(--plot)':color}" stroke="${kind==='zero'?color:'var(--plot)'}" stroke-width="${kind==='zero'?2:1.5}"/>`);
+  });
+  parts.push(`<g clip-path="url(#${id})">${inside.join('')}</g>`);
+  if(opts.xlabel)parts.push(txt(L+width/2,H-2,opts.xlabel,'text-anchor="middle"'));
+  const probe=opts.probe?` data-probe="${opts.probe}" data-min="${minX}" data-max="${maxX}" data-left="${L}" data-right="${R}"`:'';
+  return `<div class="plotbox"><div class="axis-title">${esc(opts.title)}</div><svg class="chart-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(opts.alt||opts.title)}"${probe}>${parts.join('')}</svg></div>`;
+}
+function bode(o){
+  const base={x:o.x||[.1,100],log:true,v:o.v||[],probe:o.probe,xt:o.xt||[.01,.1,1,10,100],height:148};
+  const mag=o.loops.map(s=>series(s.name,w=>db(C.abs(s.fn(w))),s.color,s.dash));
+  const phase=o.loops.map(s=>series(s.name,s.phase,s.color,s.dash));
+  if(o.sketch) mag.push(o.sketch);
+  return legend(o.sketch?[...o.loops,o.sketch]:o.loops)+plot({...base,title:'Loop magnitude (dB)',y:o.mag||[-65,45],yt:o.mt||[-60,-40,-20,0,20,40],series:mag,h:[horizontal(0,'unity gain')],points:o.mp||[]})+
+    plot({...base,title:'Loop phase (degrees)',y:o.py||[-270,-70],yt:o.pt||[-270,-225,-180,-135,-90],series:phase,h:[{...horizontal(-180,'−180°'),below:true},...(o.extraH||[])],points:o.pp||[],pmBracket:o.pp?.[0],height:158,xlabel:'Angular frequency ω (rad/s) · log scale'});
+}
+function loopDiagram(){
+ return `<svg class="diagram" viewBox="0 0 425 60" role="img" aria-label="Unity negative feedback. Reference minus output gives error, which drives the compensator and plant. The output returns to the minus input."><defs><marker id="wireArrow" viewBox="0 0 7 7" refX="6" refY="3.5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L7 3.5L0 7z" fill="var(--muted)"/></marker></defs><g class="wire" marker-end="url(#wireArrow)"><path d="M22 21h27"/><path d="M76 21h52"/><path d="M213 21h57"/><path d="M330 21h60"/><path d="M353 21v29H62V34"/></g><circle class="block" cx="62" cy="21" r="13"/><rect class="block" x="129" y="6" width="84" height="29" rx="4"/><rect class="block" x="271" y="6" width="58" height="29" rx="4"/><g text-anchor="middle"><text x="11" y="25">r</text><text x="62" y="26">Σ</text><text x="100" y="14">e</text><text x="171" y="25">D<tspan dy="3" font-size="9">c</tspan><tspan dy="-3">(s)</tspan></text><text x="242" y="14">u</text><text x="300" y="25">G(s)</text><text x="404" y="25">y</text><text x="44" y="16">+</text><text x="76" y="46">−</text></g></svg>`;
+}
+
+// Continuous-time loop models. A normalized (1 + sT) factor is one at DC.
+const plants={
+ temp:{gain:1,n:0,p:[.5,1,2]},servo:{gain:100,n:1,p:[10,50]},
+ ps46:{gain:5,n:1,p:[1,5]},ps49:{gain:1,n:1,p:[5,50]},
+ group:{gain:10,n:1,p:[10,100,100]},unity:{gain:10,n:1,p:[1.4,3]},
+ basic:{gain:1,n:1,p:[1]}, pend:{gain:1,n:0,p:[]}
+};
+function evaluatePlant(id,w){
+ if(id==='pend')return [-1/(1+w*w),0];
+ const p=plants[id];let den=p.n?[0,w]:[1,0];
+ for(const corner of p.p)den=C.mul(den,[1,w/corner]);
+ return C.div([p.gain,0],den);
+}
+function plantAngle(id,w){
+ if(id==='pend')return -180;
+ const p=plants[id];return -90*p.n-p.p.reduce((sum,x)=>sum+Math.atan(w/x)/rad,0);
+}
+function effective(s){return s.gain*(s.form==='boost'?s.alpha:1);}
+function net(s,w){return lead(w,1/s.T,1/(s.alpha*s.T),effective(s));}
+function loop(s,w){return C.mul(net(s,w),evaluatePlant(s.plant,w));}
+function angle(s,w){return plantAngle(s.plant,w)+(Math.atan(w*s.T)-Math.atan(w*s.alpha*s.T))/rad;}
+function down(fn,target){
+ let a=1e-6,b=1e5;
+ if(fn(a)<=target||fn(b)>target)return null;
+ for(let i=0;i<52;i++){const m=Math.sqrt(a*b);if(fn(m)>target)a=m;else b=m;}
+ return Math.sqrt(a*b);
+}
+function conv(a,b){const out=Array(a.length+b.length-1).fill(0);a.forEach((c,i)=>b.forEach((d,j)=>out[i+j]+=c*d));return out;}
+function plus(a,b){const n=Math.max(a.length,b.length);return Array.from({length:n},(_,i)=>(a[i-n+a.length]||0)+(b[i-n+b.length]||0));}
+function characteristic(s){
+ let den=s.plant==='pend'?[1,0,-1]:(plants[s.plant].n?[1,0]:[1]);
+ for(const p of plants[s.plant].p)den=conv(den,[1/p,1]);
+ const k=effective(s)*plants[s.plant].gain;
+ return Math.abs(s.alpha-1)<1e-12?plus(den,[k]):plus(conv(den,[s.alpha*s.T,1]),[k*s.T,k]);
+}
+function stable(s){
+ // The examples have real coefficients and positive leading terms. Strict Routh test.
+ const a=characteristic(s),cols=Math.ceil(a.length/2);
+ let r1=Array.from({length:cols},(_,j)=>a[2*j]||0),r2=Array.from({length:cols},(_,j)=>a[2*j+1]||0);
+ if(r2[0]<=1e-11)return false;
+ for(let i=2;i<a.length;i++){
+  const row=r1.map((v,j)=>(r1[j+1]||0)-r1[0]*(r2[j+1]||0)/r2[0]);
+  if(row[0]<=1e-11)return false;
+  r1=r2;r2=row;
+ }
+ return true;
+}
+function landmarks2(s){
+ const wc=down(w=>C.abs(loop(s,w)),1),pm=wc===null?null:180+angle(s,wc),ok=stable(s);
+ const g=effective(s)*plants[s.plant].gain;
+ const dc=plants[s.plant].n?1:s.plant==='pend'?g/(g-1):g/(1+g);
+ const bw=ok?down(w=>C.abs(closeLoop(loop(s,w))),Math.abs(dc)/Math.sqrt(2)):null;
+ return {wc,pm,bw,ok,dc,g};
+}
+const plain=(plant,gain=1)=>({plant,gain,alpha:1,T:1,form:'shape'});
+const param=(key,label,min,max,step,unit='')=>({key,label,min,max,step,unit});
+const sw=(key,label,options)=>({key,label,options});
+const pre=(label,values)=>({label,values});
+const step=(title,text,math,watch,values={})=>({title,text,math,watch,values});
+const ask=(text,choices,correct,feedback,hint)=>({text,choices,correct,feedback,hint});
+const num=(text,answer,tol,unit,hint,why)=>({text,answer,tol,unit,hint,why});
+const kTxt=(v,n=3)=>Number.isFinite(v)?trim(v,n):'—';
+const reading=(label,value,status='')=>({label,value,status});
+const wavePlot=(curves,axis,y,opts={})=>plot({title:axis,series:curves,x:opts.x||[0,2],y,xt:opts.xt||[0,.5,1,1.5,2],yt:opts.yt||[y[0],0,y[1]],xlabel:opts.xlabel||'Time (cycles of the input)',height:opts.height||150,...opts});
+function shapeView(s){
+ const z=1/s.T,p=1/(s.alpha*s.T),mid=Math.sqrt(z*p),probe=s.probe||mid;
+ const ev=w=>net(s,w),phi=w=>(Math.atan(w/z)-Math.atan(w/p))/rad;
+ const markList=[marks(z,'zero',B),marks(p,'pole',BLUE),marks(probe,'probe',V)];
+ const min=Math.min(.03,z/4,p/4),max=Math.max(32,z*4,p*4),L=effective(s),H=L/s.alpha;
+ const extrema=[db(L),db(H)],low=Math.floor(Math.min(...extrema,-1)/10)*10,high=Math.ceil(Math.max(...extrema,1)/10)*10;
+ const base={x:[min,max],log:true,v:markList,xt:[.001,.01,.1,1,10,100,1000],probe:'probe'};
+ const sketch=w=>db(L)+20*Math.log10(Math.max(1,w/z)/Math.max(1,w/p));
+ const mParts=[series('Exact network',w=>db(C.abs(ev(w))),A),series('Straight-line sketch',sketch,B,true)];
+ return {graph:legend(mParts)+plot({...base,title:'Compensator magnitude (dB)',series:mParts,y:[low-4,high+4],yt:Array.from({length:1+(high-low)/10},(_,i)=>low+10*i),points:[point(probe,db(C.abs(ev(probe))),V)],height:144})+plot({...base,title:'Compensator phase (degrees)',series:[series('Phase',phi,A)],y:[-85,85],yt:[-80,-40,0,40,80],h:[horizontal(0,'')],points:[point(probe,phi(probe),V),point(mid,phi(mid),B)],xlabel:'Angular frequency ω (rad/s) · log scale',height:157}),
+ metrics:[reading('Low → high gain',kTxt(L)+' → '+kTxt(H)),reading('Peak phase',fmt(phi(mid),1)+'°'),reading('At probe',fmt(phi(probe),1)+'°')],
+ note:'The zero is at '+kTxt(z)+' rad/s and the pole at '+kTxt(p)+' rad/s. Their geometric mean is '+kTxt(mid)+' rad/s. The probe reads '+fmt(db(C.abs(ev(probe))),2)+' dB at '+kTxt(probe)+' rad/s.'};
+}
+function sineView(s){
+ const u=2*Math.PI, probe=s.probe,ev=net(s,probe),amp=C.abs(ev),ph=(Math.atan(s.T*probe)-Math.atan(s.alpha*s.T*probe))/rad;
+ const offset=s.offset||0;
+ const waves=[series('Input',t=>Math.sin(u*(t+offset)),M,true),series('Network output',t=>wave(ev,u,t+offset),A)];
+ const ymax=Math.ceil(Math.max(1,amp)*1.15*2)/2;
+ return {graph:loopDiagram()+legend(waves)+wavePlot(waves,'Input and output amplitude',[-ymax,ymax],{height:193}),metrics:[reading('Input amplitude','1.00'),reading('Output amplitude',fmt(amp)),reading('Output phase',fmt(ph,1)+'°')],note:'At '+kTxt(probe)+' rad/s the output peak arrives '+(Math.abs(ph)<.05?'with the input peak.':fmt(Math.abs(ph)/360,3)+' cycles '+(ph>0?'earlier.':'later.'))};
+}
+function bodeView(s,l){
+ const x=l.range||[.04,150],bare={...s,alpha:1,form:'shape',gain:l.baseGain??s.gain};
+ const R=landmarks2(s),wb=R.wc,angles=w=>angle(s,w),rule=l.margin;
+ const curves=[{name:'Current loop L',fn:w=>loop(s,w),phase:angles,color:A},{name:'Gain-only baseline',fn:w=>loop(bare,w),phase:w=>angle(bare,w),color:M,dash:true}];
+ let v=wb!==null?[marks(wb,'ωc',A)]:[];
+ if(s.probe&&s.probe>=x[0]&&s.probe<=x[1])v.push(marks(s.probe,'probe',V));
+ const marker=wb===null?[]:[point(wb,0,A)],pc=wb===null?[]:[point(wb,angles(wb),A)];
+ const cfg={loops:curves,x,v,xt:[.001,.01,.1,1,10,100,1000],mag:l.dbRange||[-80,60],mt:[-80,-60,-40,-20,0,20,40,60,80],py:l.phaseRange||[-278,5],pt:[-270,-225,-180,-135,-90,-45,0],mp:marker,pp:pc,probe:s.probe?'probe':null};
+ if(rule)cfg.extraH=[horizontal(-180+rule,'target '+rule+'° PM',B)];
+ if(s.sketch==='on'&&s.plant!=='pend'){
+  const p=plants[s.plant];
+  cfg.sketch=series('Bode sketch',w=>db(effective(s)*p.gain/(w**p.n)*Math.max(1,w*s.T)/Math.max(1,w*s.alpha*s.T)/p.p.reduce((v,c)=>v*Math.max(1,w/c),1)),B,true);
+ }
+ const err=R.ok?(plants[s.plant].n?1/R.g:1/(1+R.g)):null;
+ const checkPM=rule&&wb!==null?(R.pm+1e-8>=rule?'pass':'fail'):'';
+ const metric3=l.error?reading(l.error==='step'?'Final step error':'Final ramp error',err===null?'No steady value':kTxt(err,5),l.errorLimit&&err!==null&&(l.strict?err<l.errorLimit:err<=l.errorLimit)?'pass':''):l.dcSpec?reading('Compensator DC gain',kTxt(effective(s))):reading('Closed loop',R.ok?'Stable':(s.plant==='pend'&&s.alpha===1&&s.gain>1?'Marginal':'Unstable'));
+ const phaseText=wb===null?'There is no positive-frequency downward unity crossing.':'At '+fmt(wb,3)+' rad/s, the loop phase is '+fmt(angles(wb),2)+'°. The gap to −180° gives '+fmt(R.pm,2)+'° of margin.';
+ const probeText=s.probe?' At the probe ('+kTxt(s.probe)+' rad/s), L reads '+fmt(db(C.abs(loop(s,s.probe))),1)+' dB and '+fmt(angles(s.probe),1)+'°.':'';
+ return {graph:bode(cfg),metrics:[reading('Gain crossover',wb===null?'—':fmt(wb,3)+' rad/s'),reading('Phase margin',R.pm===null?'—':fmt(R.pm,2)+'°',checkPM),metric3],note:phaseText+probeText};
+}
+function bandwidthView(s,l){
+ const R=landmarks2(s),limit=db(Math.abs(R.dc))-10*Math.log10(2),prob=s.probe||1;
+ const items=[series('Loop L',w=>db(C.abs(loop(s,w))),M,true),series('Tracking T',w=>db(C.abs(closeLoop(loop(s,w)))),A)];
+ const ref=R.ok&&R.bw? [marks(R.bw,'BW',B)]:[],v=[...ref,marks(prob,'probe',V)];if(R.wc)v.push(marks(R.wc,'ωc',BLUE));
+ const range=l.range||[.08,80];
+ return {graph:legend(items)+plot({title:'Loop and tracking magnitude (dB)',series:items,x:range,y:[-35,28],xt:[.1,1,10,100,1000],yt:[-30,-20,-10,0,10,20],log:true,v,h:[horizontal(0,'0 dB',M),horizontal(limit,'half power',B)],probe:'probe',points:[point(prob,db(C.abs(closeLoop(loop(s,prob)))),V)],xlabel:'Angular frequency ω (rad/s) · log scale',height:260}),metrics:[reading('Loop crossover',kTxt(R.wc)+' rad/s'),reading('Tracking bandwidth',R.bw?kTxt(R.bw)+' rad/s':'No stable response'),reading('Tracking at probe',fmt(C.abs(closeLoop(loop(s,prob))),3)+' ×')],note:R.ok?'Tracking gain at DC is '+kTxt(R.dc)+'. Its half-power level is '+fmt(limit,2)+' dB. The stable response reaches this on the falling side of the curve.':'The current loop has a growing or sustained mode. A steady tracking bandwidth needs a stable closed loop.'};
+}
+function dampingView(s){
+ const z=s.zeta,wd=Math.sqrt(1-z*z),wc=Math.sqrt(Math.sqrt(1+4*z**4)-2*z*z),pm=90-Math.atan(wc/(2*z))/rad;
+ const wr=z<1/Math.sqrt(2)?Math.sqrt(1-2*z*z):0,mr=wr?1/(2*z*wd):1,mp=100*Math.exp(-Math.PI*z/wd);
+ const curve=t=>1-Math.exp(-z*t)*(Math.cos(wd*t)+z/wd*Math.sin(wd*t));
+ return {graph:plot({title:'Closed-loop step · output for a unit command',series:[series('Output',curve)],x:[0,14],y:[0,1.8],xt:[0,2,4,6,8,10,12,14],yt:[0,.5,1,1.5],h:[horizontal(1,'command',M)],points:[point(Math.PI/wd,1+mp/100,B)],xlabel:'Time (s)',height:150})+plot({title:'Closed-loop tracking magnitude (dB relative to DC)',series:[series('T',w=>db(1/Math.hypot(1-w*w,2*z*w)),BLUE)],x:[.05,5],log:true,y:[-24,13],xt:[.1,.3,1,3],yt:[-20,-10,0,10],points:wr?[point(wr,db(mr),B)]:[],xlabel:'Angular frequency ω (rad/s) · log scale',height:133}),metrics:[reading('True damping ζ',fmt(z)),reading('Loop PM ÷ 100',fmt(pm/100,2)),reading('Step overshoot',fmt(mp,1)+'%')],note:'The model gives PM = '+fmt(pm,1)+'°. The normalized resonant peak is '+fmt(mr,3)+'×. '+(wr?'The rough 1/(2Mᵣ) estimate gives ζ ≈ '+fmt(1/(2*mr),2)+'.':'The response has no peak above DC at this damping.')};
+}
+
+
+function trackingView(s){
+ const k=s.gain,ramp=s.input==='ramp',type1=s.type==='1',tau=type1?1/k:1/(1+k),g=type1?1:k/(1+k);
+ const input=t=>ramp?t:1,output=t=>ramp?g*(t-tau*(1-Math.exp(-t/tau))):g*(1-Math.exp(-t/tau));
+ const target=series('Reference r',input,B,true),actual=series('Output y',output,A);
+ const err=t=>input(t)-output(t),ss=ramp?(type1?1/k:Infinity):1-g;
+ return {graph:legend([target,actual])+wavePlot([target,actual],ramp?'Ramp reference and output (position units)':'Step reference and output (position units)',[0,ramp?4.3:1.15],{x:[0,4],xt:[0,1,2,3,4],yt:ramp?[0,2,4]:[0,.5,1],height:146,xlabel:'Time (s)'})+wavePlot([series('Error',err,V)],'Error e = r − y (position units)',[0,Math.max(1.05,1.1*err(4))],{x:[0,4],xt:[0,1,2,3,4],yt:[0,.5,1],height:140,xlabel:'Time (s)'}),metrics:[reading('Model G(s)',type1?'K/s':'K/(s + 1)'),reading('System type',type1?'1 integrator':'0 integrators'),reading('Final error',Number.isFinite(ss)?kTxt(ss,4):'Grows without bound')],note:'The command is '+(ramp?'r(t) = t. ':'a unit step. ')+(ramp&&type1?'Two parallel lines can keep a constant gap even as both positions grow.':type1?'Integral action closes the final gap for this constant target.':ramp?'The output grows more slowly than the command.':'The final gap is 1/(1 + K).')};
+}
+function chooseView(s){
+ const base={...plain('temp',s.case==='margin'?9:3),probe:s.probe,sketch:'off'};
+ if(s.method==='lead')Object.assign(base,{alpha:.15,T:.99});
+ if(s.method==='lag')Object.assign(base,{alpha:3,T:10,form:'boost'});
+ const want=s.case==='margin'?25:40,r=landmarks2(base),pass=r.ok&&r.pm>=want&&Math.abs(r.g-9)<1e-8;
+ const result=bodeView(base,{margin:want,error:'step',errorLimit:.1});
+ result.metrics=[reading('Margin ÷ target',fmt(r.pm,1)+'° / '+want+'°',r.pm>=want?'pass':'fail'),reading('Kₚ ÷ target',kTxt(r.g)+' / 9',Math.abs(r.g-9)<.001?'pass':'fail'),reading('Both specs',pass?'Pass':'Revise',pass?'pass':'fail')];
+ result.note='The selected case starts at K = '+base.gain+'. '+result.note;return result;
+}
+
+const freq=(min=.03,max=100)=>({...param('probe','Frequency probe',min,max,.001,'rad/s'),log:true});
+const alphaLead=param('alpha','Lead pole ratio α',.02,1,.005);
+const gainKnob=(min,max,delta=.05)=>param('gain','Forward gain K',min,max,delta);
+const timeKnob=(min,max,delta=.05)=>param('T','Zero time constant T',min,max,delta,'s');
+const sketchSwitch=sw('sketch','Magnitude sketch',[['off','Exact'],['on','Exact + sketch']]);
+const firstShape={...plain('basic'),T:1,alpha:1/9,probe:3};
+const shapePresets=[pre('Lead',{T:1,alpha:1/9,form:'shape'}),pre('Unity DC lag',{T:1/9,alpha:9,form:'shape'}),pre('Boosted lag',{T:1/9,alpha:9,form:'boost'})];
+const typeControls=[sw('type','Plant',[['0','K/(s + 1)'],['1','K/s']]),sw('input','Command',[['step','Step'],['ramp','Ramp']]),gainKnob(1,9,.25)];
+const lagForm=sw('form','Gain convention',[['boost','High gain at DC'],['shape','Unity DC']]);
+const ps46base={...plain('ps46'),T:1.2,sketch:'off'};
+const ps46stages=[pre('Plant',{alpha:1}),pre('First pass',{alpha:.16}),pre('Refined',{alpha:.03})];
+const sevenNames=['Set the gain','Read the baseline','Budget phase','Find α','Place the corners','Replot the loop','Refine and verify'];
+const sixNames=['Choose gain for margin','Read the error constant','Size the DC boost','Place the zero','Place the pole','Verify both targets'];
+const ps46walk=[
+ step(sevenNames[0],'Unity DC gain fixes the multiplier at one. The plant already contains the factor 5.','D(0) = 1   ·   L = D × 5/[s(s + 1)(1 + s/5)]','Keep the gain fixed while changing the shape.',{alpha:1}),
+ step(sevenNames[1],'Start the magnitude sketch at −20 dB per decade for the integrator. The poles at 1 and 5 rad/s steepen it twice. Read the exact phase where the sketch crosses near 2 rad/s.','ωc = 2.039 rad/s   ·   ∠G = −176.06°   ·   PM = 3.94°','Trace from the 0 dB dot down to the phase curve.',{alpha:1,sketch:'on'}),
+ step(sevenNames[2],'Ask how much phase is missing. The lecture adds about ten degrees because lead also shifts crossover.','φmax ≈ 40° − 3.94° + 10° = 46.06°','This is a target for the lead network’s peak phase.',{alpha:1}),
+ step(sevenNames[3],'Convert that phase target into a pole-to-zero spacing. A smaller α puts the pole farther above the zero.','α = (1 − sin φmax)/(1 + sin φmax) ≈ 0.163 → 0.16','A unity-DC lead raises the magnitude above its zero.',{alpha:.16}),
+ step(sevenNames[4],'Put the peak at the old crossover for the first pass. Round the time constant to 1.2 seconds.','Tᴅ = 1/(2.039√0.16) ≈ 1.23 s   ·   z = 0.833, p = 5.208 rad/s','The lead adds phase between those two corners.',{alpha:.16,T:1.2}),
+ step(sevenNames[5],'Multiply the lead and plant, then find the new 0 dB dot. Crossover moved right, where the plant has more lag.','ωc = 3.812 rad/s   ·   PM = 18.84° < 40°','Compare the solid curve with the dashed plant.',{alpha:.16,T:1.2}),
+ step(sevenNames[6],'Hold Tᴅ = 1.2 s and reduce α to 0.03. The pole moves to 27.78 rad/s. All four closed-loop poles now have negative real parts.','D(s) = (1 + 1.2s)/(1 + 0.036s)   ·   PM = 41.64°','The final ωc is 4.411 rad/s. The separate tracking curve gives BW ≈ 7.45 rad/s.',{alpha:.03,T:1.2,sketch:'off'})
+];
+
+const course={file:'ControlLab-M13-Bode-Lead-and-Lag.html',name:'Lead & lag compensation',sub:'Module 13 · Bode lead and lag',home:'signal',key:'control-lab-compensation-topic-2',source:'ECEN 470 · W12-2 & W13-1',description:'Learn what lead and lag change, then design each network using the lecture procedures.'};
+const lessons=[
+{id:'signal',group:'Build intuition',short:'Follow a sine wave',title:'What does compensation change?',intro:'Picture a motor following a moving target. Feed a sine wave into the controller and watch where the output peaks.',source:'W12-2 pp. 1–2 · W13-1 pp. 2–3',view:'sine',start:firstShape,presets:shapePresets,controls:[freq(.03,32)],steps:[
+ step('Follow the feedback loop','The reference r is the target. Subtract the measured output y to get the error e. The controller D turns error into a command u for the plant G. The loop returns y to the minus sign.','e = r − y   ·   u = D e   ·   y = G u','Below the diagram the two traces isolate the controller. Compare their peaks.'),
+ step('Try lead','A lead network responds strongly to changes. At this frequency its output reaches a peak earlier in each cycle. A causal circuit can do this with a repeating sine.','At 3 rad/s, gain = 3 and phase = +53.13°','Look where the solid curve peaks relative to the dashed input.',{...shapePresets[0].values,probe:3}),
+ step('Try lag','A lag network follows the wave later. Change the probe frequency to see how much of the change passes through.','At 3 rad/s, unity-DC lag gives gain = ⅓ and phase = −53.13°','Lower the frequency toward DC. The two amplitudes approach each other.',{...shapePresets[1].values,probe:3})],q:ask('The output peaks earlier in the same sine cycle. What does that tell you?',['Positive phase lead','The output must be larger','The loop is always stable'],0,['Timing gives phase. Compare amplitudes separately.','Amplitude gives gain. Compare the times of the peaks.','This test shows the controller by itself. Closed-loop stability also depends on the plant.'],'Watch the horizontal displacement of the peaks.')},
+{id:'crossing',group:'Build intuition',short:'Read the crossover',title:'Read two plots at one frequency',intro:'A Bode plot records many sine tests. The top plot measures gain. The bottom plot measures phase at those same frequencies.',source:'W12-2 pp. 2–3 · W13-1 pp. 1–2',view:'bode',start:{...plain('basic',2),probe:1},controls:[gainKnob(.5,5),freq(.05,20)],range:[.05,20],phaseRange:[-195,-80],steps:[
+ step('Read the gain','A gain of one means equal input and output amplitudes. On a decibel scale that ratio reads zero. One decade to the right means ten times the frequency.','|L| = 1 → 20 log₁₀(1) = 0 dB','Click either plot or move Frequency probe. Watch the two probe readings together.'),
+ step('Read the phase margin','At gain crossover, the loop has just enough gain to return a signal of the same size. How far is its phase from −180°? That angular gap is phase margin.','PM = 180° + ∠L(jωc)   ·   example: −141.33° → 38.67°','Move the probe onto ωc. Its magnitude should be nearly 0 dB.',{gain:2,probe:1.2496}),
+ step('Increase a constant gain','A positive multiplier raises the entire magnitude curve and adds zero phase at every fixed frequency. The new crossing samples a different point on the phase curve.','Multiply gain by 2 → magnitude rises 6.02 dB','Compare gain 2 and gain 4. Crossover moves right on this descending curve.',{gain:4,probe:1.2496})],q:num('At a 0 dB crossing with phase −148°, how much phase margin is available?',32,.2,'°','Find the distance from −148° to −180°.','180 − 148 = 32°.')},
+{id:'damping',group:'Build intuition',short:'Connect margin to ringing',title:'See damping in a step and a resonance peak',intro:'A lightly damped system overshoots a new target and amplifies certain sine waves. Move the damping slider to see both responses.',source:'W12-2 p. 1',view:'damp',start:{zeta:.32},controls:[param('zeta','Damping ratio ζ',.15,.9,.01)],presets:[pre('Light damping',{zeta:.25}),pre('Lecture comparison',{zeta:.605}),pre('Heavy damping',{zeta:.8})],steps:[
+ step('Read a step response','The command jumps from zero to one. Overshoot is the extra height of the first peak divided by the final height. The dot marks that first peak.','T(s) = 1/(s² + 2ζs + 1)   ·   natural frequency = 1 rad/s','Compare ζ = 0.25 and ζ = 0.80. How many peaks are visible?'),
+ step('Read a resonant peak','Mᵣ is peak tracking amplitude divided by DC tracking amplitude. Convert a dB difference back to a ratio before using the estimate. The lecture uses the estimate mainly for ζ below 0.5.','Mᵣ = 10^[(peak dB − DC dB)/20]   ·   ζ ≈ 1/(2Mᵣ)','The lower graph is T. A high resonance peak usually accompanies more ringing.',{zeta:.25}),
+ step('Estimate from phase margin','For a dominant second-order response the lecture uses ζ ≈ PM/100 with PM in degrees, roughly below 70°. Extra poles or zeros can weaken this estimate.','Lecture readings: PM = 60.5° → ζ ≈ 0.605 → about 9% overshoot','The notes report 8.5% overshoot. Their 0.24 dB peak rise gives Mᵣ ≈ 1.03 and about 17% by the rough resonance rule.',{zeta:.605}),
+ step('Check the actual response','For this standard model the overshoot formula is exact. PM is read on L = T/(1−T). Resonance and step overshoot are read on T. Keep track of which signal each plot represents.','Overshoot (%) = 100 exp[−πζ/√(1−ζ²)]','Set ζ = 0.80. The step still has a small overshoot even after the frequency peak disappears.',{zeta:.8})],q:num('Use the lecture’s PM shortcut. For a 45° margin, estimate ζ.',.45,.025,'','Divide the margin in degrees by 100.','ζ ≈ 45/100 = 0.45. The exact value depends on the system.')},
+{id:'lead-shape',group:'Design a lead',short:'Shape the phase peak',title:'Build a lead from a zero and a pole',intro:'A zero is a factor in the numerator. A pole is a factor in the denominator. Put the zero first in frequency and the network advances the phase between them.',source:'W12-2 pp. 1–3 · W13-1 pp. 1–2',view:'shape',start:{...firstShape,T:1,alpha:.25,probe:2},controls:[alphaLead,timeKnob(.25,3),freq(.03,40)],steps:[
+ step('Convert the two forms','z and p are positive corner frequencies. The zero and pole lie at −z and −p in the s-plane. The coefficient in front depends on the form you use.','Kᵣ(s + z)/(s + p) = K′(1 + Tᴅs)/(1 + αTᴅs)   ·   K′ = Kᵣ z/p','For z = 1, p = 4 and K′ = 1, the root-locus coefficient Kᵣ is 4.'),
+ step('Locate the two corners','Take reciprocals of the time constants. The zero comes first because α < 1. Between the corners the straight-line magnitude gains 20 dB per decade.','z = 1/Tᴅ   ·   p = 1/(αTᴅ)   ·   α = z/p','Slide α down with Tᴅ fixed. The pole moves right and the phase peak grows.',{alpha:.25,T:1}),
+ step('Read the phase maximum','The peak sits halfway between the corners on a logarithmic axis. Its magnitude gain is 1/√α for a unity-DC lead.','ωm = √(zp) = 1/(Tᴅ√α)   ·   sin φmax = (1−α)/(1+α)','With α = 0.25, the peak is at 2 rad/s, gain is 2 and φmax ≈ 36.87°.',{alpha:.25,T:1,probe:2}),
+ step('Move the whole shape','Increasing Tᴅ shifts both corners left by the same factor. Their ratio and the height of the peak stay fixed. The high-frequency gain approaches K′/α, which can amplify sensor noise.','Double Tᴅ → halve z, p and ωm','Compare Tᴅ = 1 and Tᴅ = 2. The peak now sits at 1 rad/s.',{alpha:.25,T:2,probe:1})],q:num('With Tᴅ = 0.5 s and α = 0.25, what is the pole corner?',8,.12,'rad/s','Use p = 1/(αTᴅ).','p = 1/(0.25 × 0.5) = 8 rad/s. The zero is at 2 rad/s.')},
+{id:'lead-recipe',group:'Design a lead',short:'The seven lead steps',title:'Design a lead in seven steps',intro:'The temperature-control example needs position constant Kₚ = 9 and at least 25° of margin. Follow each step and watch the 0 dB crossing.',source:'W12-2 pp. 2–4',view:'bode',start:{...plain('temp',9),T:.99},margin:25,error:'step',errorLimit:.1,baseGain:9,range:[.06,30],controls:[alphaLead],presets:[pre('Gain only',{alpha:1}),pre('First pass',{alpha:.36}),pre('Refined',{alpha:.15})],steps:[
+ step(sevenNames[0],'The three plant corners are 0.5, 1 and 2 rad/s. At DC every plant factor is one. Use gain 9 to meet the constant-position requirement.','G₀ = 1/[(1+s/0.5)(1+s)(1+s/2)]   ·   Kₚ = K = 9','The lead shape has unity DC gain, so it preserves this value.',{alpha:1}),
+ step(sevenNames[1],'Find the frequency where the gain-only curve crosses 0 dB. Drop straight down to the phase curve.','ωc ≈ 1.68 rad/s   ·   PM ≈ 7.13°','The loop meets its accuracy specification and needs more margin.',{alpha:1}),
+ step(sevenNames[2],'Subtract the current margin from the target. Give the first guess about ten extra degrees for the expected crossover shift.','φmax ≈ 25 − 7.13 + 10 ≈ 28°','The extra ten degrees are an allowance. Check the result after multiplication.',{alpha:1}),
+ step(sevenNames[3],'Convert the angle to the lead ratio. Stronger phase lead requires a smaller α.','α = (1 − sin 28°)/(1 + sin 28°) ≈ 0.36','The graph now includes the proposed lead using the time constant chosen next.',{alpha:.36}),
+ step(sevenNames[4],'Aim the first phase peak at the old crossover. The zero falls below that frequency and the pole above it.','Tᴅ = 1/(1.68√0.36) ≈ 0.99 s   ·   z ≈ 1.01, p ≈ 2.81 rad/s','Locate the new 0 dB dot. It has moved away from the original design frequency.',{alpha:.36}),
+ step(sevenNames[5],'Read the phase at the new crossover. Adding the network’s peak phase to the old margin would give the wrong prediction.','ωc ≈ 2.25 rad/s   ·   PM ≈ 15.10° < 25°','Compare the two curves at the new dot.'),
+ step(sevenNames[6],'Move the pole farther right by reducing α. Keep Tᴅ and the fixed DC gain. Verify the full loop again.','α = 0.15   ·   p ≈ 6.73 rad/s   ·   PM ≈ 28.58°   ·   Kₚ = 9','Compare First pass and Refined. The pole moves right and the phase at the new crossover rises.',{alpha:.15})],q:ask('The first lead adds its planned phase near 1.68 rad/s. Why is the actual margin only about 15°?',['The zero removes DC gain','The gain crossover moved','Radians per second change into hertz'],1,['The lead shape equals one at DC.','The new crossing is at 2.25 rad/s, where the plant has more lag.','Both plots use rad/s. Find the new 0 dB crossing.'],'Compare the 0 dB dots before and after the first pass.')},
+{id:'servo',group:'Design a lead',short:'Move crossover with gain',title:'Use gain to bring crossover back',intro:'The servo in Problem 6.45 needs PM ≥ 50° and bandwidth ≥ 20 rad/s. Here its gain is free to change.',source:'W12-2 pp. 4–6',view:'bode',margin:50,start:{...plain('servo'),T:.2,probe:31.2},baseGain:1,range:[1,600],controls:[gainKnob(.1,1,.01),freq(1,600),sw('display','Readout',[['bode','Margin'],['bw','Bandwidth']])],presets:[pre('Plant',{gain:1,alpha:1,display:'bode'}),pre('First lead',{gain:1,alpha:.03,display:'bode'}),pre('Verified',{gain:.2,alpha:.03,display:'bode'})],steps:[
+ step('Read the starting servo','The gain-only servo crosses near 28.62 rad/s, with a negative margin. Its closed loop is unstable. The crossover provides a starting frequency for design.','G(s) = 50000/[s(s+10)(s+50)]   ·   PM = −10.53°','Set the first phase budget to roughly 50 − (−10.5) + 10 ≈ 70°.',{gain:1,alpha:1,display:'bode'}),
+ step('Check the lead with K = 1','A 70° phase target gives α ≈ 0.03 and Tᴅ ≈ 0.20 s. The new magnitude crossing runs far past the phase peak.','ωm ≈ 28.87 rad/s   ·   new ωc ≈ 87.46 rad/s   ·   PM ≈ 5.32°','Move the probe to 31.2 rad/s. The magnitude is near +14.2 dB.',{gain:1,alpha:.03,probe:31.2,display:'bode'}),
+ step('Shift magnitude down','The phase near 31 rad/s is useful. Lower gain until the magnitude there is near 0 dB. A positive constant gain leaves the phase curve in place.','K ≈ 10^(−14.2/20) ≈ 0.20   ·   ωc ≈ 31.97 rad/s   ·   PM ≈ 55.03°','Compare the phase at the probe across the two gain settings.',{gain:.2,alpha:.03,display:'bode'}),
+ step('Verify tracking bandwidth','Form the stable closed-loop response T. Find the point 3.01 dB below its DC level. Both course requirements now hold.','T = L/(1+L)   ·   |T(jωBW)| = |T(0)|/√2   ·   BW ≈ 55.44 rad/s','The blue crossover marker and gold bandwidth marker belong to different curves.',{gain:.2,alpha:.03,display:'bw',probe:55.437})],q:num('About how large is the verified servo bandwidth? Enter the reading from T.',55.44,1.2,'rad/s','Select Bandwidth and follow the stable tracking curve to the half-power line.','BW ≈ 55.44 rad/s. The loop crosses 0 dB at about 31.97 rad/s.')},
+{id:'fixed-lead',group:'Design a lead',short:'Keep the DC gain fixed',title:'Refine a lead with unity DC gain',intro:'Repeat the lead procedure with a restriction. The controller must preserve a constant input, so refine its pole spacing to get more margin.',source:'W13-1 pp. 1–2 · application to PS11 6.46',view:'bode',start:ps46base,margin:40,dcSpec:true,baseGain:1,range:[.12,100],controls:[alphaLead,sketchSwitch],presets:ps46stages,steps:ps46walk,q:num('With Tᴅ = 1.2 s and α = 0.03, where is the lead pole?',27.777,.65,'rad/s','The pole corner is 1/(αTᴅ).','The pole is at −27.78 in the s-plane and its Bode corner is 27.78 rad/s.')},
+
+
+{id:'lag-shape',group:'Design a lag',short:'Explore the two gain shelves',title:'Give slow signals a different gain',intro:'A lag places its pole first and its zero later. The slope drops between the corners, then levels off. Switch conventions to see which end stays at unity.',source:'W13-1 pp. 2–3, 7–9',view:'shape',start:{...plain('temp'),form:'boost',T:1,alpha:8,probe:1},controls:[lagForm,param('alpha','Lag ratio α',1,20,.25),timeKnob(.5,6),freq(.01,32)],steps:[
+ step('Look at the low shelf','For a constant signal set s = 0. In the lecture’s standard lag the multiplier α sits out front, so slow signals are amplified.','Dlag = α(1 + Tᵢs)/(1 + αTᵢs)   ·   Dlag(0) = α','The left shelf is about +18 dB at α = 8.'),
+ step('Look at the high shelf','At high frequency the s terms dominate. The leading α cancels the factor in the denominator.','Dlag(∞) = αTᵢ/(αTᵢ) = 1   ·   p = 1/(αTᵢ) < z = 1/Tᵢ','Try enlarging α. The low shelf rises, while the right shelf stays near 0 dB.'),
+ step('Switch to unity DC','Omit the leading α. The same pole and zero give the same phase dip, but both gain shelves drop by 20 log₁₀ α.','Dunity = (1 + Tᵢs)/(1 + αTᵢs)   ·   DC = 1, high-frequency gain = 1/α','Switch between conventions. Compare the phase curves at the same probe.',{form:'shape'}),
+ step('Protect the crossover','If the zero is well below ωc, most lag is already over at crossover. Placing it close to ωc can consume much of the margin. A very low zero makes the slow correction take longer.','Tᵢ ≈ 10/ωc   ·   pole first → negative phase between corners','Double Tᵢ while holding α fixed. Both corners move left.',{form:'boost',T:2})],q:ask('For α = 8 in the boosted-DC convention, what does a very fast sine see?',['Gain 8','Gain 1','Gain ⅛'],1,['That is the low-frequency gain.','The two factors of α cancel at high frequency.','That is the high-frequency gain of the unity-DC form.'],'Compare the leading s coefficients in numerator and denominator.')},
+{id:'error',group:'Design a lag',short:'Track a step or a ramp',title:'Match the error constant to the command',intro:'A position command can stand still or move at a constant speed. Plot both target and output, then magnify the distance between them.',source:'W12-2 p. 2 · W13-1 pp. 3–7',view:'track',start:{gain:3,type:'0',input:'step'},controls:typeControls,steps:[
+ step('Hold a constant target','For stable negative unity feedback, E/R = 1/(1+L). The position constant is the loop’s DC gain. A larger Kₚ reduces the remaining error after a unit step.','Kₚ = lim(s→0) L(s)   ·   unit-step e∞ = 1/(1+Kₚ)','Choose K/(s+1), then set K = 9. The remaining gap is 0.1.',{type:'0',input:'step',gain:9}),
+ step('Move the target at constant speed','The reference now increases by one unit each second. A type 1 loop has one uncancelled integrator, a 1/s factor. Its output can eventually follow with a fixed gap.','Kᵥ = lim(s→0) sL(s)   ·   unit-ramp e∞ = 1/Kᵥ','Select K/s with K = 5. The command and output become parallel, separated by 0.2.',{type:'1',input:'ramp',gain:5}),
+ step('Change system type','Count the integrators in L. For a ramp, a stable type 0 loop has Kᵥ = 0 and the error grows. A stable type 1 loop eliminates the final error to a step.','Type 0 → finite step gap   ·   Type 1 → finite ramp gap','Switch the plant back to K/(s+1) while keeping the ramp.',{type:'0',input:'ramp',gain:5}),
+ step('Extend the pattern','For a unit parabolic command r(t) = t²/2, use Kₐ. These final-value formulas require closed-loop stability. A finite-gain lag changes a constant’s value while keeping system type.','Kₐ = lim(s→0) s²L(s)   ·   parabolic e∞ = 1/Kₐ','Return to the type 1 ramp and increase K. The error shrinks.',{type:'1',input:'ramp',gain:9})],q:num('A stable type 1 loop has Kᵥ = 80 s⁻¹. What is its unit-ramp error?',.0125,.00025,'','Take the reciprocal of Kᵥ.','1/80 = 0.0125. A requirement below 0.01 needs Kᵥ > 100 s⁻¹.')},
+{id:'lag-recipe',group:'Design a lag',short:'The six lag steps',title:'Design a lag in six steps',intro:'Return to the three-pole temperature plant. This time the targets are PM ≥ 40° and Kₚ = 9. Choose the gain for margin first.',source:'W13-1 pp. 3–6 · Example 6.18',view:'bode',start:{...plain('temp',3),form:'boost',T:10,probe:.9},baseGain:3,margin:40,error:'step',errorLimit:.1,range:[.008,25],controls:[gainKnob(2,5),param('alpha','DC boost α',1,5,.1),timeKnob(2,18,.25)],presets:[pre('Gain only',{gain:3,alpha:1,T:10}),pre('Zero too close',{gain:3,alpha:3,T:2}),pre('Lecture design',{gain:3,alpha:3,T:10})],steps:[
+ step(sixNames[0],'Use the plant phase to select a crossover with spare margin. A gain multiplier shifts magnitude. In the lecture, the exact-margin sketch calls for about +11.5 dB. Choose the smaller gain 3 to leave room for lag.','G₀ = 1/[(1+s/0.5)(1+s)(1+s/2)]   ·   K = 3   ·   PM ≈ 53.52°','The gain-only loop crosses near 0.892 rad/s.',{alpha:1,gain:3}),
+ step(sixNames[1],'Read the low-frequency gain of the loop from step 1. In this plant G₀(0) = 1, so Kₚ is simply 3.','Kₚ = 3   ·   step e∞ = 1/(1+3) = 0.25','The goal Kₚ = 9 corresponds to step error 0.10.',{alpha:1}),
+ step(sixNames[2],'Divide the required constant by the one you have. Use the boosted-DC form so this multiplication takes place chiefly at low frequencies.','α = 9/3 = 3   ·   20 log₁₀3 = 9.54 dB of extra DC gain','The high-frequency curve stays close to the K = 3 baseline.',{alpha:3}),
+ step(sixNames[3],'Start the zero about one decade below the chosen crossover. Round 0.089 rad/s to 0.10 rad/s, as in the lecture.','z = 1/Tᵢ = 0.10 rad/s → Tᵢ = 10 s','Compare Zero too close with Lecture design to see the margin cost.',{T:10,alpha:3}),
+ step(sixNames[4],'Place the pole below the zero by the factor α. The loop contains both the chosen forward gain and the lag.','p = 1/(3 × 10) = 0.0333 rad/s   ·   Dlag = 3(1+10s)/(1+30s)','The total DC gain is K × Dlag(0) = 3 × 3 = 9.',{T:10,alpha:3}),
+ step(sixNames[5],'Read the achieved margin at the new 0 dB crossing and check the final step error. Both targets hold.','ωc = 0.895 rad/s   ·   PM = 48.98°   ·   e∞ = 0.10','Move Tᵢ toward 2 s. The DC error stays fixed as the phase margin falls.',{T:10,alpha:3})],q:num('The baseline Kₚ is 3. What low-frequency gain multiplier makes Kₚ = 9?',3,.035,'×','Divide required Kₚ by current Kₚ.','The lag has DC gain α = 3 and the plant-side gain is K = 3.')},
+{id:'group-ramp',group:'Design a lag',short:'Refine a ramp design',title:'Check a first pass against a strict limit',intro:'The class plant has two poles at 100 rad/s. Use 60° as the design margin and keep unit-ramp error below 0.01. Compare the lecture trial with one refinement.',source:'W13-1 pp. 6–7 · group exercise',view:'bode',start:{...plain('group',.5),form:'boost',T:2.2},margin:60,error:'ramp',strict:true,errorLimit:.01,range:[.01,300],controls:[gainKnob(.25,.65,.01),param('alpha','DC boost α',1,40,1),timeKnob(1,5,.1)],presets:[pre('Gain alone',{gain:.5,alpha:1,T:2.2}),pre('Lecture first pass',{gain:.5,alpha:20,T:2.2}),pre('Refinement',{gain:.35,alpha:32,T:3})],steps:[
+ step('Start from the gain-only loop','The plant already includes a factor 10. With K = 0.5 the velocity constant is 5 and the crossing is about 4.54 rad/s.','G = 10/[s(1+s/10)(1+s/100)²]   ·   PM ≈ 60.37°','There is little room for extra lag at this crossing.',{gain:.5,alpha:1,T:2.2}),
+ step('Build the lecture trial','Set the low-frequency boost to 20 and put the zero near 0.45 rad/s. The margin drops to about 54.85° and the unit-ramp gap lands exactly at the boundary.','Tᵢ = 2.2 s   ·   Kᵥ = 10 × 0.5 × 20 = 100   ·   e∞ = 0.0100','The written error requirement uses <. Equality leaves more work to do.',{gain:.5,alpha:20,T:2.2}),
+ step('Refine the two requirements together','One refinement lowers K to 0.35 to recover margin. Increase α to 32 so the product still exceeds 100. Move the zero to about one tenth of the new crossover.','Kᵥ = 112   ·   e∞ = 0.00893   ·   PM ≈ 62.22°','The slow tracking improvement and the crossover margin now coexist.',{gain:.35,alpha:32,T:3})],q:ask('At Kᵥ = 100, which change helps satisfy e∞ < 0.01 while keeping high-frequency gain nearly fixed?',['Increase the DC boost α','Increase Tᵢ alone','Use the same gain again'],0,['With fixed K, a larger α increases Kᵥ. Verify margin after the change.','Tᵢ moves the corners. It does not change DC gain.','The reciprocal of 100 stays exactly 0.01.'],'Write Kᵥ as 10Kα.')},
+{id:'unity-lag',group:'Design a lag',short:'Design a unity-DC lag',title:'Lower crossover with a unity-DC lag',intro:'Problem 6.56 asks for unity DC gain and at least 35° of margin. Use high-frequency attenuation to move the crossing to a more favorable frequency.',source:'W13-1 pp. 7–9 · Problem 6.56, one worked design',view:'bode',start:{...plain('unity'),T:12,probe:.72,display:'bode'},baseGain:1,margin:35,dcSpec:true,range:[.012,30],controls:[param('alpha','Attenuation ratio α',1,20,.25),timeKnob(2,20,.25),freq(.012,30),sw('display','Readout',[['bode','Margin'],['bw','Bandwidth']])],presets:[pre('Plant',{alpha:1,T:12}),pre('Unity-DC lag',{alpha:12,T:12})],steps:[
+ step('Keep the leading gain at one','This worked plant has an integrator and two real poles. Its uncompensated response crosses near 3 rad/s with a negative margin.','G(s) = 10/[s(1+s/1.4)(1+s/3)]   ·   D(0) = 1','Find a lower frequency where the plant phase has room for lag.',{alpha:1}),
+ step('Choose a new crossing','Try 0.72 rad/s. The plant magnitude there is about 12×, so the controller should supply about 1/12 near this frequency.','High-frequency shelf = 1/α   ·   choose α ≈ 12','Read the uncompensated magnitude at the probe, then bring it down toward 0 dB.',{alpha:1,probe:.72}),
+ step('Set the slow corners','One decade below 0.72 is 0.072 rad/s. Choose a nearby practical zero of 1/12. The pole is another factor of 12 lower.','Tᵢ = 12 s   ·   z = 0.0833, p = 0.00694 rad/s   ·   D = (1+12s)/(1+144s)','The controller retains DC gain one and lowers the high shelf by about 21.58 dB.',{alpha:12,T:12}),
+ step('Verify','The compensated loop crosses near the planned frequency and exceeds the 35° target. Switch to Bandwidth to read the falling tracking curve.','ωc = 0.724 rad/s   ·   PM = 43.06°   ·   BW ≈ 1.297 rad/s','Compare Plant with Unity-DC lag while keeping the probe fixed.',{alpha:12,T:12})],q:num('If a unity-DC lag needs a high-frequency gain of 0.08, what α does it need?',12.5,.15,'','At high frequency, 1/α = 0.08.','α = 1/0.08 = 12.5. Its DC gain is still one.')},
+{id:'choice',group:'Apply what you learned',short:'Choose the controller',title:'Which requirement needs help?',intro:'Try two design briefs for the same three-pole plant. Read the margin and the position constant before choosing a network.',source:'Synthesis of W12-2 and W13-1',view:'choose',start:{case:'margin',method:'bare'},controls:[sw('case','Design brief',[['margin','K fixed at 9'],['error','Begin at K = 3']]),sw('method','Network',[['bare','Gain only'],['lead','Lead'],['lag','Boosted lag']])],steps:[
+ step('Keep an existing error constant','With K fixed at 9 the plant already has Kₚ = 9. It needs PM ≥ 25°. A unity-DC lead preserves the constant while adding phase.','Target: Kₚ = 9 and PM ≥ 25°','Choose Lead and check both readings.',{case:'margin',method:'bare'}),
+ step('Recover low-frequency accuracy','Start at K = 3 with good margin. Require Kₚ = 9 and PM ≥ 40°. A boosted lag raises the low-frequency gain while using some spare margin.','Target: Kₚ = 9 and PM ≥ 40°','Choose Boosted lag. Compare it with Lead on the same starting loop.',{case:'error',method:'bare'}),
+ step('Read each specification from its own model','Use L for crossover, margins and error constants. Use stable T = L/(1+L) for tracking bandwidth and step response. Check closed-loop poles when the plant has unstable modes.','Lead: budget phase at crossover   ·   Lag: set low-frequency accuracy   ·   Verify the whole loop','When both distinct corrections are needed, a lead and lag can be cascaded. Recheck after each addition.',{case:'error',method:'lag'})],q:ask('Which quantity belongs on the closed-loop tracking curve T?',['Phase margin','Gain crossover of the loop','Tracking bandwidth'],2,['Read phase margin from L at its unity-gain crossing.','Read loop crossover where |L| = 1.','Bandwidth is the frequency where |T| falls to its DC value divided by √2.'],'Think about what a moving reference asks the output to follow.')}
+];
+
+
+function referenceBody(){return `<h2>Choose a reading</h2><table><thead><tr><th>Question</th><th>Where to look</th></tr></thead><tbody><tr><td>How much phase margin?</td><td>At |L| = 1, add 180° to the phase of L.</td></tr><tr><td>How fast can tracking follow?</td><td>On stable T = L/(1+L), find the downward crossing of |T(0)|/√2.</td></tr><tr><td>What error remains?</td><td>Use Kₚ, Kᵥ or Kₐ for a unit step, ramp or parabolic input.</td></tr></tbody></table>
+<details><summary>Seven steps for lead</summary><div><ol><li>Choose K to satisfy an error or speed requirement. When bandwidth is specified, half the desired bandwidth can be a first guess for crossover.</li><li>Read the margin of KG.</li><li>Budget the missing angle plus a trial allowance, commonly about 10°.</li><li>Find α = (1−sin φ)/(1+sin φ).</li><li>Start with ωm near crossover. Set Tᴅ = 1/(ωm√α), z = 1/Tᴅ, p = 1/(αTᴅ).</li><li>Replot DKG and measure its new crossover and margin.</li><li>Retune permitted parameters and verify every original requirement. Two lead stages can share a large phase demand.</li></ol><a href="#lead-recipe">Replay the lead example</a></div></details>
+<details><summary>Six steps for boosted-DC lag</summary><div><ol><li>Choose a gain K giving room above the requested margin.</li><li>Read the gain-only loop’s error constant.</li><li>Choose α so the low-frequency gain meets the accuracy requirement.</li><li>Place the zero below the chosen crossover. The lecture starts around one decade lower.</li><li>Place the pole at z/α. Use D = α(1+Tᵢs)/(1+αTᵢs).</li><li>Measure the achieved margin, verify stability and error, then refine.</li></ol><a href="#lag-recipe">Replay the lag example</a></div></details>
+<details><summary>Numerical landmarks from the experiments</summary><div><table><thead><tr><th>Worked loop</th><th>Achieved margin</th><th>Second check</th></tr></thead><tbody><tr><td>Temperature lead</td><td>28.58°</td><td>Kₚ = 9</td></tr><tr><td>Servo with K = 0.2</td><td>55.03°</td><td>BW = 55.44 rad/s</td></tr><tr><td>Temperature lag</td><td>48.98°</td><td>Step gap = 0.10</td></tr><tr><td>Class ramp refinement</td><td>62.22°</td><td>Ramp gap = 0.00893</td></tr></tbody></table></div></details>
+<details><summary>Course notes and model conventions</summary><div><p>W12-2 Lead Compensation supplies the damping estimates, the lead forms, seven-step design and servo example. W13-1 Lag Compensation supplies the lead review, the two lag forms, the six-step procedure, the ramp trial and the unity-DC design method. Graphs evaluate the transfer functions at s = jω. All frequencies use rad/s.</p><p>Page 2 of W12-2 interchanges the corner labels in one line. The factorization fixes the zero at 1/Tᴅ and the pole at 1/(αTᴅ). On page 4 the reproduced 28.5° graph fits α = 0.15. The group-ramp refinement and additional practice settings are worked choices in this module.</p><p>Optional further reading online. <a href="https://ctms.engin.umich.edu/CTMS/index.php?aux=Extras_Leadlag" target="_blank" rel="noopener">University of Michigan control tutorials</a>.</p></div></details>`;}
+
+const $=id=>document.getElementById(id);
+function restore(){try{return JSON.parse(localStorage.getItem(course.key)||'{}')||{};}catch{return {};}}
+const memory=restore(),done=new Set((Array.isArray(memory.done)?memory.done:[]).filter(id=>lessons.some(l=>l.id===id))),attempts=memory.attempts||{};
+function remember(){try{localStorage.setItem(course.key,JSON.stringify({theme:document.documentElement.dataset.theme,done:[...done],attempts}));}catch{}}
+function theme(value){document.documentElement.dataset.theme=value;$('theme').textContent=value==='dark'?'Light mode':'Dark mode';}
+theme(memory.theme==='light'?'light':'dark');
+let activeLesson,stageIndex=0,state={},frame=null,timer;
+function stopPlay(){if(frame!==null)cancelAnimationFrame(frame);frame=null;const b=$('play');if(b)b.textContent=activeLesson?.view==='locus'?'Play gain sweep':activeLesson?.view==='sine'?'Play sine waves':'Play motion';}
+function setStage(n){
+ stopPlay();stageIndex=Math.min(activeLesson.steps.length-1,Math.max(0,n));state={...activeLesson.start};
+ for(let i=0;i<=stageIndex;i++)Object.assign(state,activeLesson.steps[i].values);
+ if(activeLesson.controls?.some(c=>c.key==='display')&&!state.display)state.display='bode';
+ render();
+}
+function navigation(){
+ let last='',nav='',options='';
+ for(const l of lessons){
+  if(last!==l.group){if(last)options+='</optgroup>';last=l.group;nav+='<div class="n-group">'+esc(last)+'</div>';options+='<optgroup label="'+esc(last)+'">';}
+  const current=l.id===activeLesson.id,complete=done.has(l.id);
+  nav+=`<a href="#${l.id}" class="n-item${complete?' done':''}"${current?' aria-current="page"':''}><i aria-hidden="true"></i>${esc(l.short)}${complete?'<span class="sr-only">, check complete</span>':''}</a>`;
+  options+=`<option value="${l.id}"${current?' selected':''}>${esc(l.short)}</option>`;
+ }
+ $('nav').innerHTML=nav+'<a class="n-item ref-nav" href="#reference">Formula &amp; solution sheet</a>';$('jump').innerHTML=options+'</optgroup><option value="reference">Formula &amp; solution sheet</option>';
+ if(location.hash==='#reference'){$('jump').value='reference';document.querySelector('.ref-nav').setAttribute('aria-current','page');document.querySelectorAll('#nav [aria-current]:not(.ref-nav)').forEach(e=>e.removeAttribute('aria-current'));}
+ $('progress').max=lessons.length;$('progress').value=done.size;$('progress-label').textContent=done.size+' / '+lessons.length;
+}
+function controls(l){
+ const out=[];
+ if(l.presets?.length)out.push('<fieldset class="ctrl"><legend>Compare designs</legend><div class="choices">'+l.presets.map((p,i)=>`<button data-preset="${i}">${esc(p.label)}</button>`).join('')+'</div></fieldset>');
+ for(const c of l.controls||[]){
+  if(c.options)out.push(`<fieldset class="ctrl"><legend>${esc(c.label)}</legend><div class="choices">${c.options.map(([v,label])=>`<button data-switch="${c.key}" data-val="${v}">${esc(label)}</button>`).join('')}</div></fieldset>`);
+  else{const min=c.log?Math.log10(c.min):c.min,max=c.log?Math.log10(c.max):c.max;
+   out.push(`<label class="ctrl" for="ctl-${c.key}"><span>${esc(c.label)}</span><output id="read-${c.key}" for="ctl-${c.key}"></output><input id="ctl-${c.key}" data-control="${c.key}" type="range" min="${min}" max="${max}" step="${c.step}"></label>`);}
+ }
+ if(l.view==='locus'||l.view==='measure'||(l.view==='sine'&&state.display!=='shape'))out.push(`<button id="play">${l.view==='locus'?'Play gain sweep':l.view==='sine'?'Play sine waves':'Play motion'}</button>`);
+ out.push('<button class="reset" id="reset">Reset this step</button>');return out.join('');
+}
+function syncControls(){
+ const l=activeLesson;
+ for(const c of l.controls||[]){if(c.options)continue;const el=$('ctl-'+c.key),v=state[c.key];if(!el||!Number.isFinite(v))continue;
+  const pos=c.log?Math.log10(v):v;el.value=pos;
+  let val=kTxt(v,3)+(c.unit?' '+c.unit:'');if(c.key==='time')val=fmt(v*(state.mode==='closed'?4*Math.PI/state.w:4)/100,2)+' s';
+  $('read-'+c.key).textContent=val;el.setAttribute('aria-valuetext',val);
+ }
+ document.querySelectorAll('[data-switch]').forEach(b=>b.setAttribute('aria-pressed',String(state[b.dataset.switch]===b.dataset.val)));
+ document.querySelectorAll('[data-preset]').forEach(b=>{const p=l.presets[+b.dataset.preset];b.setAttribute('aria-pressed',String(Object.entries(p.values).every(([k,v])=>typeof v==='number'?Math.abs(state[k]-v)<1e-6:state[k]===v)));});
+}
+function draw(){
+ if(!$('graphs'))return;const l=activeLesson;
+ const views={sine:sineView,shape:shapeView,bode:bodeView,bw:bandwidthView,damp:dampingView,track:trackingView,choose:chooseView};
+ if(typeof locusLab==='function')views.locus=locusLab;if(typeof measureLab==='function')views.measure=measureLab;
+ const view=state.display==='bw'?'bw':state.display==='shape'?'shape':l.view,r=views[view](state,l);$('graphs').innerHTML=r.graph;
+ $('metrics').innerHTML=r.metrics.map(m=>`<div><small>${esc(m.label)}</small><strong class="${m.status||m.state||''}">${esc(m.value)}</strong></div>`).join('');$('read-note').innerHTML=r.note;
+}
+function check(l){const q=l.q;
+ const field=q.choices?'<div class="buttons qchoices">'+q.choices.map((o,i)=>`<button data-answer="${i}">${esc(o)}</button>`).join('')+'</div>':
+ `<form id="number-form"><input id="number" type="number" step="any" inputmode="decimal" aria-label="Numeric answer ${esc(q.unit)}"><span>${esc(q.unit)}</span><button>Check</button></form>`;
+ const ans=q.choices?q.choices[q.correct]+'. '+q.feedback[q.correct]:q.why;
+ return `<section class="check"><h2>Check your understanding</h2><p>${esc(q.text)}</p>${field}<div id="feedback" class="feedback" role="status"></div><details class="hint"><summary>Hint</summary><p>${esc(q.hint)}</p></details><details class="answer"><summary>Worked answer</summary><p>${esc(ans)}</p></details></section>`;
+}
+function grade(raw,save=true){
+ const q=activeLesson.q;let ok=false,why='';
+ if(q.choices){const v=Number(raw);if(!Number.isInteger(v)||!q.choices[v])return;
+  ok=v===q.correct;why=q.feedback[v];document.querySelectorAll('[data-answer]').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.answer)===v)));
+ }else{if(raw===''||!Number.isFinite(Number(raw))){$('feedback').className='feedback';$('feedback').textContent='Enter a number to check your reading.';return;}
+  ok=Math.abs(Number(raw)-q.answer)<=q.tol;
+  const miss=q.misses?.find(([value,tolerance])=>Math.abs(Number(raw)-value)<=tolerance);
+  why=ok?q.why:miss?miss[2]:q.hint;}
+ $('feedback').className='feedback '+(ok?'pass':'fail');$('feedback').textContent=(ok?'Correct. ':'Try again. ')+why;
+ if(save){attempts[activeLesson.id]=raw;if(ok)done.add(activeLesson.id);remember();navigation();}
+}
+function render(){
+ const l=activeLesson,s=l.steps[stageIndex],idx=lessons.indexOf(l);
+ const dots=l.steps.map((it,i)=>`<button data-step="${i}" title="${esc(it.title)}" aria-label="Step ${i+1}. ${esc(it.title)}" aria-pressed="${stageIndex===i}">${i+1}</button>`).join('');
+ $('lesson-main').innerHTML=`<div class="hero"><p class="eyebrow">${esc(l.group)}</p><h1>${esc(l.title)}</h1><p class="intro">${esc(l.intro)}</p></div><section class="work" aria-label="Interactive experiment"><div class="stagehead"><span class="st-label">Guided steps</span><div class="stage-list" aria-label="Select a step">${dots}</div></div><div class="stage-copy"><h2 class="stage-title">${esc(s.title)}</h2><p class="step-text">${esc(s.text)}</p><span class="formula">${esc(s.math)}</span></div><div class="bench"><div class="visual"><button class="mobile-switch" id="to-controls">Adjust controls ↓</button><div id="graphs"></div><div class="metrics" id="metrics"></div></div><div class="knobs"><p class="mini watch-head">Try it</p><p class="watch">${esc(s.watch)}</p>${controls(l)}<button class="mobile-switch" id="to-plot">See plot ↑</button></div></div><div class="read-note" id="read-note"></div><div class="stage-bar"><button id="prev-step" ${stageIndex===0?'disabled':''}>← Back a step</button><button class="next" id="next-step">${stageIndex===l.steps.length-1?'Try the check ↓':'Next step →'}</button></div></section>${check(l)}<div class="foot"><span>${esc(l.source)}</span><a href="#${lessons[idx+1]?.id||'reference'}">${lessons[idx+1]?esc(lessons[idx+1].short):'Formula &amp; solution sheet'} →</a></div>`;
+ syncControls();draw();if(Object.hasOwn(attempts,l.id)){if(!l.q.choices)$('number').value=attempts[l.id];grade(attempts[l.id],false);}
+}
+function route(focus=false){
+ stopPlay();const id=location.hash.slice(1),found=lessons.find(l=>l.id===id);
+ if(id==='lesson-main'&&activeLesson){$('lesson-main').focus();return;}
+ activeLesson=found||lessons[0];navigation();
+ if(id==='reference'){
+  $('lesson-main').innerHTML=`<div class="hero"><p class="eyebrow">${esc(course.source)}</p><h1>Formula &amp; solution sheet</h1><p class="intro">Revisit a design or reproduce the calculations.</p></div><section class="refbox">${referenceBody()}<hr><details><summary>Independent Python verification</summary><div><p>Python 3 and NumPy reproduce the final results from polynomial coefficients. The HTML runs by itself.</p><button data-export="python">Save Python check</button><pre id="py-view"></pre></div></details><p><a href="#${course.home}">Return to the opening experiment</a></p></section>`;
+  $('py-view').textContent=$('python-check').textContent.trim();
+ }else setStage(0);
+ document.title=(id==='reference'?'Formula & solution sheet':activeLesson.title)+' | Control Lab | Module 13 | Bode Lead and Lag';
+ if(focus){window.scrollTo(0,0);$('lesson-main').focus({preventScroll:true});}
+}
+function save(kind){
+ const python=kind==='python',b=python?$('python-check').textContent.trim()+'\n':null;let html;
+ if(!python){const copy=document.documentElement.cloneNode(true);['lesson-main','nav','jump'].forEach(id=>copy.querySelector('#'+id).replaceChildren());copy.removeAttribute('style');copy.querySelector('title').textContent=course.name+' · Control Lab';html='<!doctype html>\n'+copy.outerHTML;}
+ const url=URL.createObjectURL(new Blob([python?b:html],{type:python?'text/x-python':'text/html;charset=utf-8'})),a=document.createElement('a');a.href=url;a.download=python?course.file.replace('.html','-verify.py'):course.file;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);
+}
+function play(){
+ if(frame!==null){stopPlay();return;}
+ const locus=activeLesson.view==='locus',sine=activeLesson.view==='sine',key=sine?'offset':locus?'k':'time',limit=sine?2:locus?10:100;if(!Number.isFinite(state[key])||state[key]>=limit-.001)state[key]=0;
+ const from=state[key],start=performance.now(),duration=sine?4800:locus?12000:(state.mode==='closed'?4*Math.PI/state.w:4)*1000;let last=-Infinity;
+ $('play').textContent='Pause';
+ const tick=t=>{if(t-last>65){state[key]=Math.min(limit,from+(t-start)/duration*limit);syncControls();draw();last=t;}if(state[key]>=limit)stopPlay();else frame=requestAnimationFrame(tick);};frame=requestAnimationFrame(tick);
+}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');
+ if(b?.dataset.export){save(b.dataset.export);return;}
+ if(b?.id==='theme'){theme(document.documentElement.dataset.theme==='dark'?'light':'dark');remember();return;}
+ if(b?.hasAttribute('data-step')){setStage(+b.dataset.step);document.querySelector('[data-step="'+stageIndex+'"]').focus({preventScroll:true});return;}
+ if(b?.id==='prev-step'){setStage(stageIndex-1);$('prev-step').disabled?$('next-step').focus({preventScroll:true}):$('prev-step').focus({preventScroll:true});return;}
+ if(b?.id==='next-step'){if(stageIndex+1<activeLesson.steps.length){setStage(stageIndex+1);$('next-step').focus({preventScroll:true});}else{document.querySelector('.check').scrollIntoView({block:'center'});document.querySelector('.check button,.check input')?.focus({preventScroll:true});}return;}
+ if(b?.hasAttribute('data-answer')){grade(b.dataset.answer);return;}
+ if(b?.id==='play'){play();return;}
+ if(b?.id==='to-controls'){document.querySelector('.knobs').scrollIntoView({block:'start'});document.querySelector('.knobs button,.knobs input')?.focus({preventScroll:true});return;}
+ if(b?.id==='to-plot'){$('graphs').scrollIntoView({block:'start'});$('to-controls').focus({preventScroll:true});return;}
+ if(b?.id==='reset'){setStage(stageIndex);$('reset').focus({preventScroll:true});return;}
+ if(b?.hasAttribute('data-preset')){stopPlay();Object.assign(state,activeLesson.presets[+b.dataset.preset].values);syncControls();draw();return;}
+ if(b?.dataset.switch){stopPlay();state[b.dataset.switch]=b.dataset.val;syncControls();draw();return;}
+ const p=e.target.closest('svg[data-probe]');if(p){const c=activeLesson.controls?.find(k=>k.key===p.dataset.probe);if(!c)return;const box=p.getBoundingClientRect(),vw=p.viewBox.baseVal.width,left=+p.dataset.left,right=+p.dataset.right,frac=Math.max(0,Math.min(1,((e.clientX-box.left)/box.width*vw-left)/(vw-left-right)));state[c.key]=Math.max(c.min,Math.min(c.max,+p.dataset.min*(p.dataset.max/p.dataset.min)**frac));syncControls();draw();}
+});
+document.addEventListener('input',e=>{
+ if(e.target.id==='number'){
+  const feedback=$('feedback');feedback.className='feedback';feedback.textContent='';
+  if(Object.hasOwn(attempts,activeLesson.id)){delete attempts[activeLesson.id];remember();}
+  return;
+ }
+ const k=e.target.dataset.control;if(!k)return;const c=activeLesson.controls.find(c=>c.key===k);stopPlay();state[k]=c.log?10**(+e.target.value):+e.target.value;syncControls();draw();});
+document.addEventListener('submit',e=>{if(e.target.id==='number-form'){e.preventDefault();grade($('number').value);}});
+$('jump').addEventListener('change',e=>location.hash=e.target.value);
+window.addEventListener('resize',()=>{clearTimeout(timer);timer=setTimeout(draw,90);});
+window.addEventListener('hashchange',()=>route(true));document.addEventListener('visibilitychange',()=>{if(document.hidden)stopPlay();});route();
+
+
+</script></body></html>

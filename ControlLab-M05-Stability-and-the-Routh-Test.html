@@ -1,0 +1,957 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Build a Routh table, count unstable poles, and choose a feedback gain. Seven offline experiments from ECEN 470, W04-1.">
+<title>Control Lab | Module 05 | Stability and the Routh Test</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23101719'/%3E%3Cpath d='M12 39h12l8-21 9 30 7-19h5' fill='none' stroke='%237de2c4' stroke-width='5' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+:root{color-scheme:dark;--bg:#101719;--side:#0b1113;--panel:#182225;--sub:#1e2b2f;--plot:#111b1e;--text:#edf5f2;--muted:#b1c4c1;--line:#34474b;--grid:#2a3b3f;--axis:#779290;--a:#7de2c4;--b:#ffc188;--c:#c6b5ff;--d:#95cbff;--bad:#ff9aab;--tint:#1b3832;--on:#0b2921;--rail:242px;--mono:ui-monospace,Consolas,"Liberation Mono",monospace}
+:root[data-theme=light]{color-scheme:light;--bg:#f1f5f4;--side:#e3ede9;--panel:#fff;--sub:#eaf1ef;--plot:#f8fbfa;--text:#132a2b;--muted:#49645f;--line:#c5d5d0;--grid:#dfe9e6;--axis:#738986;--a:#006c53;--b:#99500f;--c:#6743b2;--d:#125f9e;--bad:#a82c47;--tint:#d3f0e6;--on:#fff}
+*{box-sizing:border-box}html{scroll-padding-top:14px}body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.5}button,select,input,summary{font:inherit}button,select,summary,a,input{touch-action:manipulation}button,select,a,summary{cursor:pointer}button,select{color:inherit;background:var(--sub);border:1px solid var(--line);border-radius:8px;padding:8px 13px;font-size:.88rem;line-height:1.38;font-weight:550}button:hover,select:hover,.choices label:hover{border-color:var(--a)}button:disabled{opacity:.5;cursor:default}a{color:var(--a);text-underline-offset:3px}button[aria-pressed=true]{color:var(--a);border-color:var(--a);background:var(--tint)}.primary{background:var(--a);color:var(--on);border-color:transparent;font-weight:660}.primary:hover{filter:brightness(1.09)}.ghost{background:transparent;color:var(--muted)}:focus-visible{outline:3px solid var(--b);outline-offset:3px}h1,h2,h3,p{margin:0}h1,h2,h3{font-weight:640;line-height:1.2}h1{font-size:clamp(1.88rem,3.25vw,2.75rem);letter-spacing:-.046em;line-height:1.15}h2{font-size:1.24rem;letter-spacing:-.024em}h3{font-size:1.02rem}strong,b{font-weight:650}small,.muted{color:var(--muted)}.accent{color:var(--a)}.warn{color:var(--b)}.conf{color:var(--c)}.danger{color:var(--bad)}[hidden]{display:none!important}.skip{position:absolute;top:-100px;background:var(--a);color:var(--on);padding:10px;z-index:50}.skip:focus{top:6px}.row,.between,.tools,.legend,.controls,.railhead,.opts,.action,.qbuttons,.brand,.tiny-row{display:flex;align-items:center;gap:10px}.between,.railhead{justify-content:space-between}.row,.legend,.opts,.action,.qbuttons,.controls,.tiny-row{flex-wrap:wrap}.rail{width:var(--rail);position:fixed;left:0;inset-block:0;background:var(--side);border-right:1px solid var(--line);overflow-y:auto;padding:24px 17px 20px;display:flex;flex-direction:column;z-index:10}.brand{font-size:1.27rem;line-height:1.2;letter-spacing:-.03em;font-weight:600;color:inherit;text-decoration:none}.brand svg{width:40px;height:40px;border:1px solid var(--line);padding:5px;border-radius:11px;color:var(--a)}.over,.group{font-size:.695rem;color:var(--muted);font-weight:630;text-transform:uppercase;letter-spacing:.13em}.brand small{font-size:.59rem;display:block;letter-spacing:.18em;margin-top:5px}.name{font-size:1.02rem;font-weight:600;margin:24px 3px 17px;line-height:1.42}.name .over{display:block;color:var(--a);margin-bottom:6px}
+.progress{color:var(--muted);font-size:.8rem;margin-inline:3px}progress{appearance:none;width:100%;height:5px;display:block;margin:9px 0;border-radius:4px;background:var(--line);overflow:hidden;border:0}progress::-webkit-progress-bar{background:var(--line)}progress::-webkit-progress-value{background:var(--a)}progress::-moz-progress-bar{background:var(--a)}
+.group{margin:18px 0 6px 8px;font-size:.65rem}.navitem{display:flex;gap:10px;padding:9px 8px;align-items:center;text-decoration:none;border-radius:7px;font-size:.867rem;color:var(--muted);line-height:1.25;margin-top:2px}.navitem i{font-style:normal;font: .78rem var(--mono);color:var(--muted)}.navitem[aria-current=page],.navitem:hover{background:var(--sub);color:var(--text)}.navitem[aria-current=page] i,.navitem.done i{color:var(--a)}.navitem.done:after{content:"✓";margin-left:auto;color:var(--a)}.bottom{margin-top:auto;padding:22px 4px 0;font-size:.77rem}.bottom button{border:0;background:none;padding:0;color:var(--muted);font-size:inherit;text-decoration:underline;text-underline-offset:4px}
+#closeMenu,#openMenu,#cover{display:none}.main{margin-left:var(--rail)}.top{border-bottom:1px solid var(--line)}.frame{max-width:1350px;margin:0 auto;padding-inline:clamp(20px,3.05vw,50px)}.top .frame{height:64px}.crumb{color:var(--muted);font-size:.85rem}.crumb b{color:var(--text)}.tools{gap:8px}.tools button{display:inline-flex;gap:7px;align-items:center;padding:7px 11px}.tools svg{width:16px;height:16px}.short{display:none}.topic{padding:24px 0 19px}.topic .over{color:var(--a);margin-bottom:7px}.intro{max-width:840px;font-size:1.025rem;margin-top:9px;color:var(--muted)}.intro b{color:var(--text)}
+.lab,.quiz,details{border:1px solid var(--line);border-radius:14px;background:var(--panel);margin-bottom:18px;overflow:hidden}.lab{box-shadow:0 10px 32px #0000000e}.prompt{background:var(--sub);padding:13px 19px;border-bottom:1px solid var(--line);font-size:.95rem}.prompt b:first-child{color:var(--a);margin-right:7px}.body{padding:16px 18px 17px}.controls{align-items:flex-end;gap:13px 23px;margin-bottom:16px}.tuner{display:block;flex:1 1 185px;min-width:0;font-size:.88rem}.tuner output{color:var(--a);font-family:var(--mono);font-size:.9rem;white-space:nowrap;font-weight:600}input{accent-color:var(--a)}input[type=range]{display:block;width:100%;min-width:0;margin:4px 0 0;height:24px;cursor:pointer}.opts,.action{gap:7px}.opts button,.action button{font-size:.83rem;padding:7px 11px}.action{margin-left:auto;align-self:center}.topline{display:flex;flex-flow:row wrap;align-items:center;gap:8px;padding:0 0 13px}.topline:empty{display:none}
+.figures{display:grid;grid-template-columns:minmax(285px, .83fr) minmax(0,1.62fr);gap:13px}.box{background:var(--plot);border:1px solid var(--line);border-radius:11px;min-width:0;display:flex;flex-direction:column}.boxhead{display:flex;align-items:center;justify-content:space-between;gap:7px;flex-wrap:wrap;padding:13px 15px 3px;font-size:.9rem;font-weight:650;line-height:1.3}.unit{font-size:.77rem;color:var(--muted);font-weight:450}.legend{font-size:.785rem;gap:6px 14px;color:var(--muted);font-weight:500;line-height:1.2}.legend i{display:inline-block;font-style:normal;text-align:center;vertical-align:middle;margin-right:5px;color:var(--key)}.sample{width:20px;border-top:3px solid var(--key);transform:translateY(-1px)}.sample.dash{border-top-style:dashed}.sample.dot{border-top-style:dotted}.sample.band{border-top-width:8px;opacity:.55}.key{font:700 1.1rem var(--mono)}
+.graph{width:100%;display:block;flex:1;height:clamp(230px,18.1vw,290px);min-height:226px;overflow:hidden;user-select:none;font-variant-numeric:tabular-nums}.graph text{font-family:inherit;font-size:12px;fill:var(--muted)}.graph text.label{font-weight:620;paint-order:stroke;stroke:var(--plot);stroke-width:4px;stroke-linejoin:round}.graph[data-drag=yes]{touch-action:none;cursor:crosshair}#chart{touch-action:pan-y;cursor:crosshair}.mapfoot{margin:0 13px 12px;font: .9rem/1.35 var(--mono);text-align:center;min-height:24px;display:flex;align-items:center;justify-content:center;color:var(--a)}.scroll{display:grid;grid-template-columns:auto minmax(40px,1fr) auto;align-items:center;gap:13px;padding:0 13px 10px}.scroll button{min-width:82px;padding:5px 10px;font-size:.82rem}.scroll input{margin:0}.scroll output{font: .8rem var(--mono);color:var(--muted);white-space:nowrap}.scroll output b{color:var(--a)}
+#car{display:block;width:100%;height:59px;margin:4px 0 0}.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(136px,1fr));gap:10px 0;margin-top:15px}.metric{padding:0 14px;border-left:1px solid var(--line);min-width:0}.metric:first-child{padding-left:2px;border-left:0}.metric span{font-size:.79rem;color:var(--muted);display:block}.metric strong{font-size:1.24rem;letter-spacing:-.024em;font-variant-numeric:tabular-nums;font-weight:620;display:block}.metric small{font-size:.77rem;display:block}.caption{margin-top:13px;padding-top:12px;border-top:1px solid var(--line);font-size:.935rem;color:var(--muted)}.caption b,.caption strong{color:var(--text)}.extra:empty{display:none}.extra{margin:14px 0 0}.extra p{font-size:.91rem;margin:8px 0 0}.note{font-size:.86rem;color:var(--muted)}.extra .row{gap:7px 10px}.extra button{font-size:.82rem}.extra .on{color:var(--a)}
+details summary{padding:15px 19px;cursor:pointer;font-weight:590;color:var(--a);font-size:.94rem}details[open] summary{border-bottom:1px solid var(--line)}.explain{padding:16px 20px 18px;display:grid;gap:12px 24px;grid-template-columns:repeat(2,minmax(0,1fr));font-size:.94rem}.explain p{color:var(--muted);margin:6px 0}.explain b{color:var(--text)}.eq{display:block;background:var(--plot);border-radius:7px;line-height:1.6;padding:10px 13px;overflow-wrap:anywhere;margin:9px 0;color:var(--a);font: .96rem/1.6 var(--mono)}.stephead{color:var(--text);font-size:1rem}.quiz{padding:19px}.quiz .over{color:var(--a);margin-bottom:7px}.quiz h2{font-size:1.14rem}.choices{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.choices label{cursor:pointer;background:var(--sub);border:1px solid var(--line);border-radius:8px;display:flex;align-items:center;padding:8px 12px;gap:8px;font-size:.91rem}.choices input{margin:0;flex-shrink:0;width:16px;height:16px}.choices label:has(:checked){background:var(--tint);border-color:var(--a)}.qbuttons{margin-top:15px}.answer,.notice{font-size:.925rem;line-height:1.5;padding:10px 13px;margin-top:13px;background:var(--sub);border-left:3px solid var(--b);border-radius:6px;overflow-wrap:anywhere}.answer.ok,.notice{border-left-color:var(--a);background:var(--tint)}.answer:empty,.notice:empty{display:none}.notice{margin:0 0 15px}.notice button{padding:6px 10px;font-size:.82rem}.notice .opts{margin-top:9px}.navfoot{margin:22px 0}.navfoot a{font-size:.91rem;font-weight:600;text-decoration:none}.navfoot a.primary{padding:10px 15px;border-radius:8px}footer{font-size:.8rem;color:var(--muted);padding:0 0 29px;line-height:1.7}footer p{max-width:800px}
+table{width:100%;font-size:.87rem;border-spacing:0;border-collapse:collapse;font-variant-numeric:tabular-nums}th,td{border-bottom:1px solid var(--line);padding:8px;text-align:right;font-weight:480}th:first-child,td:first-child{text-align:left}thead th{color:var(--muted);font-size:.79rem}tbody tr.selected{background:var(--tint);color:var(--a)}tbody th{font-weight:630}.formula{font-family:var(--mono);overflow-wrap:anywhere}.guide{font-size:.85rem;color:var(--muted)}.guide label{display:flex;gap:6px;align-items:center}.guide input{width:16px;height:16px}.goal{display:grid;gap:10px;grid-template-columns:repeat(3,1fr);margin-top:12px}.goal div{padding:10px 12px;background:var(--sub);border-radius:8px;font-size:.87rem;border-left:3px solid var(--b)}.goal .met{color:var(--a);border-color:var(--a)}.goal b{display:block;font-size:1rem}.sr{position:absolute;left:-9999px;overflow:hidden;height:1px;width:1px}
+@media(max-width:1150px){:root{--rail:217px}.rail{padding-inline:12px}.frame{padding-inline:20px}.figures{grid-template-columns:270px minmax(0,1fr)}.body{padding:15px}.controls{gap:12px}.action button{padding-inline:9px}.navitem{font-size:.83rem}.metric{padding-inline:10px}}
+@media(max-width:1010px){:root{--rail:0px}.rail{visibility:hidden;width:min(85vw,285px);padding:21px;box-shadow:0 0 0 100vmax #0000}.rail.open{visibility:visible}.rail.open+#cover{display:block;position:fixed;inset:0;background:#06100fc4;z-index:9}#openMenu,#closeMenu{display:block}.frame{padding-inline:19px}.top .frame{height:59px}.crumb .long{display:none}.short{display:inline}.navitem{padding:11px}.main{min-width:0}}
+@media(max-width:760px){.figures,.explain{grid-template-columns:minmax(0,1fr)}.frame{padding-inline:14px}.body{padding:13px}.prompt{padding:12px 14px}.topic{padding:19px 1px 15px}.intro{font-size:.96rem}.controls{gap:12px 15px}.tuner{flex:1 1 175px}.action{margin-left:0}.graph{min-height:220px;height:245px}#map{min-height:194px;height:202px}.boxhead{padding:11px 12px 4px}.mapfoot{font-size:.84rem;margin-bottom:7px}.top .tools button{padding:7px 9px}.tools .long{display:none}.crumb{font-size:.8rem}.figures{gap:10px}.metrics{grid-template-columns:repeat(2,1fr);gap:12px}.metric,.metric:first-child{padding:0;border:none}.metric strong{font-size:1.16rem}.scroll{gap:9px;padding-inline:10px}.scroll output{font-size:.77rem}.scroll button{min-width:69px;padding:6px}.goal{grid-template-columns:1fr;gap:6px}.goal div{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;padding:8px 10px}.navfoot{gap:18px}.navfoot a:last-child{text-align:right}.quiz{padding:15px}.explain{padding:14px}.choices{display:grid;grid-template-columns:1fr}table{font-size:.8rem}td,th{padding:7px 4px}thead th{font-size:.76rem}.qbuttons button{font-size:.84rem}.name{margin:18px 3px}.legend{font-size:.75rem}}
+@media(max-width:420px){.frame{padding-inline:10px}.tools{gap:5px}.tools button{font-size:.81rem}.body{padding:11px}.scroll{grid-template-columns:auto 1fr}.scroll output{grid-column:1/-1;text-align:center}.scroll button{min-width:77px}.navfoot a{font-size:.82rem}th,td{padding:6px 3px}.top .frame{gap:6px}.boxhead{gap:5px}.metric span{font-size:.76rem}.extra button{padding:7px 9px}}
+@media print{.rail,.top,.scroll,.navfoot,.action,.qbuttons{display:none!important}.main{margin:0}.frame{padding:0}.lab,.quiz,details{break-inside:avoid}.topic{padding:10px 0}}
+svg.graph{contain:size;flex:1 0 clamp(226px,16.8vw,285px)}
+h1:focus{outline:none}
+@media(max-width:760px){
+ svg.graph{flex:0 0 235px;height:235px}
+ svg#map{flex:0 0 186px;height:186px;min-height:186px}
+ .boxhead{padding-top:10px}.topic .over{letter-spacing:.09em}
+}
+@media(max-width:480px){
+ .tuner{font-size:.84rem}.controls{margin-bottom:12px;gap:8px 12px}
+ .topic{padding-top:14px}.prompt{font-size:.91rem}.tuner input[type=range]{margin-top:0}
+}
+.dashboard{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:stretch}
+.dashboard.tablepair{grid-template-columns:minmax(240px,.9fr) minmax(0,1.35fr)}
+.wide{grid-column:1/-1}
+.panelbody{padding:8px 15px 15px}
+.panelbody p{margin:6px 0 10px}
+.lab .boxhead{padding:13px 15px 7px}
+.metricline,.underplot,.tabnote{font-size:.86rem;color:var(--muted);line-height:1.5}
+.underplot,.tabnote{padding:4px 15px 12px}
+.underplot b,.tabnote b{color:var(--text)}
+.notehead{color:var(--a);font-size:.75rem;letter-spacing:.07em;text-transform:uppercase;font-weight:650}
+.livehead{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 12px;margin-bottom:10px}
+.livehead strong{font-size:1.12rem}
+.status{margin-left:auto;color:var(--a);font-weight:600}
+.status.edge{color:var(--b)}.status.out{color:var(--bad)}
+.equation{font:.95rem/1.6 var(--mono);overflow-wrap:anywhere;margin:0 0 11px;color:var(--text)}
+.lab .graph,.lab svg#map{height:228px;min-height:0;flex:0 0 228px;contain:size}
+.lab .graph.tall{height:255px;flex-basis:255px}
+.lab .graph text{font-size:11px}
+.graph .axisname{font-weight:600}
+.graph .region{font-size:10px;letter-spacing:.03em}
+.mapfoot{flex-wrap:wrap;gap:3px 10px;min-height:0;margin:1px 12px 12px;font-size:.82rem}
+.mapfoot span{white-space:nowrap}
+.graph text,.bands text{font-family:Inter,system-ui,"Segoe UI",sans-serif}
+.legend .xkey{font:bold 1.1rem var(--mono);color:var(--a)}
+.lab .routh{margin:0 0 9px}
+.routh th,.routh td{text-align:center;padding:5px 7px;line-height:1.55}
+.routh .first{font-weight:630;color:var(--a);background:var(--tint)}
+.routh .negative{color:var(--bad)}
+.routh tr.target td{border-top:1px dashed var(--b);border-bottom:1px dashed var(--b)}
+.routh .targetcell{box-shadow:inset 0 0 0 1.5px var(--b);border-radius:3px;color:var(--text)}
+.routh .used{background:var(--sub);outline:1px solid var(--axis);outline-offset:-2px}
+.routh .pivot{box-shadow:inset 0 -2px var(--b)}
+.routh .future{color:var(--axis);font-weight:400}
+.routh .padding{color:var(--muted);font-weight:400}
+.routh .signflip{font-size:.84em;margin-left:5px;color:var(--b)}
+.routh .oldcell{font-weight:450;color:var(--muted);font-size:.9em}
+.spaced{margin:10px 0}.mini{font: .87rem/1.5 var(--mono)}
+.chips,.steps,.presets{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+.chips span{display:inline-block;padding:3px 8px;background:var(--sub);border:1px solid var(--line);border-radius:6px}
+.chips .a,.modekey{color:var(--a)}.chips .b{color:var(--b)}
+.moves{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:11px 0}
+.moves output{color:var(--muted);font-size:.82rem}
+.mathrow{margin:11px 0;padding:12px 13px;background:var(--sub);border-radius:8px;display:grid;gap:5px}
+.mathrow .eq{background:transparent;padding:0;margin:0;font-size:.94rem}
+.formula-list{margin:5px 0;padding-left:1.3rem}
+.formula-list li{margin:5px 0}
+.switches label{padding:7px 10px}
+.gainband{display:block;width:100%;height:162px}
+.bands text{fill:var(--muted);font-size:12px}.bands text.rowlabel{fill:var(--text);font-weight:570}
+.bands .rule{stroke:var(--a);stroke-width:5;stroke-linecap:round}
+.bands .end{stroke:var(--a);fill:var(--plot);stroke-width:2.5}
+.bands .baseline{stroke:var(--line);stroke-dasharray:2 4}
+.symbolic{border-left:3px solid var(--a);padding-left:10px;color:var(--text);font:.9rem/1.5 var(--mono);overflow-wrap:anywhere}
+.signalfig{display:block;width:100%;max-width:540px;height:auto;margin:6px auto;color:var(--text)}
+.time-summary{min-width:140px}
+.controls .labeltext{font-size:.84rem;color:var(--muted)}
+.caption p+p{margin-top:5px}
+#selectcase{max-width:100%;white-space:normal}
+.field-note{font-size:.86rem;color:var(--muted);margin:7px 0}
+.statebox{margin:10px 0 2px;background:var(--sub);border-radius:8px;padding:9px 12px}
+.readout{color:var(--a);font-weight:620}
+@media(max-width:800px){.dashboard,.dashboard.tablepair{grid-template-columns:minmax(0,1fr)}.dashboard{gap:11px}.wide{grid-column:1}.lab .graph,.lab svg#map{height:216px;flex-basis:216px}.lab .graph.tall{height:220px;flex-basis:220px}.panelbody{padding:6px 12px 12px}}
+@media(max-width:480px){.status{margin-left:0}.lab .boxhead{padding:10px 11px 4px}.livehead{gap:4px 9px}.moves{gap:6px}.moves button,.presets button{font-size:.8rem}.mapfoot{margin:2px 8px 8px}.tabnote,.underplot{padding-inline:11px}.chips{gap:4px}.chips span{padding:2px 6px}.time-summary{min-width:0}.tuner{flex-basis:100%}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+
+</style>
+</head>
+<body>
+<a class="skip" href="#lesson">Skip to experiment</a>
+<aside class="rail" id="sidebar" aria-label="Module navigation">
+ <div class="railhead"><a href="#pole-motion" class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M2 18h7l4-11 6 19 4-12h7" stroke="currentColor" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Control <b class="accent">Lab</b><small>ECEN 470</small></span></a><button id="closeMenu" aria-label="Close lessons">✕</button></div>
+ <div class="name"><span class="over">Module 05</span>Stability and<br>the Routh Test</div>
+ <div class="progress"><div class="between"><span>Checks passed</span><span id="count">0 / 7</span></div><progress id="prog" value="0" max="7" aria-label="Checks passed"></progress></div>
+ <nav id="links" aria-label="Lessons"></nav>
+ <div class="bottom"><p id="localMsg">Progress stays in this browser.</p><button id="clear">Clear progress</button></div>
+</aside>
+<div id="cover"></div>
+<div class="main" id="main">
+<header class="top"><div class="frame between">
+ <div class="tools"><button id="openMenu" aria-controls="sidebar" aria-expanded="false" aria-label="Show lessons">☰ <span class="long">Lessons</span></button><div class="crumb"><b>Module 05</b><span class="long"> &nbsp; / &nbsp; Stability and the Routh Test</span></div></div>
+ <div class="tools"><button id="theme" title="Switch light or dark theme" aria-label="Switch light or dark theme"></button><button id="save" title="Download a fresh offline copy" aria-label="Download HTML"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2v11m-4-4 4 4 4-4M3 13v4h14v-4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Save HTML</span></button></div>
+</div></header>
+<main class="frame" id="lesson" tabindex="-1">
+ <noscript>Please open this file in a browser with JavaScript enabled to use the interactive plots.</noscript>
+ <section class="topic"><div class="over" id="eyebrow"></div><h1 id="title" tabindex="-1"></h1><p class="intro" id="intro"></p></section>
+ <section class="lab" aria-label="Interactive experiment">
+ <div id="prompt" class="prompt"></div>
+  <div class="body">
+  <div id="controls" class="controls"></div>
+  <div id="heading" class="livehead"></div>
+  <div id="stage" class="dashboard"></div>
+  <div id="caption" class="caption"></div>
+ </div>
+ </section>
+ <details id="math"><summary>Show the math</summary><div class="explain" id="work"></div></details>
+ <section class="quiz" aria-labelledby="question"><div class="over" id="checklabel">Quick check</div><h2 id="question"></h2><div id="choices" class="choices" role="group" aria-labelledby="question"></div><div class="qbuttons" id="qbuttons"></div><div class="answer" id="answer" role="status"></div></section>
+ <nav class="navfoot between" id="navfoot" aria-label="Previous and next lesson"></nav>
+ <footer><p id="source"></p><p>ECEN 470 · Control Lab M05 · All calculations run offline. Save HTML gives you a clean copy.</p></footer>
+</main>
+</div>
+
+<script id="pole-data" type="application/json">
+{"worked":[[-1.43623673595,1.91293858487],[-1.43623673595,-1.91293858487],[-0.8895273666,0],[0.38100041925,0.66650785415],[0.38100041925,-0.66650785415]],"group":[[-2.52076624904,0],[-0.56555339644,0.97209181214],[-0.56555339644,-0.97209181214],[0.89019238929,0],[1.76168065261,0]],"loop":{"16":[[-4.52233339336,0],[0.76116669668,0.55238066628],[0.76116669668,-0.55238066628]],"17":[[-4.49104135777,0],[0.74552067889,0.62492185212],[0.74552067889,-0.62492185212]],"18":[[-4.45957184066,0],[0.72978592033,0.69027385181],[0.72978592033,-0.69027385181]],"19":[[-4.42792375774,0],[0.71396187887,0.75033057159],[0.71396187887,-0.75033057159]],"20":[[-4.39609612478,0],[0.69804806239,0.80628882328],[0.69804806239,-0.80628882328]],"21":[[-4.36408806957,0],[0.68204403479,0.85896240016],[0.68204403479,-0.85896240016]],"22":[[-4.33189884514,0],[0.66594942257,0.90893478077],[0.66594942257,-0.90893478077]],"23":[[-4.29952784395,0],[0.64976392197,0.9566415184],[0.64976392197,-0.9566415184]],"24":[[-4.2669746134,0],[0.6334873067,1.00241824777],[0.6334873067,-1.00241824777]],"25":[[-4.23423887267,0],[0.61711943633,1.04653036942],[0.61711943633,-1.04653036942]],"26":[[-4.20132053085,0],[0.60066026543,1.08919229521],[0.60066026543,-1.08919229521]],"27":[[-4.16821970666,0],[0.58410985333,1.13058041831],[0.58410985333,-1.13058041831]],"28":[[-4.1349367497,0],[0.56746837485,1.17084214072],[0.56746837485,-1.17084214072]],"29":[[-4.10147226337,0],[0.55073613168,1.21010233052],[0.55073613168,-1.21010233052]],"30":[[-4.06782712951,0],[0.53391356476,1.24846805022],[0.53391356476,-1.24846805022]],"31":[[-4.03400253498,0],[0.51700126749,1.28603209007],[0.51700126749,-1.28603209007]],"32":[[-4.0,0],[0.5,1.32287565553],[0.5,-1.32287565553]],"33":[[-3.96582140861,0],[0.48291070431,1.35907044366],[0.48291070431,-1.35907044366]],"34":[[-3.93146904107,0],[0.46573452054,1.39468026948],[0.46573452054,-1.39468026948]],"35":[[-3.89694560837,0],[0.44847280418,1.42976235556],[0.44847280418,-1.42976235556]],"36":[[-3.86225428879,0],[0.43112714439,1.46436836563],[0.43112714439,-1.46436836563]],"37":[[-3.8273987666,0],[0.4136993833,1.4985452409],[0.4136993833,-1.4985452409]],"38":[[-3.79238327272,0],[0.39619163636,1.53233588234],[0.39619163636,-1.53233588234]],"39":[[-3.75721262731,0],[0.37860631366,1.56577971125],[0.37860631366,-1.56577971125]],"40":[[-3.72189228424,0],[0.36094614212,1.59891313249],[0.36094614212,-1.59891313249]],"41":[[-3.68642837705,0],[0.34321418853,1.63176991907],[0.34321418853,-1.63176991907]],"42":[[-3.65082776637,0],[0.32541388319,1.66438153235],[0.32541388319,-1.66438153235]],"43":[[-3.61509808822,0],[0.30754904411,1.69677738913],[0.30754904411,-1.69677738913]],"44":[[-3.57924780297,0],[0.28962390149,1.72898508433],[0.28962390149,-1.72898508433]],"45":[[-3.54328624427,0],[0.27164312213,1.76103057617],[0.27164312213,-1.76103057617]],"46":[[-3.50722366741,0],[0.2536118337,1.79293833938],[0.2536118337,-1.79293833938]],"47":[[-3.4710712963,0],[0.23553564815,1.82473149081],[0.23553564815,-1.82473149081]],"48":[[-3.43484136822,0],[0.21742068411,1.8564318911],[0.21742068411,-1.8564318911]],"49":[[-3.3985471752,0],[0.1992735876,1.88806022514],[0.1992735876,-1.88806022514]],"50":[[-3.36220310112,0],[0.18110155056,1.919636064],[0.18110155056,-1.919636064]],"51":[[-3.32582465298,0],[0.16291232649,1.95117791022],[0.16291232649,-1.95117791022]],"52":[[-3.28942848511,0],[0.14471424255,1.98270322825],[0.14471424255,-1.98270322825]],"53":[[-3.25303241472,0],[0.12651620736,2.0142284618],[0.12651620736,-2.0142284618]],"54":[[-3.21665542731,0],[0.10832771366,2.0457690394],[0.10832771366,-2.0457690394]],"55":[[-3.18031767018,0],[0.09015883509,2.07733936977],[0.09015883509,-2.07733936977]],"56":[[-3.14404043253,0],[0.07202021626,2.10895282836],[0.07202021626,-2.10895282836]],"57":[[-3.10784611049,0],[0.05392305524,2.14062173658],[0.05392305524,-2.14062173658]],"58":[[-3.07175815578,0],[0.03587907789,2.17235733525],[0.03587907789,-2.17235733525]],"59":[[-3.03580100662,0],[0.01790050331,2.20416975388],[0.01790050331,-2.20416975388]],"60":[[-3.0,0],[0,2.2360679775],[0,-2.2360679775]],"61":[[-2.96438126481,0],[-0.0178093676,2.26805981296],[-0.0178093676,-2.26805981296]],"62":[[-2.92897159554,0],[-0.03551420223,2.30015185635],[-0.03551420223,-2.30015185635]],"63":[[-2.89379830713,0],[-0.05310084643,2.33234946375],[-0.05310084643,-2.33234946375]],"64":[[-2.85888907187,0],[-0.07055546406,2.36465672691],[-0.07055546406,-2.36465672691]],"65":[[-2.82427173997,0],[-0.08786413002,2.397076456],[-0.08786413002,-2.397076456]],"66":[[-2.78997414614,0],[-0.10501292693,2.42961017097],[-0.10501292693,-2.42961017097]],"67":[[-2.75602390511,0],[-0.12198804744,2.46225810314],[-0.12198804744,-2.46225810314]],"68":[[-2.72244819948,0],[-0.13877590026,2.49501920833],[-0.13877590026,-2.49501920833]],"69":[[-2.68927356396,0],[-0.15536321802,2.52789119236],[-0.15536321802,-2.52789119236]],"70":[[-2.65652567037,0],[-0.17173716481,2.56087054973],[-0.17173716481,-2.56087054973]],"71":[[-2.6242291179,0],[-0.18788544105,2.59395261533],[-0.18788544105,-2.59395261533]],"72":[[-2.59240723322,0],[-0.20379638339,2.62713162923],[-0.20379638339,-2.62713162923]],"73":[[-2.56108188489,0],[-0.21945905755,2.66040081351],[-0.21945905755,-2.66040081351]],"74":[[-2.53027331623,0],[-0.23486334189,2.69375246019],[-0.23486334189,-2.69375246019]],"75":[[-2.5,0],[-0.25,2.72717802866],[-0.25,-2.72717802866]],"76":[[-2.4702785181,0],[-0.26486074095,2.76066825073],[-0.26486074095,-2.76066825073]],"77":[[-2.4411234681,0],[-0.27943826595,2.79421324128],[-0.27943826595,-2.79421324128]],"78":[[-2.41254739809,0],[-0.29372630096,2.82780261226],[-0.29372630096,-2.82780261226]],"79":[[-2.38456077015,0],[-0.30771961492,2.86142558783],[-0.30771961492,-2.86142558783]],"80":[[-2.35717195201,0],[-0.321414024,2.89507111838],[-0.321414024,-2.89507111838]],"81":[[-2.33038723563,0],[-0.33480638218,2.92872799139],[-0.33480638218,-2.92872799139]],"82":[[-2.30421088086,0],[-0.34789455957,2.96238493723],[-0.34789455957,-2.96238493723]],"83":[[-2.2786451816,0],[-0.3606774092,2.99603072837],[-0.3606774092,-2.99603072837]],"84":[[-2.25369055165,0],[-0.37315472417,3.02965427062],[-0.37315472417,-3.02965427062]],"85":[[-2.22934562702,0],[-0.38532718649,3.06324468546],[-0.38532718649,-3.06324468546]],"86":[[-2.20560738143,0],[-0.39719630929,3.0967913828],[-0.39719630929,-3.0967913828]],"87":[[-2.18247125177,0],[-0.40876437412,3.13028412384],[-0.40876437412,-3.13028412384]],"88":[[-2.15993127022,0],[-0.42003436489,3.16371307386],[-0.42003436489,-3.16371307386]],"89":[[-2.13798020017,0],[-0.43100989991,3.19706884536],[-0.43100989991,-3.19706884536]],"90":[[-2.11660967324,0],[-0.44169516338,3.23034253165],[-0.44169516338,-3.23034253165]],"91":[[-2.09581032492,0],[-0.45209483754,3.26352573165],[-0.45209483754,-3.26352573165]],"92":[[-2.07557192704,0],[-0.46221403648,3.29661056658],[-0.46221403648,-3.29661056658]],"93":[[-2.05588351516,0],[-0.47205824242,3.32958968916],[-0.47205824242,-3.32958968916]],"94":[[-2.03673350973,0],[-0.48163324513,3.36245628636],[-0.48163324513,-3.36245628636]],"95":[[-2.01810983002,0],[-0.49094508499,3.39520407626],[-0.49094508499,-3.39520407626]],"96":[[-2.0,0],[-0.5,3.4278273002],[-0.5,-3.4278273002]],"97":[[-1.98239124598,0],[-0.50880437701,3.46032071059],[-0.50880437701,-3.46032071059]],"98":[[-1.96527058563,0],[-0.51736470719,3.49267955553],[-0.51736470719,-3.49267955553]],"99":[[-1.94862490843,0],[-0.52568754579,3.52489956065],[-0.52568754579,-3.52489956065]],"100":[[-1.93244104782,0],[-0.53377947609,3.55697690894],[-0.53377947609,-3.55697690894]],"101":[[-1.91670584519,0],[-0.5416470774,3.58890821908],[-0.5416470774,-3.58890821908]],"102":[[-1.90140620618,0],[-0.54929689691,3.62069052273],[-0.54929689691,-3.62069052273]],"103":[[-1.88652914968,0],[-0.55673542516,3.65232124134],[-0.55673542516,-3.65232124134]],"104":[[-1.87206185018,0],[-0.56396907491,3.68379816262],[-0.56396907491,-3.68379816262]],"105":[[-1.85799167369,0],[-0.57100416315,3.7151194172],[-0.57100416315,-3.7151194172]],"106":[[-1.8443062081,0],[-0.57784689595,3.74628345561],[-0.57784689595,-3.74628345561]],"107":[[-1.83099328825,0],[-0.58450335587,3.77728902572],[-0.58450335587,-3.77728902572]],"108":[[-1.81804101634,0],[-0.59097949183,3.808135151],[-0.59097949183,-3.808135151]],"109":[[-1.80543777814,0],[-0.59728111093,3.83882110951],[-0.59728111093,-3.83882110951]],"110":[[-1.79317225547,0],[-0.60341387226,3.86934641382],[-0.60341387226,-3.86934641382]],"111":[[-1.78123343538,0],[-0.60938328231,3.89971079189],[-0.60938328231,-3.89971079189]],"112":[[-1.76961061643,0],[-0.61519469179,3.929914169],[-0.61519469179,-3.929914169]],"113":[[-1.75829341243,0],[-0.62085329379,3.95995665058],[-0.62085329379,-3.95995665058]],"114":[[-1.74727175406,0],[-0.62636412297,3.98983850623],[-0.62636412297,-3.98983850623]],"115":[[-1.7365358885,0],[-0.63173205575,4.01956015458],[-0.63173205575,-4.01956015458]],"116":[[-1.72607637756,0],[-0.63696181122,4.04912214925],[-0.63696181122,-4.04912214925]],"117":[[-1.71588409441,0],[-0.64205795279,4.07852516573],[-0.64205795279,-4.07852516573]],"118":[[-1.70595021918,0],[-0.64702489041,4.10776998917],[-0.64702489041,-4.10776998917]],"119":[[-1.69626623359,0],[-0.65186688321,4.13685750311],[-0.65186688321,-4.13685750311]],"120":[[-1.6868239149,0],[-0.65658804255,4.16578867894],[-0.65658804255,-4.16578867894]],"121":[[-1.67761532917,0],[-0.66119233542,4.19456456629],[-0.66119233542,-4.19456456629]],"122":[[-1.66863282408,0],[-0.66568358796,4.22318628408],[-0.66568358796,-4.22318628408]],"123":[[-1.65986902135,0],[-0.67006548933,4.25165501235],[-0.67006548933,-4.25165501235]],"124":[[-1.65131680895,0],[-0.67434159552,4.27997198463],[-0.67434159552,-4.27997198463]],"125":[[-1.64296933309,0],[-0.67851533346,4.30813848112],[-0.67851533346,-4.30813848112]],"126":[[-1.6348199901,0],[-0.68259000495,4.33615582225],[-0.68259000495,-4.33615582225]],"127":[[-1.62686241832,0],[-0.68656879084,4.36402536297],[-0.68656879084,-4.36402536297]],"128":[[-1.61909048995,0],[-0.69045475502,4.39174848734],[-0.69045475502,-4.39174848734]]},"family":{"-24":[[-1.46551094511,1.89342453017],[-1.46551094511,-1.89342453017],[-0.49585013439,0],[0.7134360123,0.44112413254],[0.7134360123,-0.44112413254]],"-23":[[-1.4519290453,1.87674592074],[-1.4519290453,-1.87674592074],[-0.50425491989,0],[0.70405650525,0.45689689896],[0.70405650525,-0.45689689896]],"-22":[[-1.4379565834,1.85976102905],[-1.4379565834,-1.85976102905],[-0.51309775138,0],[0.69450545909,0.47220814745],[0.69450545909,-0.47220814745]],"-21":[[-1.42356635581,1.84245751998],[-1.42356635581,-1.84245751998],[-0.52241693053,0],[0.68477482108,0.48710136183],[0.68477482108,-0.48710136183]],"-20":[[-1.40872820278,1.82482257312],[-1.40872820278,-1.82482257312],[-0.53225543569,0],[0.67485592062,0.50161356036],[0.67485592062,-0.50161356036]],"-19":[[-1.39340858066,1.80684293663],[-1.39340858066,-1.80684293663],[-0.54266164462,0],[0.66473940296,0.51577648174],[0.66473940296,-0.51577648174]],"-18":[[-1.37757005934,1.78850501623],[-1.37757005934,-1.78850501623],[-0.55369018853,0],[0.65441515361,0.52961748558],[0.65441515361,-0.52961748558]],"-17":[[-1.36117073051,1.76979501341],[-1.36117073051,-1.76979501341],[-0.56540296305,0],[0.64387221203,0.54316024231],[0.64387221203,-0.54316024231]],"-16":[[-1.34416350964,1.75069913255],[-1.34416350964,-1.75069913255],[-0.57787032613,0],[0.6330986727,0.55642526383],[0.6330986727,-0.55642526383]],"-15":[[-1.32649531235,1.73120388441],[-1.32649531235,-1.73120388441],[-0.59117251776,0],[0.62208157123,0.56943031043],[0.62208157123,-0.56943031043]],"-14":[[-1.30810608287,1.71129652448],[-1.30810608287,-1.71129652448],[-0.60540133994,0],[0.61080675284,0.58219069887],[0.61080675284,-0.58219069887]],"-13":[[-1.2889276513,1.6909656798],[-1.2889276513,-1.6909656798],[-0.62066213713,0],[0.59925871987,0.59471952854],[0.59925871987,-0.59471952854]],"-12":[[-1.26888239697,1.67020223957],[-1.26888239697,-1.67020223957],[-0.63707611449,0],[0.58742045422,0.60702783639],[0.58742045422,-0.60702783639]],"-11":[[-1.24788170105,1.64900061478],[-1.24788170105,-1.64900061478],[-0.65478301744,0],[0.57527320977,0.61912468705],[0.57527320977,-0.61912468705]],"-10":[[-1.22582418654,1.62736051272],[-1.22582418654,-1.62736051272],[-0.67394416429,0],[0.56279626869,0.63101719968],[0.56279626869,-0.63101719968]],"-9":[[-1.20259377627,1.60528942721],[-1.20259377627,-1.60528942721],[-0.69474575561,0],[0.54996665407,0.64271050922],[0.54996665407,-0.64271050922]],"-8":[[-1.17805766247,1.58280611439],[-1.17805766247,-1.58280611439],[-0.71740225446,0],[0.53675878971,0.65420765514],[0.53675878971,-0.65420765514]],"-7":[[-1.15206439749,1.55994540404],[-1.15206439749,-1.55994540404],[-0.74215939604,0],[0.52314409551,0.66550938505],[0.52314409551,-0.66550938505]],"-6":[[-1.12444251677,1.53676476984],[-1.12444251677,-1.53676476984],[-0.76929597579,0],[0.50909050466,0.67661385353],[0.50909050466,-0.67661385353]],"-5":[[-1.09500043784,1.51335310189],[-1.09500043784,-1.51335310189],[-0.79912289516,0],[0.49456188542,0.68751618685],[0.49456188542,-0.68751618685]],"-4":[[-1.06352888426,1.48984198695],[-1.06352888426,-1.48984198695],[-0.83197692565,0],[0.47951734708,0.69820787029],[0.47951734708,-0.69820787029]],"-3":[[-1.02980775563,1.46641930455],[-1.02980775563,-1.46641930455],[-0.8682053012,0],[0.46391040623,0.70867589512],[0.46391040623,-0.70867589512]],"-2":[[-0.99362002485,1.44334377245],[-0.99362002485,-1.44334377245],[-0.90813592426,0],[0.44768798698,0.71890157216],[0.44768798698,-0.71890157216]],"-1":[[-0.95477531518,1.42095689463],[-0.95477531518,-1.42095689463],[-0.95202782851,0],[0.43078922943,0.72885887481],[0.43078922943,-0.72885887481]],"0":[[-1.0,0],[-0.91314408933,1.39968569204],[-0.91314408933,-1.39968569204],[0.41314408933,0.73851210547],[0.41314408933,-0.73851210547]],"1":[[-1.0519468174,0],[-0.86869832995,1.38002716519],[-0.86869832995,-1.38002716519],[0.39467173865,0.74781257439],[0.39467173865,-0.74781257439]],"2":[[-1.10746539738,0],[-0.82154614622,1.36250745092],[-0.82154614622,-1.36250745092],[0.37527884491,0.75669381601],[0.37527884491,-0.75669381601]],"3":[[-1.16583468936,0],[-0.77194061884,1.34761934108],[-0.77194061884,-1.34761934108],[0.35485796352,0.76506461577],[0.35485796352,-0.76506461577]],"4":[[-1.22607902753,0],[-0.72024711508,1.33575928951],[-0.72024711508,-1.33575928951],[0.33328662884,0.77279874165],[0.33328662884,-0.77279874165]],"5":[[-1.28711010217,0],[-0.66687344597,1.32719605409],[-0.66687344597,-1.32719605409],[0.31042849705,0.77971974855],[0.31042849705,-0.77971974855]],"6":[[-1.34789485883,0],[-0.61219211901,1.32209360349],[-0.61219211901,-1.32209360349],[0.28613954843,0.78557864699],[0.28613954843,-0.78557864699]],"7":[[-1.40758453965,0],[-0.55649353279,1.32058541386],[-0.55649353279,-1.32058541386],[0.26028580262,0.79002217306],[0.26028580262,-0.79002217306]],"8":[[-1.46557123188,0],[-0.5,1.32287565553],[-0.5,-1.32287565553],[0.23278561594,0.79255199252],[0.23278561594,-0.79255199252]],"9":[[-1.52147989526,0],[-0.44295972003,1.32933146932],[-0.44295972003,-1.32933146932],[0.20369966766,0.79248674986],[0.20369966766,-0.79248674986]],"10":[[-1.57512459359,0],[-0.38583325714,1.34050882255],[-0.38583325714,-1.34050882255],[0.17339555394,0.78897285109],[0.17339555394,-0.78897285109]],"11":[[-1.62645546205,0],[-0.32954009081,1.35700409893],[-0.32954009081,-1.35700409893],[0.14276782183,0.78115163887],[0.14276782183,-0.78115163887]],"12":[[-1.67551158669,0],[-0.27557031661,1.37902826858],[-0.27557031661,-1.37902826858],[0.11332610996,0.76859116546],[0.11332610996,-0.76859116546]],"13":[[-1.72238506126,0],[-0.22561976119,1.40590018773],[-0.22561976119,-1.40590018773],[0.08681229182,0.75179150196],[0.08681229182,-0.75179150196]],"14":[[-1.76719601013,0],[-0.1808208178,1.43606039181],[-0.1808208178,-1.43606039181],[0.06441882286,0.73216621956],[0.06441882286,-0.73216621956]],"15":[[-1.81007633411,0],[-0.14132423799,1.46774353056],[-0.14132423799,-1.46774353056],[0.04636240504,0.71136425899],[0.04636240504,-0.71136425899]],"16":[[-1.85115969644,0],[-0.1065679489,1.49959917054],[-0.1065679489,-1.49959917054],[0.03214779712,0.69064364702],[0.03214779712,-0.69064364702]],"17":[[-1.89057569895,0],[-0.07574846621,1.53083079772],[-0.07574846621,-1.53083079772],[0.02103631569,0.67072771091],[0.02103631569,-0.67072771091]],"18":[[-1.92844675316,0],[-0.04810604791,1.56105425952],[-0.04810604791,-1.56105425952],[0.01232942449,0.65194267023],[0.01232942449,-0.65194267023]],"19":[[-1.96488662705,0],[-0.0230178749,1.59012747696],[-0.0230178749,-1.59012747696],[0.00546118842,0.6343847277],[0.00546118842,-0.6343847277]],"20":[[-2.0,0],[0,1.61803398875],[0,-1.61803398875],[0,0.61803398875],[0,-0.61803398875]],"21":[[-2.03388260066,0],[-0.00437658669,0.60281850562],[-0.00437658669,-0.60281850562],[0.02131788702,1.64481691162],[0.02131788702,-1.64481691162]],"22":[[-2.06662166235,0],[-0.00790887378,0.5886472622],[-0.00790887378,-0.5886472622],[0.04121970495,1.67054439112],[0.04121970495,-1.67054439112]],"23":[[-2.09829653365,0],[-0.01077700011,0.57542624979],[-0.01077700011,-0.57542624979],[0.05992526693,1.69529230045],[0.05992526693,-1.69529230045]],"24":[[-2.12897934708,0],[-0.01311729236,0.56306582696],[-0.01311729236,-0.56306582696],[0.0776069659,1.71913591934],[0.0776069659,-1.71913591934]],"25":[[-2.15873568948,0],[-0.01503404309,0.5514837078],[-0.01503404309,-0.5514837078],[0.09440188783,1.74214619003],[0.09440188783,-1.74214619003]],"26":[[-2.18762524295,0],[-0.01660792169,0.54060580921],[-0.01660792169,-0.54060580921],[0.11042054316,1.76438827367],[0.11042054316,-1.76438827367]],"27":[[-2.21570238068,0],[-0.01790199404,0.53036608887],[-0.01790199404,-0.53036608887],[0.12575318438,1.78592124026],[0.12575318438,-1.78592124026]],"28":[[-2.24301671101,0],[-0.01896606264,0.52070594413],[-0.01896606264,-0.52070594413],[0.14047441815,1.80679829433],[0.14047441815,-1.80679829433]],"29":[[-2.26961356873,0],[-0.0198398264,0.51157345594],[-0.0198398264,-0.51157345594],[0.15464661076,1.82706723133],[0.15464661076,-1.82706723133]],"30":[[-2.29553445531,0],[-0.02055520592,0.50292261552],[-0.02055520592,-0.50292261552],[0.16832243358,1.84677097083],[0.16832243358,-1.84677097083]],"31":[[-2.32081743171,0],[-0.02113807348,0.49471259687],[-0.02113807348,-0.49471259687],[0.18154678933,1.86594809066],[0.18154678933,-1.86594809066]],"32":[[-2.34549746771,0],[-0.02160955375,0.48690710029],[-0.02160955375,-0.48690710029],[0.1943582876,1.88463332719],[0.1943582876,-1.88463332719]],"33":[[-2.36960675216,0],[-0.02198701211,0.47947377334],[-0.02198701211,-0.47947377334],[0.2067903882,1.9028580278],[0.2067903882,-1.9028580278]],"34":[[-2.39317496845,0],[-0.02228481278,0.47238370627],[-0.02228481278,-0.47238370627],[0.218872297,1.92065055232],[0.218872297,-1.92065055232]],"35":[[-2.41622953888,0],[-0.02251490573,0.46561099561],[-0.02251490573,-0.46561099561],[0.23062967517,1.93803662532],[0.23062967517,-1.93803662532]],"36":[[-2.43879584185,0],[-0.02268728521,0.45913236788],[-0.02268728521,-0.45913236788],[0.24208520613,1.95503964354],[0.24208520613,-1.95503964354]],"37":[[-2.4608974048,0],[-0.02281035057,0.45292685557],[-0.02281035057,-0.45292685557],[0.25325905297,1.97168094325],[0.25325905297,-1.97168094325]],"38":[[-2.48255607603,0],[-0.02289119268,0.4469755181],[-0.02289119268,-0.4469755181],[0.26416923069,1.98798003277],[0.26416923069,-1.98798003277]],"39":[[-2.50379217774,0],[-0.02293582265,0.44126120123],[-0.02293582265,-0.44126120123],[0.27483191152,2.00395479453],[0.27483191152,-2.00395479453]],"40":[[-2.52462464274,0],[-0.0229493559,0.43576832932],[-0.0229493559,-0.43576832932],[0.28526167727,2.0196216611],[0.28526167727,-2.0196216611]]}}
+</script>
+<script>
+
+'use strict';
+
+const original = '<!doctype html>\n' + document.documentElement.outerHTML;
+const filename = 'ControlLab-M05-Stability-and-the-Routh-Test.html';
+const bank = JSON.parse(document.getElementById('pole-data').textContent);
+const lessons = [
+  {
+    id:'pole-motion', name:'Read a pole map', group:'Read stability', title:'Will the motion die out?',
+    intro:'Pull an oscillator to one side and let go. A pole’s horizontal position tells you whether its motion fades, persists, or grows.',
+    prompt:'Move the pair from Left to On the axis to Right. What happens to the height of successive peaks?',
+    source:'W04-1, p. 1, with the free-response experiment from Module 04',
+    math:[
+      ['Read a pole', 'Write a pole as p = σ + jω. The horizontal coordinate σ sets the growth or decay rate in 1/s. The vertical coordinate ω gives the oscillation frequency in rad/s. A real system has a matching pole at σ − jω.'],
+      ['Draw one free response', 'Here ω = 2 rad/s. Start at displacement 1 with velocity 0. The motion is x(t) = e<sup>σt</sup>[cos(2t) − (σ/2) sin(2t)]. One cycle takes π seconds. A peak one cycle later is e<sup>σπ</sup> times as large.'],
+      ['Keep track of internal modes', 'The full characteristic polynomial includes every internal mode. A pole at +2 can disappear from a simplified input-to-output fraction if it cancels a zero. The internal mode still grows as e<sup>2t</sup>. A small model mismatch can expose it in the output.']
+    ],
+    question:'A pole pair is at +0.15 ± j2. What happens after you release the oscillator?',
+    answers:['Each cycle gets smaller.','Each cycle repeats at the same height.','Each cycle gets larger.'], right:2,
+    hint:'Find +0.15 on the horizontal axis. Try Right and compare two peaks on the same side of zero.',
+    solution:'The positive real part multiplies the oscillation by a growing exponential.'
+  },
+  {
+    id:'build-array', name:'Build a Routh table', title:'Build the table two rows at a time',
+    intro:'The characteristic polynomial D(s) has the system’s poles as its roots. A Routh table uses its coefficients to count how many roots lie to the right of the imaginary axis.',
+    prompt:'Read the coefficients from the highest power to the constant. Follow column 1 into the first blank row, then reveal that row.',
+    source:'W04-1, pp. 1–2, first worked Routh array',
+    math:[
+      ['Seed the array', 'Use real coefficients and a positive leading coefficient. Multiply the whole polynomial by −1 if needed. Write a zero for each missing power. For s⁵ + 3s⁴ + 6s³ + s² + s + 3, put 1, 6, 1 in the top row and 3, 1, 3 below.'],
+      ['Repeat the same operation', 'For each new entry choose the two rows above it. Take (lower first × upper next − upper first × lower next) / lower first. “Next” means the column one place to the right of the entry being built. Treat cells beyond the right edge as zero.'],
+      ['Check a row by hand', 'In the s³ row, (3 × 6 − 1 × 1)/3 = 17/3. The next entry is (3 × 1 − 1 × 3)/3 = 0. That zero is inside the row. The first entry is still usable.'],
+      ['Read the finished first column', '1, 3, 17/3, 1, −17, 3 gives +, +, +, +, −, +. There are two changes of sign and two right-half-plane poles. Every original coefficient was positive.']
+    ],
+    question:'The first entry of the s³ row is 17/3. Which calculation gives its second entry?',
+    answers:['(3 × 1 − 1 × 3)/3 = 0','(3 × 6 − 1 × 1)/3 = 17/3','(1 × 3 − 3 × 1)/1 = 0'], right:0,
+    hint:'Choose Column 2 with just the seed rows showing. Keep the pivot 3 and move the other two entries to column 3.',
+    solution:'The pivot stays at 3. The top and bottom entries in column 3 are 1 and 3.'
+  },
+  {
+    id:'sign-changes', name:'Count sign changes', title:'Find the unstable poles by counting signs',
+    intro:'Read straight down column 1. Every change from + to − or from − to + counts one pole in the right half-plane (RHP).',
+    prompt:'Mark the row boundaries where the first-column sign changes. Uncover the poles after you have a count.',
+    source:'W04-1, p. 2, group exercise',
+    math:[
+      ['Build the group example', 'From the first two rows [1, −4, −2] and [1, −2, 5], the next row begins (1 × −4 − 1 × −2)/1 = −2. Its second entry is (1 × −2 − 1 × 5)/1 = −7.'],
+      ['Follow the signs only', 'The first column is 1, 1, −2, −11/2, −97/11, 5. The three negative entries form one uninterrupted run. Entering it from above counts once. Leaving it below counts again.'],
+      ['A quick coefficient check', 'A real polynomial with strictly left-half-plane roots and a positive leading coefficient has all positive coefficients. A zero or negative coefficient rules out strict stability. An axis pole can account for failure, as s² + 1 shows.']
+    ],
+    question:'Mark every boundary with a sign change in the group example.',
+    answers:['s⁵ → s⁴','s⁴ → s³','s³ → s²','s² → s¹','s¹ → s⁰'], multiple:[1,4],
+    hint:'Write + + − − − + alongside the rows. Compare neighbors one pair at a time.',
+    solution:'The sign changes at s⁴ → s³ and s¹ → s⁰. Two changes count two RHP poles.'
+  },
+  {
+    id:'gain-range', name:'Choose a feedback gain', group:'Design with gain', title:'Which gains stabilize the loop?',
+    intro:'An open-loop plant has a pole at +2. Close a negative-feedback loop around it. As you turn up controller gain K, its closed-loop poles move.',
+    prompt:'Try K = 12, 15, and 24. Which pair of poles crosses the axis? Which first-column entry reaches zero there?',
+    source:'W04-1, pp. 3–4, unity-feedback gain example',
+    math:[
+      ['1 · Close the loop', 'The plant is P(s) = (s + 1)/[s(s − 2)(s + 5)]. For unity negative feedback, Y/R = KP/(1 + KP). Expand D(s) = s(s − 2)(s + 5) + K(s + 1) = s³ + 3s² + (K − 10)s + K.'],
+      ['2 · Build the table', 'The s³ row is [1, K − 10]. The s² row is [3, K]. The s¹ pivot is [3(K − 10) − K]/3 = (2K − 30)/3. The last entry is K.'],
+      ['3 · Intersect the conditions', 'For strict stability all four entries must be positive. Thus (2K − 30)/3 > 0 and K > 0. Both are true for K > 15. The slider samples part of this interval. The algebra holds for every real K.'],
+      ['4 · Test the endpoint', 'At K = 15, D(s) = (s + 3)(s² + 5). Its poles are −3 and ±j√5. The persistent oscillation takes 2π/√5 ≈ 2.81 s per cycle.']
+    ],
+    question:'For which real controller gains do all three closed-loop poles lie strictly on the left?',
+    answers:['K > 0','K ≥ 15','K > 15'], right:2,
+    hint:'Try exactly 15. An oscillation of constant height still fails the requirement that every mode decay.',
+    solution:'The s¹ pivot requires K > 15 and the constant row requires K > 0. Their overlap is K > 15.'
+  },
+  {
+    id:'special-rows', name:'Handle a zero row', title:'What if the next division uses zero?',
+    intro:'First check the whole row. A zero in the first cell and a whole row of zeros call for different steps.',
+    prompt:'Choose a case. Look at the original row, then apply its rule and check the pole map.',
+    source:'W04-1, pp. 2–4, endpoint cases from the two gain examples, plus a symmetric-pair comparison',
+    math:[
+      ['One zero pivot', 'When the leading cell is zero and another cell in its row is nonzero, replace just the pivot with ε > 0. Build the remaining rows. Use the signs as ε approaches zero from above.'],
+      ['A whole zero row', 'Use the powers and coefficients of the row above to form an auxiliary polynomial A(s). Replace the zero row with the coefficients of its derivative A′(s), then continue. Inspect the roots of A(s) to locate the symmetric modes.'],
+      ['The feedback boundary', 'At K = 15, the s¹ row vanishes. The s² row gives A(s) = 3s² + 15, so A′(s) = 6s. The replacement is [6, 0]. There are zero RHP poles and two simple poles on the axis. Free oscillations persist. A sinusoidal input at their frequency can grow the output through resonance. Repeated axis poles can produce growing free motion.'],
+      ['Different kinds of symmetry', 'For D(s) = s² − 1, the s¹ row also vanishes. A(s) = s² − 1 has a real pair at +1 and −1. A whole zero row signals symmetry about the origin. Its auxiliary roots identify the kind of symmetry.']
+    ],
+    question:'The row begins [0, 2, 0]. Which operation lets you finish the table?',
+    answers:['Use the derivative of the row above.','Replace the first 0 by a small positive ε and take the limit.','Drop the row and keep counting.'], right:1,
+    hint:'Check the 2. A derivative is used when every cell in the row is zero.',
+    solution:'Only the pivot vanishes. With a positive ε, the row below starts at −6/ε, which is negative in the limit.'
+  },
+  {
+    id:'gain-intervals', name:'Intersect gain intervals', title:'Can any gain satisfy all three rows?',
+    intro:'Now k is a coefficient of a fifth-order denominator. Each first-column entry limits k. A stabilizing gain must pass all three tests at once.',
+    prompt:'Move k across −1 and 5. Look for one vertical line that hits all three solid ranges.',
+    source:'W04-1, pp. 2–3, unknown-gain example',
+    math:[
+      ['Set up the denominator', 'H(s) = (5s + 3)/[s⁵ + 2s⁴ + 3s³ + (k + 1)s² + s + 2]. Use the denominator for the characteristic equation. The seed rows are [1, 3, 1] and [2, k + 1, 2].'],
+      ['Read the first column', 'Away from k = −1 and k = 5, the first column is 1, 2, (5 − k)/2, k + 1, (k − 5)/(k + 1), 2. Row s³ requires k < 5, and row s² requires k > −1.'],
+      ['Check the remaining inequality', 'Inside −1 < k < 5, the numerator k − 5 is negative and the denominator k + 1 is positive. The ratio is negative throughout. It becomes positive only for k < −1 or k > 5. The three requirements have no overlap.'],
+      ['Inspect the endpoints', 'At k = −1, the ε rule counts two RHP poles. At k = 5, D(s) = (s + 2)(s⁴ + 3s² + 1). Its four axis poles are about ±j0.618 and ±j1.618. Neither endpoint gives strictly decaying motion.']
+    ],
+    question:'Which k makes this fifth-order model asymptotically stable?',
+    answers:['Any k between −1 and 5','Only k = 5','No real value of k'], right:2,
+    hint:'The first two tests select the middle interval. Look at the sign of (k − 5)/(k + 1) everywhere inside it.',
+    solution:'The middle interval fails the third test. At its endpoints the ε rule or the auxiliary polynomial also rules out strict stability.'
+  },
+  {
+    id:'final-value', name:'Check before taking a limit', group:'Use the result', title:'Can you trust the final value?',
+    intro:'For the feedback loop, substituting s = 0 gives 1 at all three gains below. The poles tell you whether the output ever reaches a steady value.',
+    prompt:'Choose the gain you expect to settle at 1. Extend the time window and check your prediction against the trace.',
+    source:'W04-1, p. 1 (final-value theorem) and pp. 3–4 (feedback example)',
+    math:[
+      ['Apply a unit step', 'Start from rest. With R(s) = 1/s, the output is Y(s) = T(s)/s. Here sY(s) = T(s). For K = 12, 15, and 24 the formal DC calculation gives T(0) = K/K = 1.'],
+      ['Check the poles first', 'For these rational responses the final-value theorem applies when every pole of sY(s) is in the open left half-plane. At K = 24 the condition holds and the output tends to 1. At 12 it grows in oscillations. At 15 an oscillation persists. Neither has a finite final value.'],
+      ['A finite plot is a clue', 'A cursor gives one sample, even where the curve crosses the target. The pole test tells you what happens for arbitrarily large time. Module 06 uses this check before calculating steady-state error.']
+    ],
+    question:'At K = 15 the trace crosses 1 repeatedly. What can you report as its final value?',
+    answers:['1, because T(0) = 1','There is no final value.','0, because the RHP count is zero.'], right:1,
+    hint:'Follow more than one crossing. The two simple imaginary-axis poles sustain an oscillation.',
+    solution:'The output keeps oscillating. Only the K = 24 case here satisfies the pole condition and has final value 1.'
+  }
+];
+
+const $ = id => document.getElementById(id);
+const html = (id, value) => { $(id).innerHTML = value; };
+const bind = (id, event, fn) => $(id).addEventListener(event, fn);
+const onClick = (id, fn) => bind(id, 'click', fn);
+const powers = ['⁰','¹','²','³','⁴','⁵'];
+const power = n => 's' + powers[n];
+const worked = [1, 3, 6, 1, 1, 3];
+const group = [1, 1, -4, -2, -2, 5];
+const familyPolynomial = 's⁵ + 2s⁴ + 3s³ + (k + 1)s² + s + 2';
+const loopPolynomial = 's³ + 3s² + (K − 10)s + K';
+
+function num(n, digits = 2) {
+  const rounded = Number(n.toFixed(digits));
+  return String(rounded).replace('-', '−');
+}
+function fraction(n) {
+  if (typeof n === 'string') return n;
+  for (let d = 1; d <= 96; d++) {
+    const numerator = Math.round(n * d);
+    if (Math.abs(n - numerator / d) < 1e-9) {
+      return num(numerator, 0) + (d === 1 ? '' : '/' + d);
+    }
+  }
+  return '≈' + num(n, 3);
+}
+function polynomial(coeff) {
+  return coeff.map((a, i) => {
+    if (a === 0) return '';
+    const degree = coeff.length - 1 - i;
+    const term = (Math.abs(a) === 1 && degree > 0 ? '' : num(Math.abs(a))) +
+      (degree > 1 ? power(degree) : degree === 1 ? 's' : '');
+    return i === 0 ? (a < 0 ? '−' : '') + term : (a < 0 ? ' − ' : ' + ') + term;
+  }).join('');
+}
+function ordinaryArray(coeff) {
+  const height = coeff.length;
+  const width = Math.ceil(height / 2);
+  const rows = [0, 1].map(i => Array.from({length:width}, (_, j) => coeff[2*j + i] ?? 0));
+  while (rows.length < height) {
+    const [upper, lower] = rows.slice(-2);
+    if (Math.abs(lower[0]) < 1e-11) throw new Error('This row needs an endpoint rule.');
+    rows.push(lower.map((_, j) =>
+      (lower[0] * (upper[j+1] ?? 0) - upper[0] * (lower[j+1] ?? 0)) / lower[0]));
+  }
+  return rows;
+}
+const workedRows = ordinaryArray(worked);
+const groupRows = ordinaryArray(group);
+
+function loopModel(k) {
+  const coeff = [1, 3, k-10, k];
+  const rows = k === 15 ? [[1,5],[3,15],[6,0],[15,0]] : ordinaryArray(coeff);
+  return {coeff, rows, poles:bank.loop[String(4*k)]};
+}
+function familyModel(k) {
+  const coeff = [1,2,3,k+1,1,2];
+  let rows;
+  if (k === -1) rows = [[1,3,1],[2,0,2],[3,0,0],['ε',2,0],['−6/ε',0,0],[2,0,0]];
+  else if (k === 5) rows = [[1,3,1],[2,6,2],[8,12,0],[3,2,0],[20/3,0,0],[2,0,0]];
+  else rows = ordinaryArray(coeff);
+  return {coeff, rows, poles:bank.family[String(4*k)]};
+}
+const signOf = value => value === 'ε' ? 1 : value === '−6/ε' ? -1 : Math.sign(value);
+function changes(rows) {
+  return rows.slice(1).reduce((total, row, i) => total + Number(signOf(row[0]) !== signOf(rows[i][0])), 0);
+}
+function locations(poles) {
+  return {
+    left:poles.filter(([a]) => a < -1e-8).length,
+    right:poles.filter(([a]) => a > 1e-8).length,
+    axis:poles.filter(([a]) => Math.abs(a) <= 1e-8).length
+  };
+}
+function stateText(poles) {
+  const {right, axis} = locations(poles);
+  return right ? ['out','Unstable'] : axis ? ['edge','On the stability boundary'] : ['','Asymptotically stable'];
+}
+function poleLabels(poles) {
+  return poles.filter(([, b]) => b >= -1e-8).map(([a,b]) => {
+    if (Math.abs(b) < 1e-8) return num(a,3);
+    return (Math.abs(a) > 1e-8 ? num(a,3) + ' ' : '') + '± j' + num(b,3);
+  });
+}
+function positiveRows(rows, settings = {}) {
+  const {visible = rows.length, col = -1, mark = false, replaced = -1} = settings;
+  const width = rows[0].length;
+  const headers = Array.from({length:width}, (_, j) => `<th scope="col">${j === 0 ? '1st column' : 'Col. ' + (j+1)}</th>`);
+  let markup = `<table class="routh"><caption class="sr">Routh array in descending powers of s</caption><thead><tr><th scope="col">Row</th>${headers.join('')}</tr></thead><tbody>`;
+  rows.forEach((row, i) => {
+    const available = i < visible;
+    const target = i === visible;
+    markup += `<tr${target ? ' class="target"' : ''}><th scope="row">${power(rows.length-1-i)}</th>`;
+    row.forEach((value, j) => {
+      const classes = [];
+      if (j === 0) classes.push('first');
+      if (!available) classes.push('future');
+      if (available && j === 0 && signOf(value) < 0) classes.push('negative');
+      if (target && j === col) classes.push('targetcell');
+      if (visible < rows.length && col >= 0 && (i === visible-1 || i === visible-2) && (j === 0 || j === col+1)) classes.push('used');
+      if (col >= 0 && i === visible-1 && j === 0 && visible < rows.length) classes.push('pivot');
+      const turn = mark && available && j === 0 && i > 0 && signOf(value) !== signOf(rows[i-1][0]);
+      const label = available ? fraction(value) : target && j === col ? '?' : '·';
+      const old = i === replaced && j === 0 ? '<span class="oldcell" title="Original zero pivot before applying the rule">0 → </span>' : '';
+      markup += `<td class="${classes.join(' ')}">${old}${label}${turn ? '<span class="signflip" aria-label="sign changes here">↕</span>' : ''}</td>`;
+    });
+    markup += '</tr>';
+  });
+  return markup + '</tbody></table>';
+}
+function panel(title, body, style = '', aside = '') {
+  return `<section class="box ${style}"><div class="boxhead"><h2>${title}</h2>${aside}</div>${body}</section>`;
+}
+const block = id => `<div class="panelbody" id="${id}"></div>`;
+const note = id => `<div class="tabnote" id="${id}"></div>`;
+function tablePanel(title = 'Routh table') {
+  return panel(title, block('table') + note('tableNote'));
+}
+function polePanel() {
+  return panel('Pole map',
+    '<svg id="map" class="graph" role="img" aria-label="Poles in the complex plane"></svg><div id="poleList" class="mapfoot"></div>',
+    '', '<span class="legend"><span><i class="xkey">×</i>pole</span></span>');
+}
+function timePanel(wide = false, free = false) {
+  const title = free ? 'Displacement after release' : 'Response to a unit step';
+  const legend = free ? '<span><i class="sample" style="--key:var(--a)"></i>Displacement</span>'
+    : '<span><i class="sample" style="--key:var(--a)"></i>Output y(t)</span><span><i class="sample dash" style="--key:var(--b)"></i>Target 1</span>';
+  return panel(title, `<svg id="trace" class="graph" role="img" aria-label="${title} over time"></svg>
+    <div class="scroll"><button id="play">▶ Play</button><label class="sr" for="scrub">Move the time cursor</label><input id="scrub" type="range" min="0" max="1000" step="1" value="0"><output id="sample" class="time-summary" for="scrub"></output></div>`, wide ? 'wide' : '', `<div class="legend">${legend}</div>`);
+}
+function head(label, status = '', category = '', general = '') {
+  html('heading', `<strong>${label}</strong>${status ? `<span class="status ${category}">${status}</span>` : ''}${general ? `<div class="metricline" style="flex-basis:100%">${general}</div>` : ''}`);
+}
+function slider(id, label, min, max, step, value) {
+  return `<label class="tuner" for="${id}"><span class="between"><span>${label}</span><output id="${id}Val" for="${id}"></output></span><input id="${id}" type="range" min="${min}" max="${max}" step="${step}" value="${value}"></label>`;
+}
+function presets(items, className = '') {
+  return `<div class="presets ${className}">${items.map(([k, label]) => `<button data-preset="${k}" aria-pressed="false">${label}</button>`).join('')}</div>`;
+}
+function presetState(value) {
+  document.querySelectorAll('[data-preset]').forEach(button => button.setAttribute('aria-pressed', String(+button.dataset.preset === value)));
+}
+function configurePresets(fn) {
+  document.querySelectorAll('[data-preset]').forEach(button => button.onclick = () => fn(+button.dataset.preset));
+}
+function setGainControl(id, value, units = '') {
+  $(id).value = value;
+  $(id+'Val').textContent = num(value) + units;
+  presetState(value);
+}
+function storeValue(key, value) {
+  try {localStorage.setItem('controlLab.m05.' + key, value);}
+  catch { $('localMsg').textContent = 'Checks stay available while this file is open.'; }
+}
+function readValue(key, fallback) {
+  try {return localStorage.getItem('controlLab.m05.' + key) ?? fallback;}
+  catch {return fallback;}
+}
+let index = 0;
+let view = {};
+let trace = null;
+let playback = 0;
+let cursor = 0;
+const passed = new Set(readValue('passed','').split(',').filter(id => lessons.some(l => l.id === id)));
+
+function line(x1,y1,x2,y2,color,width=1,dash='') {
+  return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${color}" stroke-width="${width}"${dash ? ` stroke-dasharray="${dash}"` : ''}/>`;
+}
+function label(x,y,text,anchor='middle',cls='') {
+  return `<text x="${x}" y="${y}" text-anchor="${anchor}" class="${cls}">${text}</text>`;
+}
+function niceStep(span, divisions) {
+  const rough = span / divisions;
+  const unit = 10 ** Math.floor(Math.log10(rough));
+  const ratio = rough / unit;
+  return (ratio <= 1 ? 1 : ratio <= 2 ? 2 : ratio <= 2.5 ? 2.5 : ratio <= 5 ? 5 : 10) * unit;
+}
+function ticks(low, high, step) {
+  const out = [];
+  for (let n = Math.ceil(low/step-1e-9); n <= Math.floor(high/step+1e-9); n++) out.push(n*step);
+  return out;
+}
+function plotSize(el) {
+  const rect = el.getBoundingClientRect();
+  const w = Math.max(225, Math.round(rect.width));
+  const h = Math.max(160, Math.round(rect.height));
+  el.setAttribute('viewBox', `0 0 ${w} ${h}`);
+  return [w,h];
+}
+function drawMap(poles, options = {}) {
+  const el = $('map');
+  const [w,h] = plotSize(el);
+  const a = 38, b = w-14, c = 24, d = h-34;
+  const bounds = options.region ?? [-3.2, 1.8, 2.8];
+  const [xLow,xHigh,yHigh] = bounds;
+  const x = value => a+(value-xLow)*(b-a)/(xHigh-xLow);
+  const y = value => (c+d)/2-value*(d-c)/(2*yHigh);
+  const xStep = niceStep(xHigh-xLow, Math.max(3,(b-a)/53));
+  const yStep = niceStep(2*yHigh, Math.max(3,(d-c)/38));
+  let drawing = `<rect x="${x(0)}" y="${c}" width="${Math.max(0,b-x(0))}" height="${d-c}" fill="var(--bad)" opacity=".065"/>`;
+  ticks(xLow,xHigh,xStep).forEach(v => {
+    drawing += line(x(v),c,x(v),d,v === 0 ? 'var(--axis)' : 'var(--grid)',v === 0 ? 1.7 : 1);
+    if (x(v)>a+3 && x(v)<b-3) drawing += label(x(v),d+14,num(v));
+  });
+  ticks(-yHigh,yHigh,yStep).forEach(v => {
+    drawing += line(a,y(v),b,y(v),v === 0 ? 'var(--axis)' : 'var(--grid)',v === 0 ? 1.4 : 1);
+    if (y(v)>c+2 && y(v)<d-2) drawing += label(a-6,y(v)+4,num(v),'end');
+  });
+  drawing += label(a,14,'Im (rad/s)','start','axisname') + label(b,h-3,'Re (1/s)','end','axisname');
+  drawing += label((x(0)+b)/2,c+11,'Right (RHP)','middle','region') + label((x(0)+a)/2,c+11,'Left (LHP)','middle','region');
+  if (!options.hidden) {
+    poles.forEach(([real, imag]) => {
+      const px = x(real), py = y(imag), size = 5.2;
+      const color = real > 1e-8 ? 'var(--bad)' : Math.abs(real) < 1e-8 ? 'var(--b)' : 'var(--a)';
+      drawing += `<path d="M ${px-size} ${py-size} l ${2*size} ${2*size} M ${px-size} ${py+size} l ${2*size} ${-2*size}" fill="none" stroke="var(--plot)" stroke-width="5" stroke-linecap="round"/>`;
+      drawing += line(px-size,py-size,px+size,py+size,color,2.6) + line(px-size,py+size,px+size,py-size,color,2.6);
+    });
+  }
+  el.innerHTML = drawing;
+  const names = poleLabels(poles);
+  el.setAttribute('aria-label', options.hidden ? 'Pole locations hidden until revealed.' : 'Pole locations: '+ names.join('; '));
+  html('poleList', options.hidden ? 'Locations hidden' : names.map(n => `<span>${n}</span>`).join('<span aria-hidden="true">·</span>'));
+}
+function freeTrace(sigma) {
+  const end = 8, count = 800;
+  const values = Array.from({length:count+1}, (_,i) => {
+    const t = end*i/count;
+    return Math.exp(sigma*t) * (Math.cos(2*t) - sigma*Math.sin(2*t)/2);
+  });
+  return {end, values, free:true};
+}
+function stepTrace(k, end) {
+  // Companion-form realization of T(s). Input is a unit step and the state starts at rest.
+  const count = Math.ceil(end/0.01), dt = end/count;
+  const values = [0];
+  let state = [0,0,0];
+  const field = ([a,b,c]) => [b, c, 1 - k*a - (k-10)*b - 3*c];
+  const shift = (base, delta, scale) => base.map((x,i) => x + scale*delta[i]);
+  for (let i = 0; i < count; i++) {
+    const g1 = field(state);
+    const g2 = field(shift(state,g1,dt/2));
+    const g3 = field(shift(state,g2,dt/2));
+    const g4 = field(shift(state,g3,dt));
+    state = state.map((x,j) => x + dt*(g1[j] + 2*g2[j] + 2*g3[j] + g4[j])/6);
+    values.push(k*(state[0]+state[1]));
+  }
+  return {end, values, free:false};
+}
+function drawTrace() {
+  const el = $('trace');
+  if (!el || !trace) return;
+  const [w,h] = plotSize(el);
+  const a=50, b=w-13, c=23, d=h-36;
+  const {end,values,free} = trace;
+  const low = Math.min(0,...values), high = Math.max(1,...values);
+  const pad = Math.max(0.12,0.07*(high-low));
+  const step = niceStep(high-low+2*pad,5);
+  const ymin = Math.floor((low-pad)/step)*step, ymax = Math.ceil((high+pad)/step)*step;
+  const x = t => a + t/end*(b-a), y = v => d - (v-ymin)/(ymax-ymin)*(d-c);
+  let drawing = '';
+  ticks(ymin,ymax,step).forEach(v => {
+    drawing += line(a,y(v),b,y(v),v === 0 ? 'var(--axis)' : 'var(--grid)') + label(a-7,y(v)+4,num(v),'end');
+  });
+  const timeStep = niceStep(end,Math.max(3,Math.floor((b-a)/65)));
+  ticks(0,end,timeStep).forEach(v => {
+    drawing += line(x(v),c,x(v),d,'var(--grid)') + label(x(v),d+15,num(v));
+  });
+  drawing += label(a,13,free ? 'Displacement (relative)' : 'Output (relative units)','start','axisname') + label(b,h-3,'Time (s)','end','axisname');
+  if (!free) drawing += line(a,y(1),b,y(1),'var(--b)',1.6,'7 5');
+  const points = [];
+  const limit = Math.min(values.length-1, Math.max(320,Math.ceil(b-a)));
+  for (let i=0; i<=limit; i++) {
+    const j = Math.round((values.length-1)*i/limit);
+    points.push(`${x(end*j/(values.length-1)).toFixed(2)},${y(values[j]).toFixed(2)}`);
+  }
+  drawing += `<polyline points="${points.join(' ')}" fill="none" stroke="var(--a)" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>`;
+  drawing += '<g id="timeMark" aria-hidden="true"><line stroke="var(--c)" stroke-width="1.5" stroke-dasharray="3 4"/><circle r="4.3" fill="var(--c)" stroke="var(--plot)" stroke-width="1.5"/></g>';
+  el.innerHTML = drawing;
+  trace.geometry = {a,b,c,d,x,y};
+  const range = `${num(low)} to ${num(high)}`;
+  el.setAttribute('aria-label',`${free ? 'Free displacement' : 'Unit-step output'} over ${end} seconds, observed values ${range}. Read a sample with the time cursor.`);
+  readCursor(cursor);
+}
+function readCursor(value) {
+  cursor = Math.max(0,Math.min(1,value));
+  if (!trace?.geometry || !$('timeMark')) return;
+  const {values,end,geometry:g} = trace;
+  const index = cursor*(values.length-1), j = Math.floor(index);
+  const v = values[j] + (index-j)*((values[j+1] ?? values[j])-values[j]);
+  const t = end*cursor, x = g.x(t);
+  const mark = $('timeMark');
+  const bar = mark.firstElementChild, dot = mark.lastElementChild;
+  bar.setAttribute('x1',x); bar.setAttribute('x2',x);
+  bar.setAttribute('y1',g.c); bar.setAttribute('y2',g.d);
+  dot.setAttribute('cx',x); dot.setAttribute('cy',g.y(v));
+  $('scrub').value = Math.round(cursor*1000);
+  $('sample').textContent = t.toFixed(2)+' s · '+(trace.free ? 'x ' : 'y ')+num(v,3);
+  $('scrub').setAttribute('aria-valuetext',$('sample').textContent);
+}
+function pause() {
+  if (playback) cancelAnimationFrame(playback);
+  playback = 0;
+  if ($('play')) $('play').textContent = '▶ Play';
+}
+function timeControls() {
+  $('scrub').oninput = e => {pause(); readCursor(+e.target.value/1000);};
+  $('play').onclick = () => {
+    if (playback) {pause(); return;}
+    if (cursor >= 1) readCursor(0);
+    const start = performance.now() - cursor*trace.end*1000;
+    $('play').textContent = 'Ⅱ Pause';
+    function frame(now) {
+      readCursor((now-start)/(trace.end*1000));
+      if (cursor >= 1) pause();
+      else playback = requestAnimationFrame(frame);
+    }
+    playback = requestAnimationFrame(frame);
+  };
+  $('trace').onclick = e => {
+    const local = e.clientX - $('trace').getBoundingClientRect().left;
+    const {a,b} = trace.geometry;
+    pause(); readCursor((local-a)/(b-a));
+  };
+}
+function drawBands(k) {
+  const el = $('bands'), [w,h] = plotSize(el);
+  const left = w < 420 ? 78 : 112, right = w-14;
+  const x = value => left+(value+6)/16*(right-left);
+  const lines = [
+    {name:'k < 5', portions:[[-6,5]]},
+    {name:'k > −1', portions:[[-1,10]]},
+    {name:'ratio > 0', portions:[[-6,-1],[5,10]]},
+    {name:'All three', portions:[]}
+  ];
+  let drawing = '';
+  lines.forEach(({name,portions},i) => {
+    const y=20+i*30;
+    drawing += label(left-10,y+4,name,'end','rowlabel') + `<line x1="${left}" x2="${right}" y1="${y}" y2="${y}" class="baseline"/>`;
+    portions.forEach(([a,b]) => {
+      drawing += `<line x1="${x(a)}" x2="${x(b)}" y1="${y}" y2="${y}" class="rule"/>`;
+      [a,b].filter(v=>v===-1 || v===5).forEach(v=>{drawing+=`<circle cx="${x(v)}" cy="${y}" r="4" class="end"/>`;});
+    });
+    if (!portions.length) drawing += label((left+right)/2,y-5,'∅  no overlap');
+  });
+  drawing += line(x(k),9,x(k),120,'var(--c)',1.8,'3 3');
+  [-6,-1,5,10].forEach(v=>{drawing+=label(x(v),137,num(v));});
+  drawing += label(right,h-3,'Gain k','end','axisname');
+  el.innerHTML = drawing;
+  el.setAttribute('aria-label',`At k = ${num(k)}: first test ${k<5?'passes':'fails'}, second ${k>-1?'passes':'fails'}, ratio ${k===-1?'is undefined':(k-5)/(k+1)>0?'passes':'fails'}. All three never overlap.`);
+}
+
+function setMode(sigma) {
+  view.sigma = sigma;
+  setGainControl('sigma',sigma,' /s');
+  const poles = [[sigma,2],[sigma,-2]];
+  const [kind,status] = stateText(poles);
+  head('A free oscillator', status, kind);
+  drawMap(poles,{region:[-1.25,1.25,2.65]});
+  trace = freeTrace(sigma);
+  drawTrace();
+  const factor = Math.exp(sigma*Math.PI);
+  const sign = sigma < 0 ? 'negative' : sigma > 0 ? 'positive' : 'zero';
+  html('caption', `<p><b>${sigma < 0 ? 'Decaying peaks' : sigma > 0 ? 'Growing peaks' : 'Repeating peaks'}.</b> The real part is ${sign}. After each cycle, the peak height is ${num(factor,3)} times its previous height. The imaginary part stays at ±2 rad/s, so a cycle still takes about 3.14 s.</p><p>For asymptotic stability, every natural mode must decay. A single pole on the right produces a growing mode.</p>`);
+}
+function modeLesson() {
+  html('controls', slider('sigma','Real part σ',-.65,.50,.05,-.35) +
+    presets([[-.35,'Left'],[0,'On the axis'],[.35,'Right']]));
+  html('stage',polePanel()+timePanel(false,true));
+  configurePresets(setMode);
+  $('sigma').oninput = e => setMode(+e.target.value);
+  timeControls();
+  setMode(-.35);
+}
+function rowFormula(upper, lower, col) {
+  const factor = v => signOf(v) < 0 ? '('+fraction(v)+')' : fraction(v);
+  return `(${factor(lower[0])} × ${factor(upper[col+1] ?? 0)} − ${factor(upper[0])} × ${factor(lower[col+1] ?? 0)}) / ${factor(lower[0])}`;
+}
+function refreshBuilder() {
+  const {visible,col} = view;
+  const complete = visible === workedRows.length;
+  html('table',positiveRows(workedRows,{visible,col:complete ? -1 : col, mark:complete}));
+  $('rowBack').disabled = visible <= 2;
+  $('rowNext').disabled = complete;
+  $('rowNext').textContent = complete ? 'All rows shown' : 'Reveal '+power(5-visible)+' row';
+  $('rowCount').textContent = visible+' / 6 rows shown';
+  $('col1').setAttribute('aria-pressed',String(col === 0));
+  $('col2').setAttribute('aria-pressed',String(col === 1));
+  $('columnPick').hidden = complete;
+  if (complete) {
+    html('rowCalc','<div class="notehead">Read down column 1</div><p class="eq">+ &nbsp;+ &nbsp;+ &nbsp;+ &nbsp;− &nbsp;+</p><p>The two ↕ marks show where the sign flips. This polynomial has <b>two right-half-plane poles</b>.</p>');
+    $('tableNote').textContent = '↕ marks a sign change from the row above.';
+  } else {
+    const upper = workedRows[visible-2], lower=workedRows[visible-1];
+    const expr = rowFormula(upper,lower,col);
+    html('rowCalc',`<div class="notehead">Next · ${power(5-visible)}, column ${col+1}</div><p class="eq">${expr} = ?</p><p>Keep the first entries of both rows. For column ${col+1}, pair them with the entries in column ${col+2}. Divide by the lower first entry, ${fraction(lower[0])}.</p>`);
+    $('tableNote').textContent = 'Outlined cells supply the next entry. The underlined cell is the divisor (pivot).';
+  }
+  if (visible > 2) {
+    const previous = visible-1;
+    const expr = rowFormula(workedRows[previous-2],workedRows[previous-1],col);
+    html('lastRow',`Last reveal · ${power(5-previous)}, column ${col+1}<br><span class="mini">${expr} = <b>${fraction(workedRows[previous][col])}</b></span>`);
+  } else {
+    $('lastRow').textContent = 'Start with the two seed rows. A blank cell waits for your next calculation.';
+  }
+}
+function builderLesson() {
+  view.visible = 2; view.col = 0;
+  head('D(s) = '+polynomial(worked));
+  html('controls','');
+  $('stage').classList.add('tablepair');
+  html('stage',tablePanel() + panel('Where does the next entry come from?', `<div class="panelbody">
+    <p>Write the six coefficients in order. Alternate between the top row and the row below.</p>
+    <div class="chips" aria-label="Coefficients in descending powers">${worked.map((v,i) => `<span class="${i%2?'b':'a'}">${power(5-i)} · ${v}</span>`).join('')}</div>
+    <p class="metricline">Top row takes s⁵, s³, s¹. The next row takes s⁴, s², s⁰.</p>
+    <div class="presets" id="columnPick"><span class="metricline">Follow</span><button id="col1">Column 1</button><button id="col2">Column 2</button></div>
+    <div class="mathrow" id="rowCalc" aria-live="polite"></div>
+    <div class="moves"><button id="rowBack">Back a row</button><button id="rowNext" class="primary"></button><output id="rowCount"></output></div>
+    <p id="lastRow" class="field-note"></p></div>`));
+  onClick('rowBack',()=>{view.visible--;refreshBuilder();});
+  onClick('rowNext',()=>{view.visible++;refreshBuilder();});
+  onClick('col1',()=>{view.col=0;refreshBuilder();});
+  onClick('col2',()=>{view.col=1;refreshBuilder();});
+  html('caption','<b>One row per power of s.</b> A degree-five polynomial needs six rows, down through the constant row s⁰. A zero in column 2 is a valid result.');
+  refreshBuilder();
+}
+function refreshGroup() {
+  html('table',positiveRows(groupRows,{mark:view.reveal}));
+  $('tableNote').textContent = view.reveal ? '↕ marks a sign change from the row above.' : 'Read the first column from top to bottom.';
+  drawMap(bank.group,{hidden:!view.reveal, region:[-3.5,2.5,2.25]});
+  $('peek').textContent = view.reveal ? 'Hide pole locations' : 'Reveal pole locations';
+  $('peek').setAttribute('aria-pressed',String(view.reveal));
+  html('caption',view.reveal ? '<b>Two sign changes, two poles on the right.</b> The other three poles are on the left. Here the two unstable poles are real, at about +0.890 and +1.762.' : '<b>Try the check below.</b> Select the boundaries where the sign switches. Reveal the map to compare your count with the roots.');
+}
+function groupLesson() {
+  view.reveal = false;
+  html('controls','<button id="peek">Reveal pole locations</button>');
+  head('D(s) = '+polynomial(group));
+  html('stage',tablePanel()+polePanel());
+  onClick('peek',()=>{view.reveal=!view.reveal;refreshGroup();});
+  refreshGroup();
+}
+function loopSketch() {
+  return `<svg class="signalfig" viewBox="0 0 410 92" role="img" aria-label="Unity negative feedback. The error R minus Y passes through gain K and plant P, giving Y.">
+    <defs><marker id="skArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 10 5 0 10z" fill="var(--axis)"/></marker></defs>
+    <g fill="none" stroke="var(--axis)" stroke-width="1.6" marker-end="url(#skArrow)"><path d="M32 33H68"/><path d="M96 33h40"/><path d="M184 33h39"/><path d="M306 33h63"/><path d="M334 33v43H82V48"/></g>
+    <g fill="var(--sub)" stroke="var(--a)" stroke-width="1.6"><circle cx="82" cy="33" r="14"/><rect x="136" y="15" width="48" height="36" rx="5"/><rect x="223" y="15" width="83" height="36" rx="5"/></g>
+    <g fill="var(--text)" text-anchor="middle" font-family="system-ui,sans-serif" font-size="15"><text x="19" y="38">R</text><text x="82" y="38">Σ</text><text x="160" y="38">K</text><text x="264" y="38">P(s)</text><text x="385" y="38">Y</text><text x="61" y="25">+</text><text x="69" y="60">−</text></g><circle cx="334" cy="33" r="3" fill="var(--text)"/></svg>`;
+}
+function gainTable(k, rows) {
+  html('table',positiveRows(rows,{mark:true,replaced:k===15 ? 2 : -1}));
+  $('tableNote').innerHTML = k === 15 ? '<b>Zero row at s¹.</b> 3s² + 15 gives derivative 6s. The table shows the replacement 6. Check the axis poles.'
+    : `<b>s¹ pivot = (2K − 30)/3 = ${fraction(rows[2][0])}.</b> The first column changes sign ${changes(rows)} times.`;
+}
+function setLoop(k) {
+  view.k = k;
+  const model = loopModel(k);
+  const [kind,status] = stateText(model.poles);
+  const final = lessons[index].id === 'final-value';
+  if (final) presetState(k);
+  else setGainControl('gain',k);
+  head('D(s) = '+polynomial(model.coeff),status,kind,final ? '' : 'For any controller gain K, D(s) = '+loopPolynomial+'.');
+  drawMap(model.poles,{region:[-5.8,1.8,4.8]});
+  if (!final) gainTable(k,model.rows);
+  trace = stepTrace(k,view.end);
+  drawTrace();
+  if (final) {
+    const answer = k === 24 ? 'The output settles at 1.' : k === 15 ? 'The oscillation keeps the same height.' : 'The oscillation grows.';
+    const evidence = k === 24 ? 'All three poles of sY(s) lie strictly on the left. The final-value theorem applies.' : k === 15 ? 'Two poles of sY(s) lie on the axis. The repeated crossings of 1 never settle.' : 'Two poles of sY(s) lie on the right. Each later peak moves farther from the reference.';
+    html('caption',`<p><b>${answer}</b> ${evidence}</p>`);
+    html('limitData',`<span class="notehead">Formal substitution</span><p class="eq">T(0) = ${num(k)} / ${num(k)} = 1</p><span class="notehead">Limit of the actual output</span><p class="spaced"><b>${k===24?'1 relative unit':'Does not exist'}</b></p>`);
+    $('window').textContent = view.end === 6 ? 'Extend to 18 s' : 'Return to 6 s';
+  } else {
+    html('caption',k === 15
+      ? '<b>K = 15 is the boundary.</b> The pair is at ±j√5. With zero poles on the right the trace can still oscillate forever. Compare K = 24 to see it settle.'
+      : k < 15 ? '<b>Two poles are on the right.</b> The sign drops from + to − at s¹ and returns to + at s⁰. The growing oscillation appears in the unit-step response.'
+      : '<b>Every pole is on the left.</b> Each first-column entry is positive and the oscillation decays. The unit-step output settles at 1.');
+  }
+}
+function gainLesson() {
+  view.end = 8;
+  html('controls', slider('gain','Controller gain K',4,32,.25,12)+presets([[12,'K = 12'],[15,'Boundary · 15'],[24,'K = 24']]));
+  html('stage',tablePanel('Closed-loop Routh table')+polePanel()+timePanel(true));
+  configurePresets(setLoop);
+  $('gain').oninput = e => setLoop(+e.target.value);
+  $('work').firstElementChild.insertAdjacentHTML('afterbegin',loopSketch());
+  timeControls();
+  setLoop(12);
+}
+function finalLesson() {
+  view.end = 6;
+  html('controls', presets([[12,'K = 12'],[15,'K = 15'],[24,'K = 24']]) + '<button id="window">Extend to 18 s</button>');
+  html('stage',polePanel()+panel('What does the limit say?',block('limitData'))+timePanel(true));
+  configurePresets(setLoop);
+  onClick('window',()=>{
+    const t = cursor*view.end;
+    view.end = view.end === 6 ? 18 : 6;
+    pause(); cursor=Math.min(1,t/view.end); setLoop(view.k);
+  });
+  timeControls();
+  setLoop(15);
+}
+
+function specialCase(n) {
+  if (n === 0) {
+    const m = loopModel(15);
+    return {...m, index:2, original:[0,0], title:'Feedback loop · K = 15',
+      reason:'Every entry of the s¹ row is zero. The s² row above it represents A(s) = 3s² + 15.',
+      result:'Differentiate A(s) to get 6s. Fill s¹ with [6, 0]. The auxiliary roots ±j√5 lie on the axis.',
+      count:'Zero RHP poles. Two simple poles lie on the axis, so a free oscillation can persist.', region:[-4.2,1.4,3]};
+  }
+  if (n === 1) {
+    const m = familyModel(-1);
+    return {...m, index:3, original:[0,2,0], title:'Fifth-order system · k = −1',
+      reason:'The s² pivot is zero, but the same row contains a 2. The row still carries information.',
+      result:'Use [ε, 2, 0] with ε > 0. The next pivot is (ε × 0 − 3 × 2)/ε = −6/ε. As ε tends to zero from above, the signs are +, +, +, +, −, +.',
+      count:'Two sign changes, two RHP poles. The ε is a calculation aid for the original model.', region:[-3,1.5,2.2]};
+  }
+  return {coeff:[1,0,-1],rows:[[1,-1],[2,0],[-1,0]],poles:[[-1,0],[1,0]],index:1,
+    original:[0,0],title:'Real symmetric pair · D(s) = s² − 1',
+    reason:'The whole s¹ row is zero. The row above gives A(s) = s² − 1.',
+    result:'A′(s) = 2s gives the new row [2, 0]. Here A(s) factors as (s − 1)(s + 1), giving a real symmetric pair.',
+    count:'One sign change, one RHP pole at +1. A whole zero row can occur with real roots.',region:[-1.65,1.65,1.3]};
+}
+function refreshSpecial() {
+  const m = specialCase(view.example);
+  const raw = m.rows.map(row => row.slice());
+  raw[m.index] = m.original;
+  const [kind,status] = stateText(m.poles);
+  head(m.title,view.applied ? status : '',kind);
+  presetState(view.example);
+  html('table',view.applied ? positiveRows(m.rows,{mark:true,replaced:m.index}) : positiveRows(raw,{visible:m.index+1}));
+  $('tableNote').textContent = view.applied ? '↕ marks a change in first-column sign.' : 'Stop before dividing by the leading zero.';
+  let instruction = view.applied ? m.result : m.reason;
+  html('specialInfo',`<span class="notehead">${view.applied?'After applying the rule':'Inspect the row'}</span>
+    <p class="eq">${power(m.rows.length-1-m.index)} = [${(view.applied ? m.rows[m.index] : m.original).map(fraction).join(', ')}]</p>
+    <p>${instruction}</p>`);
+  $('applyRule').textContent = view.applied ? 'Show original row' : 'Apply the rule';
+  $('applyRule').setAttribute('aria-pressed',String(view.applied));
+  drawMap(m.poles,{region:m.region,hidden:!view.applied});
+  html('caption',view.applied ? '<b>Result.</b> '+m.count : '<b>First inspect the row.</b> A single zero pivot uses a small positive ε. A whole zero row uses the derivative of the polynomial from the row above.');
+}
+function specialLesson() {
+  view.example=0; view.applied=false;
+  html('controls',presets([[0,'Feedback · K = 15'],[1,'Zero pivot · k = −1'],[2,'Real pair · s² − 1']])+'<button id="applyRule" class="primary">Apply the rule</button>');
+  html('stage',tablePanel()+polePanel()+panel('Choose the rule',block('specialInfo'),'wide'));
+  configurePresets(n=>{view.example=n;view.applied=false;refreshSpecial();});
+  onClick('applyRule',()=>{view.applied=!view.applied;refreshSpecial();});
+  refreshSpecial();
+}
+function setFamily(k) {
+  view.k=k;
+  setGainControl('parameter',k);
+  const m = familyModel(k);
+  head('D(s) = '+polynomial(m.coeff),'','','Only the s² coefficient changes in D(s) = '+familyPolynomial+'.');
+  drawBands(k);
+  const tests = [k<5, k>-1, k === -1 ? null : (k-5)/(k+1)>0];
+  const readings = tests.map((ok,i)=>`<span>${['k &lt; 5','k &gt; −1','ratio &gt; 0'][i]} &nbsp;<b class="${ok?'accent':'warn'}">${ok===null?'undefined':ok?'✓ pass':'× fail'}</b></span>`);
+  html('conditions','<div class="chips">'+readings.join('')+'</div>');
+  html('table',positiveRows(m.rows,{mark:true,replaced:k===-1 ? 3 : k===5 ? 2 : -1}));
+  const endpoint = k === -1 ? 'At k = −1, use ε at s². The next pivot is −6/ε.' : k === 5 ? 'At k = 5, the s³ row vanishes. From A = 2s⁴ + 6s² + 2, A′ = 8s³ + 12s gives [8, 12, 0].' : 'The three variable pivots are in s³, s², and s¹. ↕ marks a sign change.';
+  $('tableNote').textContent=endpoint;
+  drawMap(m.poles,{region:[-3.8,1.6,2.6]});
+  const explanation = k===-1 ? 'At −1 the third ratio is undefined. The special-row calculation still counts two RHP poles.' : k===5 ? 'At 5 there are zero RHP poles, but four poles lie on the axis. The system fails the strict stability test.' : k < -1 ? 'Below −1 the ratio is positive, but k + 1 is negative.' : k > 5 ? 'Above 5 the ratio is positive, but (5 − k)/2 is negative.' : 'Between −1 and 5 the first two tests pass, but the ratio is negative.';
+  html('caption','<b>'+explanation+'</b> No real k makes all five modes decay.');
+}
+function familyLesson() {
+  html('controls',slider('parameter','Coefficient k',-6,10,.25,2)+presets([[-3,'−3'],[-1,'−1'],[2,'2'],[5,'5'],[7,'7']]));
+  html('stage',panel('Where is each entry positive?', '<div class="panelbody"><div class="equation">Ratio = (k − 5)/(k + 1)</div><svg id="bands" class="bands gainband" role="img" aria-label="Three gain ranges and their intersection"></svg><div id="conditions"></div></div>', 'wide','<span class="unit">○ excluded endpoint · dotted line = selected gain</span>')+
+    tablePanel()+polePanel());
+  configurePresets(setFamily);
+  $('parameter').oninput=e=>setFamily(+e.target.value);
+  setFamily(2);
+}
+const experiments = [modeLesson,builderLesson,groupLesson,gainLesson,specialLesson,familyLesson,finalLesson];
+function progress() {
+  $('count').textContent = `${passed.size} / ${lessons.length}`;
+  $('prog').value = passed.size;
+  for (const [i,l] of lessons.entries()) {
+    const link = $('nav'+i);
+    link.classList.toggle('done',passed.has(l.id));
+    if (i===index) link.setAttribute('aria-current','page');
+    else link.removeAttribute('aria-current');
+    link.setAttribute('aria-label',l.name+(passed.has(l.id)?', check passed':''));
+  }
+}
+function feedback(text, ok = false) {
+  const el = $('answer');
+  el.classList.toggle('ok',ok);
+  el.innerHTML=text;
+}
+function checkpoint() {
+  const l = lessons[index];
+  const multi = Array.isArray(l.multiple);
+  $('question').textContent=l.question;
+  $('checklabel').textContent=passed.has(l.id)?'Quick check · passed':'Quick check';
+  $('choices').setAttribute('role',multi?'group':'radiogroup');
+  html('choices',l.answers.map((choice,i)=>`<label><input type="${multi?'checkbox':'radio'}" name="check" value="${i}"><span>${choice}</span></label>`).join(''));
+  html('qbuttons','<button class="primary" id="check">Check answer</button><button id="hint">Hint</button><button id="solve">Worked answer</button><button id="retry" class="ghost">Try again</button>');
+  feedback('');
+  onClick('check',()=>{
+    const chosen = [...$('choices').querySelectorAll('input:checked')].map(el=>+el.value);
+    if (chosen.length === 0) {feedback(multi?'Select the row boundaries you want to check.':'Choose an answer first.');return;}
+    const expected = multi ? l.multiple : [l.right];
+    if (chosen.length===expected.length && chosen.every((v,i)=>v===expected[i])) {
+      passed.add(l.id); storeValue('passed',[...passed].join(','));progress();
+      $('checklabel').textContent='Quick check · passed';
+      feedback('<b>Correct.</b> '+l.solution+(passed.size===lessons.length?' You passed all seven checks.':''),true);
+    } else feedback('<b>Try again.</b> '+l.hint);
+  });
+  onClick('hint',()=>feedback(l.hint));
+  onClick('solve',()=>feedback('<b>Worked answer.</b> '+l.solution));
+  onClick('retry',()=>{
+    $('choices').querySelectorAll('input').forEach(el=>{el.checked=false;});
+    feedback(''); $('choices').querySelector('input').focus();
+  });
+}
+function menu(open, focus=true) {
+  const sidebar=$('sidebar');
+  sidebar.classList.toggle('open',open);
+  $('openMenu').setAttribute('aria-expanded',String(open));
+  $('main').inert=open;
+  if(focus) (open ? $('closeMenu') : $('openMenu')).focus();
+}
+function go(first = false) {
+  let target = lessons.findIndex(l=>l.id===location.hash.slice(1));
+  if (!first && target<0 && location.hash==='#lesson') return;
+  index=Math.max(0,target);
+  pause(); cursor=0; trace=null; view={};
+  menu(false,false);
+  const l=lessons[index];
+  $('eyebrow').textContent=`Experiment ${String(index+1).padStart(2,'0')} / 07 · ${l.name}`;
+  $('title').textContent=l.title;
+  $('intro').textContent=l.intro;
+  html('prompt','<b>Predict</b> '+l.prompt);
+  html('work',l.math.map(([heading,body])=>`<div><h3>${heading}</h3><p>${body}</p></div>`).join(''));
+  $('math').open=false;
+  $('source').textContent='Based on '+l.source+'.';
+  $('stage').className='dashboard';
+  $('stage').innerHTML='';
+  experiments[index]();
+  checkpoint();
+  progress();
+  const prev=lessons[index-1],next=lessons[index+1];
+  html('navfoot',`<span>${prev?`<a href="#${prev.id}">← ${prev.name}</a>`:''}</span><a class="primary" href="#${next?next.id:lessons[0].id}">${next?'Next · '+next.name+' →':'Return to the start ↺'}</a>`);
+  if (!first) $('title').focus({preventScroll:true});
+  window.scrollTo(0,0);
+}
+function theme(value) {
+  document.documentElement.dataset.theme=value;
+  storeValue('theme',value);
+  html('theme', value==='dark'?'☼ <span class="long">Light</span>':'☾ <span class="long">Dark</span>');
+}
+html('links',lessons.map((l,i)=>(l.group?`<div class="group">${l.group}</div>`:'')+`<a id="nav${i}" class="navitem" href="#${l.id}"><i>${String(i+1).padStart(2,'0')}</i>${l.name}</a>`).join(''));
+bind('sidebar','click',e=>{
+  const a=e.target.closest('a'); if(!a)return;
+  menu(false,false);
+  if(a.hash===location.hash){e.preventDefault();window.scrollTo(0,0);$('title').focus({preventScroll:true});}
+});
+document.querySelector('.skip').onclick=e=>{
+  e.preventDefault();$('lesson').focus();$('lesson').scrollIntoView();
+};
+onClick('openMenu',()=>menu(true));onClick('closeMenu',()=>menu(false));onClick('cover',()=>menu(false));
+window.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('sidebar').classList.contains('open'))menu(false);});
+onClick('clear',()=>{
+  if(confirm('Clear your seven check marks in this module?')){
+    passed.clear();storeValue('passed','');progress();checkpoint();
+  }
+});
+onClick('theme',()=>theme(document.documentElement.dataset.theme==='dark'?'light':'dark'));
+onClick('save',()=>{
+  const blob=new Blob([original],{type:'text/html;charset=utf-8'});
+  const url=URL.createObjectURL(blob), link=document.createElement('a');
+  link.href=url; link.download=filename;
+  document.body.appendChild(link); link.click(); link.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),3000);
+});
+window.addEventListener('hashchange',()=>go());
+window.addEventListener('resize',()=>{if(innerWidth>1010 && $('main').inert)menu(false,false);});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();});
+theme(readValue('theme','dark')==='light'?'light':'dark');
+go(true);
+let stageWidth=0;
+new ResizeObserver(([entry])=>{
+  const width=entry.contentRect.width;
+  if (Math.abs(width-stageWidth)<1) return;
+  stageWidth=width;
+  switch (lessons[index].id) {
+    case 'pole-motion': setMode(view.sigma); break;
+    case 'sign-changes': refreshGroup(); break;
+    case 'gain-range':
+    case 'final-value': setLoop(view.k); break;
+    case 'special-rows': refreshSpecial(); break;
+    case 'gain-intervals': setFamily(view.k); break;
+  }
+}).observe($('stage'));
+</script>
+</body>
+</html>

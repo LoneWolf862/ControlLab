@@ -1,0 +1,1433 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101719">
+  <meta name="description" content="Compare feedback and feedforward on a motor. Try load changes, follow the signals, and explore optional PID and ball-and-plate experiments offline.">
+  <title>Control Lab | Module 01 | Feedback and Feedforward</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23101719'/%3E%3Cpath d='M12 39h12l8-21 9 30 7-19h5' fill='none' stroke='%237de2c4' stroke-width='5' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <style>:root{color-scheme:dark;--bg:#101719;--panel:#182124;--panel2:#1e2a2e;--sidebar:#0b1113;--ink:#edf4f1;--muted:#adbfbc;--line:#354449;--teal:#7de2c4;--orange:#ffbc85;--violet:#beb1fc;--pink:#f99dab;--blue:#94cafa;--grid:#2c3b3f;--paper:#101719;--shadow:0 18px 55px #0003;--focus:#abf3de}
+:root[data-theme="light"]{color-scheme:light;--bg:#f1f5f4;--panel:#ffffff;--panel2:#e8efed;--sidebar:#e2ebe7;--ink:#172b2b;--muted:#4c6563;--line:#c5d5d0;--teal:#007b5e;--orange:#a34d05;--violet:#6950bb;--pink:#b73757;--blue:#176dad;--grid:#d8e3df;--paper:#f1f5f4;--shadow:0 18px 55px #153a2d0b;--focus:#007b5e}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:20px}body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:16px;line-height:1.65}button,input,select{font:inherit}button,a,input,select,summary{touch-action:manipulation}button{cursor:pointer}button:disabled{cursor:default;opacity:.45}a{color:var(--teal);text-underline-offset:4px}button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible,[role=button]:focus-visible{outline:3px solid var(--focus);outline-offset:4px}h1,h2,h3,h4,p{margin:0}button{color:var(--ink)}h1,h2,h3,h4{line-height:1.2}h1{font-size:clamp(2rem,3.3vw,3.4rem);letter-spacing:-.055em;font-weight:650;max-width:960px}h2{font-size:1.55rem;letter-spacing:-.035em;font-weight:600}h3{font-size:1.12rem;letter-spacing:-.015em;font-weight:600}p+p{margin-top:1em}strong{font-weight:650}.skip-link{position:fixed;top:-100px;left:20px;padding:12px 20px;background:var(--teal);color:var(--sidebar);z-index:20}.skip-link:focus{top:10px}.sidebar{position:fixed;inset:0 auto 0 0;width:254px;padding:29px 22px 20px;background:var(--sidebar);border-right:1px solid var(--line);overflow-y:auto;z-index:9;display:flex;flex-direction:column}.brand{display:flex;gap:11px;align-items:center;text-decoration:none;color:var(--ink);font-size:1.3rem;line-height:1.2}.brand b{color:var(--teal);font-weight:650}.brand small{display:block;font-size:.64rem;letter-spacing:.15em;color:var(--muted);margin-top:7px}.brand-icon{width:41px;height:41px;border:1px solid var(--line);border-radius:12px;display:grid;place-items:center}.brand-icon svg{width:31px;height:31px;fill:none;stroke:var(--teal);stroke-width:2.7;stroke-linecap:round;stroke-linejoin:round}.course-intro{margin:28px 0 24px;font-size:1rem;line-height:1.5}.course-intro span{color:var(--muted)}.progress-label{font-size:.78rem;display:flex;justify-content:space-between;color:var(--muted)}progress{appearance:none;width:100%;height:5px;border:0;background:var(--panel2);margin:9px 0 23px;border-radius:6px;overflow:hidden}progress::-webkit-progress-bar{background:var(--panel2)}progress::-webkit-progress-value{background:var(--teal);border-radius:6px}progress::-moz-progress-bar{background:var(--teal)}.nav-group-label{text-transform:uppercase;letter-spacing:.12em;color:var(--muted);font-size:.67rem;margin:18px 0 7px 10px}.nav-item{display:flex;align-items:center;gap:10px;width:100%;border:0;background:transparent;padding:10px 9px;margin:3px 0;text-align:left;border-radius:8px;color:var(--muted);font-size:.875rem;line-height:1.3}.nav-item:hover{background:var(--panel2);color:var(--ink)}.nav-item.active{background:var(--panel2);color:var(--ink)}.nav-marker{width:17px;height:17px;border:1px solid var(--line);border-radius:50%;display:grid;place-items:center;flex:none;font-size:.66rem;line-height:1}.nav-item.active .nav-marker{background:var(--teal);border-color:var(--teal);box-shadow:inset 0 0 0 4px var(--panel2)}.nav-item.completed .nav-marker{background:var(--teal);color:var(--sidebar);border-color:var(--teal);box-shadow:none}.sidebar-bottom{margin-top:auto;padding:30px 9px 0;display:grid;gap:12px}.local-note{font-size:.75rem;color:var(--muted);line-height:1.5}.text-button{padding:0;border:0;background:none;color:var(--muted);text-align:left;font-size:.875rem;line-height:1.5}.text-button:hover{color:var(--teal)}.page-shell{margin-left:254px}.topbar{display:flex;align-items:center;justify-content:space-between;min-height:74px;padding:0 42px;border-bottom:1px solid var(--line);gap:16px}.topbar-label{font-size:.68rem;letter-spacing:.17em;color:var(--muted)}.topbar-actions{display:flex;align-items:center;gap:23px}.theme-button{background:var(--panel);border:1px solid var(--line);font-size:.8rem;border-radius:24px;padding:6px 13px}.menu-button{display:none}.icon-button{background:none;border:1px solid var(--line);border-radius:8px;width:36px;height:36px;font-size:1.3rem;line-height:1}main{max-width:1430px;margin:0 auto;padding:38px 42px 20px;outline:0}.lesson-heading{margin-bottom:28px}.eyebrow{color:var(--teal);font-size:.73rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;margin-bottom:11px}.lesson-summary{font-size:1.075rem;color:var(--muted);line-height:1.65;max-width:840px;margin-top:15px}.lesson-meta{margin-top:16px;font-size:.8rem;color:var(--muted);display:flex;gap:18px;align-items:center}.lesson-meta span:first-child{color:var(--ink)}.lab{background:var(--panel);border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:var(--shadow);margin-bottom:36px}.lab-heading{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;padding:21px 25px 17px;border-bottom:1px solid var(--line)}.lab-heading h2{font-size:1.13rem;font-weight:600}.lab-subtitle{font-size:.85rem;color:var(--muted);margin-top:6px;max-width:750px}.lab-label{font-size:.65rem;letter-spacing:.14em;color:var(--teal);margin-bottom:5px;text-transform:uppercase}.live-chip{font-size:.7rem;color:var(--muted);border:1px solid var(--line);padding:4px 9px;border-radius:20px;white-space:nowrap}.lab-body{display:grid;grid-template-columns:minmax(0,1fr) 260px}.visual-column{min-width:0;padding:20px 24px}.controls-column{background:var(--panel2);border-left:1px solid var(--line);padding:23px 21px;display:flex;flex-direction:column;gap:21px}.controls-column h3{font-size:.87rem;color:var(--ink)}.control{display:block;margin:0}.control-header{display:flex;justify-content:space-between;align-items:baseline;gap:9px;margin-bottom:7px}.control-label{font-size:.875rem;color:var(--ink);line-height:1.4}.control output{font-size:.85rem;color:var(--teal);font-variant-numeric:tabular-nums;white-space:nowrap}.control-help{font-size:.75rem;color:var(--muted);line-height:1.5;margin-top:5px}input[type=range]{accent-color:var(--teal);width:100%;height:23px;cursor:pointer;margin:0;display:block}select{width:100%;border:1px solid var(--line);background:var(--panel);padding:9px 30px 9px 10px;border-radius:7px;color:var(--ink);font-size:.85rem;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='m1 1 5 5 5-5' fill='none' stroke='%23899b98' stroke-width='1.7'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 11px center}.toggle-control{display:flex;gap:10px;align-items:flex-start;font-size:.85rem;line-height:1.5}.toggle-control input{accent-color:var(--teal);width:18px;height:18px;margin:3px 0 0;flex-shrink:0}.button{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;font-size:.875rem;line-height:1.4;padding:11px 17px;border:1px solid var(--line);border-radius:8px;background:var(--panel2);color:var(--ink);font-weight:550;gap:8px}.button:hover{filter:brightness(1.1)}.button.primary{background:var(--teal);border-color:var(--teal);color:var(--sidebar)}.button.small{padding:7px 11px;font-size:.8rem}.button-row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.presets{display:flex;flex-wrap:wrap;gap:6px}.preset{font-size:.75rem;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px 9px}.preset:hover{border-color:var(--teal)}.control-separator{height:1px;background:var(--line)}.scene{width:100%;line-height:0;min-height:145px}.scene svg{width:100%;height:auto;max-height:225px}.scene.plate-scene svg{max-height:310px}.legend{display:flex;gap:15px;row-gap:7px;flex-wrap:wrap;font-size:.75rem;color:var(--muted);padding:7px 0 6px;line-height:1.4}.legend span{display:flex;align-items:center;gap:6px}.swatch{display:inline-block;width:20px;height:0;border-top:2px solid var(--series)}.swatch.dashed{border-top-style:dashed}.chart-wrap{width:100%;line-height:0;position:relative;overflow:hidden}.chart-wrap svg{width:100%;height:auto;min-height:160px;cursor:crosshair}.chart-title{font-size:.8rem;color:var(--muted);margin-top:13px}.small-chart svg{min-height:120px}.plot-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}.readouts{display:flex;gap:24px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:14px;margin-top:8px}.readout{font-size:.75rem;color:var(--muted);line-height:1.4}.readout b{display:block;font-size:1.13rem;font-weight:550;color:var(--ink);font-variant-numeric:tabular-nums;margin-top:4px}.readout b em{font-size:.75rem;font-style:normal;color:var(--muted);font-weight:400}.playback{display:flex;gap:12px;align-items:center;margin-top:18px;padding-top:15px;border-top:1px solid var(--line)}.playback input{flex:1;min-width:30px}.time-label{font-size:.8rem;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap;width:52px}.playback-help{font-size:.7rem;color:var(--muted);margin-top:6px}.live-note{border-top:1px solid var(--line);padding:14px 24px;font-size:.84rem;line-height:1.6;color:var(--muted);background:var(--panel)}.live-note strong{color:var(--ink)}.formula{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.82rem;padding:11px 13px;border-radius:7px;background:var(--bg);border:1px solid var(--line);line-height:1.6;overflow-wrap:anywhere}.anatomy-scroll{overflow-x:auto;scrollbar-width:thin}.anatomy-scroll svg{min-width:690px;width:100%;height:auto;display:block}.node-detail{margin-top:15px;padding:17px 20px;border-radius:11px;background:var(--panel2);display:grid;grid-template-columns:150px 1fr;gap:20px;align-items:start}.node-detail h3{color:var(--teal);font-size:1rem}.node-detail .symbol{font-family:ui-monospace,monospace;font-size:.8rem;color:var(--muted);margin-top:8px}.node-detail p{font-size:.9rem;color:var(--muted);line-height:1.6}.node-buttons{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0 0}.node-buttons button{background:none;border:1px solid var(--line);padding:5px 10px;font-size:.75rem;border-radius:30px}.node-buttons button.selected{background:var(--teal);color:var(--sidebar);border-color:var(--teal)}.reading-grid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:38px;margin-bottom:34px}.lesson-body{max-width:780px;font-size:1rem;color:var(--muted);line-height:1.85}.lesson-body h2,.lesson-body h3{color:var(--ink);margin:1.6em 0 .7em}.lesson-body>:first-child{margin-top:0}.lesson-body strong{color:var(--ink)}.lesson-body p{margin:0 0 1em}.lesson-body ul,.lesson-body ol{padding-left:23px;margin:14px 0 20px}.lesson-body li+li{margin-top:9px}.lesson-body code{color:var(--ink);background:var(--panel2);padding:2px 5px;border-radius:3px;font-size:.89em}.lesson-body details{border:1px solid var(--line);border-radius:9px;padding:14px 17px;margin:22px 0;background:var(--panel)}.lesson-body summary{color:var(--ink);cursor:pointer;font-weight:550;line-height:1.5}.lesson-body details[open] summary{margin-bottom:15px}.lesson-body table{border-collapse:collapse;width:100%;font-size:.875rem;margin:18px 0}.lesson-body td,.lesson-body th{padding:10px 12px;text-align:left;border-bottom:1px solid var(--line)}.lesson-body th{color:var(--ink)}.practice{align-self:start;border-top:3px solid var(--teal);background:var(--panel);padding:23px;border-radius:0 0 12px 12px}.practice h3{margin-bottom:17px}.practice .predict{color:var(--ink);font-size:.92rem;line-height:1.65}.practice ol{padding-left:21px;color:var(--muted);font-size:.88rem;line-height:1.7;margin:17px 0}.practice li+li{margin-top:13px}.practice .notice{font-size:.87rem;line-height:1.7;color:var(--muted);border-top:1px solid var(--line);padding-top:16px;margin-top:17px}.practice .notice strong{color:var(--teal);display:block;margin-bottom:3px}.takeaway{background:var(--panel2);border-left:3px solid var(--teal);padding:18px 22px;margin-bottom:30px;font-size:1rem;line-height:1.7}.takeaway .label{display:block;color:var(--teal);font-size:.67rem;letter-spacing:.13em;text-transform:uppercase;margin-bottom:7px}.knowledge-check{background:var(--panel);border:1px solid var(--line);padding:26px;border-radius:14px}.check-eyebrow{color:var(--violet);font-size:.69rem;letter-spacing:.13em;text-transform:uppercase;margin-bottom:9px}.knowledge-check h3{font-size:1.05rem;line-height:1.6;max-width:850px}.quiz-options{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:21px}.quiz-option{text-align:left;background:var(--panel2);padding:14px 17px;border:1px solid var(--line);border-radius:8px;display:flex;gap:12px;align-items:baseline;font-size:.875rem;line-height:1.6}.quiz-option .option-label{font-size:.75rem;color:var(--muted)}.quiz-option:hover{border-color:var(--muted)}.quiz-option.correct{border-color:var(--teal)}.quiz-option.incorrect{border-color:var(--pink)}.quiz-result{margin-top:17px;padding:15px 17px;border-radius:8px;background:var(--panel2);font-size:.92rem;color:var(--muted);line-height:1.65}.quiz-result strong{color:var(--teal)}.quiz-result.wrong strong{color:var(--pink)}.lesson-bottom{display:flex;gap:12px;align-items:center;justify-content:space-between;margin-top:28px}.lesson-bottom .button-row{justify-content:flex-end}.sources-mini{font-size:.76rem;color:var(--muted);margin-top:26px;line-height:1.7}.sources-mini a{color:var(--muted)}.page-footer{margin:24px 42px 0;padding:22px 0 30px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:20px;color:var(--muted);font-size:.75rem}dialog{max-width:850px;width:calc(100% - 36px);max-height:85vh;border:1px solid var(--line);border-radius:16px;padding:27px 30px;background:var(--panel);color:var(--ink);box-shadow:var(--shadow)}dialog::backdrop{background:#061012bb;backdrop-filter:blur(4px)}.dialog-top{display:flex;justify-content:space-between;gap:20px;align-items:center;margin-bottom:24px}.dialog-top h2{font-size:1.5rem}#dialog-body{color:var(--muted);font-size:.94rem}#dialog-body h3{color:var(--ink);margin:26px 0 12px}#dialog-body p{margin:0 0 15px}#dialog-body li{margin:0 0 16px}.glossary-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 27px}.glossary-grid dt{font-weight:600;color:var(--ink);margin-top:17px}.glossary-grid dd{margin:4px 0 0;font-size:.875rem;line-height:1.7}.metrics{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-top:15px}.metric{font-size:.7rem;color:var(--muted);padding:12px 0;border-top:1px solid var(--line)}.metric b{font-size:1.05rem;color:var(--ink);font-weight:550;display:block}.metrics-note{font-size:.7rem;color:var(--muted);line-height:1.5;margin-top:4px}.effort-bars{display:grid;gap:10px;margin-top:18px}.effort-row{display:grid;grid-template-columns:30px 1fr 48px;align-items:center;gap:8px;font-size:.75rem;color:var(--muted)}.effort-track{height:7px;background:var(--bg);border-radius:6px;position:relative;overflow:hidden}.effort-fill{height:100%;border-radius:6px;position:absolute;min-width:0}.effort-row output{text-align:right;font-variant-numeric:tabular-nums}.challenge-brief{padding:16px 19px;background:var(--panel2);border-radius:9px;margin-bottom:16px;font-size:.9rem;color:var(--muted)}.challenge-brief strong{color:var(--ink)}.challenge-report{font-size:.86rem;color:var(--muted);line-height:1.7;margin-top:12px}.challenge-report b{color:var(--teal)}.note-inline{font-size:.8rem;color:var(--muted);line-height:1.6;margin-top:12px}.plate-help{font-size:.75rem;color:var(--muted);text-align:center}.plate-actions{display:flex;gap:9px;justify-content:center;margin:10px 0}.plate-scene{cursor:crosshair}.plate-data{font-variant-numeric:tabular-nums}.quality-note{font-size:.75rem;color:var(--muted);line-height:1.6;padding:13px 0}.no-js{padding:30px} .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);border:0}
+@media(min-width:1600px){main{padding-left:52px;padding-right:52px}.lab-body{grid-template-columns:minmax(0,1fr) 280px}.reading-grid{gap:52px;grid-template-columns:minmax(0,1fr) 340px}}
+@media(max-width:1180px){.sidebar{width:225px;padding:25px 16px}.page-shell{margin-left:225px}main{padding:28px 26px}.topbar{padding:0 26px}.lab-body{grid-template-columns:minmax(0,1fr) 230px}.visual-column{padding:16px}.controls-column{padding:20px 16px}.reading-grid{grid-template-columns:minmax(0,1fr) 250px;gap:26px}.page-footer{margin-left:26px;margin-right:26px}.node-detail{grid-template-columns:1fr;gap:8px}.node-detail .symbol{display:inline;margin-left:8px}.quiz-options{grid-template-columns:1fr}}
+@media(max-width:980px){.sidebar{width:210px;padding:24px 13px}.page-shell{margin-left:210px}.lab-body{grid-template-columns:1fr}.controls-column{border-left:0;border-top:1px solid var(--line);display:grid;grid-template-columns:1fr 1fr;gap:18px 23px;padding:21px}.controls-column>h3,.controls-column>.control-separator,.controls-column>.presets,.controls-column>.formula,.controls-column>.quality-note,.controls-column>.effort-bars,.controls-column>.challenge-report,.controls-column>.note-inline{grid-column:1/-1}.reading-grid{grid-template-columns:1fr}.practice{order:-1}.practice ol{columns:2;column-gap:30px}.practice ol li{break-inside:avoid}.topbar-label{font-size:.6rem;letter-spacing:.1em}.topbar-actions{gap:14px}.scene svg{max-height:195px}.page-footer{flex-direction:column;gap:10px}.lesson-bottom{flex-wrap:wrap}}
+@media(max-width:760px){.sidebar{transform:translateX(-100%);width:260px;transition:transform .2s;box-shadow:15px 0 50px #0005}.sidebar.open{transform:translateX(0)}.page-shell{margin-left:0}.menu-button{display:block;flex:none}.topbar{min-height:62px;padding:0 20px;gap:12px}.topbar-label{margin-right:auto;max-width:155px;line-height:1.5}.topbar-actions{gap:14px}.topbar-actions .text-button{font-size:.8rem}main{padding:27px 19px 15px}h1{font-size:2.3rem}.lesson-summary{font-size:1rem}.lesson-meta{font-size:.75rem;gap:13px}.lab-heading{padding:19px 18px}.live-chip{display:none}.visual-column{padding:14px 12px}.scene{min-height:120px}.scene svg{max-height:185px}.readouts{gap:21px}.readout b{font-size:1rem}.legend{font-size:.7rem;gap:12px}.live-note{padding:14px 18px}.controls-column{padding:21px 18px}.chart-wrap svg{min-height:150px}.small-chart svg{min-height:110px}.playback-help{font-size:.7rem}.anatomy-scroll{margin:0 -12px}.anatomy-scroll svg{min-width:690px}.node-detail{padding:15px}.node-buttons{gap:6px}.reading-grid{gap:25px}.practice{padding:20px}.practice ol{columns:1}.lesson-body{font-size:.98rem}.knowledge-check{padding:21px 18px}.lesson-bottom{align-items:stretch}.lesson-bottom>.button-row{width:100%;justify-content:flex-start}.page-footer{margin:20px}.glossary-grid{grid-template-columns:1fr}.metrics{gap:8px}.metric{font-size:.66rem}.metric b{font-size:.95rem}dialog{padding:23px 21px}.lab{border-radius:13px}.plate-scene svg{max-height:300px}}
+@media(max-width:420px){.topbar-label{display:none}.topbar-actions{margin-left:auto}.controls-column{grid-template-columns:1fr}.controls-column>*{grid-column:1/-1}.lesson-meta{flex-wrap:wrap}.button{font-size:.82rem;padding:10px 13px}.playback{gap:8px}.time-label{font-size:.75rem;width:44px}.metrics{grid-template-columns:1fr 1fr}.metrics .metric:last-child{grid-column:1/-1}.legend{gap:8px}.readouts{gap:16px}h1{font-size:2.1rem}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+.ff-compact{display:grid;grid-template-columns:1fr 1fr;gap:12px;font-size:.875rem;line-height:1.5;padding:8px 0 20px}.ff-compact>div{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:12px 10px;display:grid;gap:5px}.ff-compact .ff-input{font-size:.875rem;color:var(--muted)}.ff-compact strong{font-size:1rem}.ff-compact p,.ff-compact .ff-total{grid-column:1/-1;text-align:center}.ff-compact p{color:var(--muted);font-size:.875rem}.ff-total span{color:var(--muted)}
+@media(max-width:760px){.scene svg{max-height:none}.scene.plate-scene svg{max-height:none}.anatomy-scroll{padding-bottom:6px}}
+@media print{.sidebar,.topbar,.controls-column,.playback,.lesson-bottom,.page-footer,.quiz-options{display:none}.page-shell{margin:0}body{background:white;color:black}main{padding:0}.lab,.knowledge-check{box-shadow:none;break-inside:avoid}.reading-grid{grid-template-columns:1fr}.lesson-body{color:black}}
+.lesson-heading{margin-bottom:23px}
+:root{--selected:#24473f}:root[data-theme="light"]{--selected:#c7eadd}
+.cursor-panel{display:flex;align-items:center;gap:18px;flex-wrap:wrap;background:var(--panel2);padding:10px 14px;border-radius:8px;margin:0 0 16px}
+.cursor-panel .readouts{padding:0;margin:0;flex:1 1 225px}
+.cursor-panel .control{flex:1 1 145px;max-width:210px}
+.cursor-panel .control-help{margin:5px 0 0}
+.cursor-panel .strategy-table th,.cursor-panel .strategy-table td{padding:.26rem .35rem}
+.lab-prediction{margin:0;padding:12px 22px;background:var(--panel2);border-bottom:1px solid var(--line);font-size:.94rem;line-height:1.55}
+.lab-prediction strong{color:var(--teal);margin-right:.45rem}
+.event-jumps{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 14px}
+.event-jumps button{display:inline-flex;gap:5px;align-items:baseline}
+.event-jumps b{font-variant-numeric:tabular-nums}
+.event-jumps button[aria-pressed=true]{border-color:var(--teal);color:var(--teal)}
+.legend .line-key{display:inline-block;flex:none;width:25px;height:10px;vertical-align:middle;margin-right:4px}
+.readouts:has(.strategy-table){display:block}
+.strategy-table{width:100%;border-collapse:collapse;font-size:.9rem;font-variant-numeric:tabular-nums}
+.strategy-table caption{text-align:left;font-weight:650;padding:0 0 .45rem;color:var(--ink)}
+.strategy-table th,.strategy-table td{text-align:right;border-top:1px solid var(--line);padding:.4rem .55rem}
+.strategy-table th:first-child{text-align:left}
+.strategy-table thead th{font-size:.8rem;color:var(--muted)}
+.strategy-table tbody th{font-weight:500}
+.steady-example{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 20px;margin:0 0 26px}
+.steady-example summary{cursor:pointer;color:var(--teal);font-weight:650;line-height:1.5}
+.steady-body{max-width:850px}
+.steady-body p{line-height:1.6}
+.steady-grid{display:grid;grid-template-columns:1.15fr 1fr;gap:28px;margin:22px 0 12px}
+.steady-grid h3{margin:0}.steady-grid input{width:100%;margin:12px 0}
+.steady-grid .presets,.controls-column .worked-link{margin:0}
+#steady-gain{float:right;color:var(--teal);font-variant-numeric:tabular-nums}
+.steady-axis,.steady-row{display:flex;justify-content:space-between;gap:6px}
+.steady-axis{font-size:.8rem;color:var(--muted);margin:12px 0 8px}
+.steady-row{font-size:.87rem;font-variant-numeric:tabular-nums}
+.steady-track{position:relative;height:12px;margin:5px 0 14px;background:var(--panel2);border:1px solid var(--line);border-radius:8px}
+.steady-track::before{content:"";position:absolute;left:50%;top:-3px;height:16px;border-left:1px dashed var(--ink)}
+.steady-point{position:absolute;top:50%;transform:translate(-50%,-50%);width:10px;height:10px;border-radius:50%;background:var(--teal);border:1px solid var(--ink)}
+.steady-point.baseline{left:11.53846%;background:var(--violet);border-radius:0}
+.steady-result{font-variant-numeric:tabular-nums}
+.steady-math{border-top:1px solid var(--line);padding-top:12px;margin-top:16px}
+@media(max-width:760px){.sidebar:not(.open){visibility:hidden}.lab-prediction{padding:12px 16px}.steady-grid{grid-template-columns:1fr;gap:18px}.event-jumps .preset{min-height:36px}}
+@media(max-width:440px){.topbar{gap:7px;padding-inline:12px}.topbar-actions{gap:10px}.steady-example{padding:12px}.steady-grid{margin-top:14px}}
+@media print{.event-jumps,.worked-link{display:none}}
+
+.anatomy-scroll svg.compact-loop{min-width:0;width:100%;max-width:405px;height:auto;margin:auto}
+</style>
+</head>
+<body>
+  <noscript><p class="no-js">Enable JavaScript to use Control Lab’s interactive lessons and simulations.</p></noscript>
+  <a href="#lesson-content" class="skip-link">Skip to lesson</a>
+  <aside class="sidebar" id="sidebar" aria-label="Course navigation">
+    <a class="brand" href="#foundations" aria-label="Control Lab home"><span class="brand-icon" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M4 23h8l6-15 6 24 6-17h6"/></svg></span><span>Control <b>Lab</b><small>ECEN 470</small></span></a>
+    <div class="course-intro">Module 01<br><span>Feedback and feedforward</span></div>
+    <div class="progress-label"><span>Your progress</span><span id="progress-label">0 of 12</span></div>
+    <progress id="course-progress" max="12" value="0" aria-label="Lessons completed"></progress>
+    <nav id="lesson-nav" aria-label="Lessons"></nav>
+    <div class="sidebar-bottom"><span class="local-note">Explore at your own pace.<br>Progress stays in this browser.</span><button type="button" class="text-button" data-action="sources">Sources & model notes</button></div>
+  </aside>
+  <div class="page-shell">
+    <header class="topbar">
+      <button type="button" class="icon-button menu-button" id="menu-toggle" aria-controls="sidebar" aria-label="Open lesson menu" aria-expanded="false">☰</button>
+      <span class="topbar-label">MODULE 01 / FEEDBACK AND FEEDFORWARD</span>
+      <div class="topbar-actions"><button type="button" class="text-button" data-action="download">Download HTML</button><button type="button" class="text-button" data-action="glossary">Glossary</button><button type="button" class="theme-button" data-action="theme" aria-label="Switch color theme">Light mode</button></div>
+    </header>
+    <main id="lesson-content" tabindex="-1"></main>
+    <footer class="page-footer"><span>Lecture notes · W01-1 and W05-2</span><button type="button" class="text-button" data-action="sources">Sources & assumptions</button></footer>
+  </div>
+  <dialog id="info-dialog" aria-labelledby="dialog-title"><div class="dialog-top"><h2 id="dialog-title"></h2><button type="button" class="icon-button" data-action="close-dialog" aria-label="Close dialog">×</button></div><div id="dialog-body"></div></dialog>
+  <script>window.CONTROL_SOURCES = [
+  {
+    "id": "astrom",
+    "title": "Feedback Systems: Introduction",
+    "url": "https://fbswiki.org/wiki/index.php/Introduction",
+    "organization": "Karl J. Åström and Richard M. Murray, Feedback Systems",
+    "note": "Feedback connects sensing, computation, and actuation in a cycle. It can reduce sensitivity to uncertainty and change system dynamics, but can also cause instability and turn sensor noise into real motion."
+  },
+  {
+    "id": "ctms-pid",
+    "title": "Introduction: PID Controller Design",
+    "url": "https://ctms.engin.umich.edu/CTMS/?example=Introduction&section=ControlPID",
+    "organization": "University of Michigan, Control Tutorials for MATLAB and Simulink",
+    "note": "Explains proportional, integral, and derivative contributions to control effort. Its tuning-effect table is a set of common tendencies, not universal guarantees for every plant and controller."
+  },
+  {
+    "id": "ctms-model",
+    "title": "Introduction: System Modeling",
+    "url": "https://ctms.engin.umich.edu/CTMS/index.php?example=Introduction&section=SystemModeling",
+    "organization": "University of Michigan, Control Tutorials for MATLAB and Simulink",
+    "note": "Shows how physical laws become differential equations and simplified models. A model's assumptions define which behaviors the model can explain."
+  },
+  {
+    "id": "mathworks-ff",
+    "title": "What Is Feedforward Control?",
+    "url": "https://www.mathworks.com/videos/control-systems-in-practice-part-3-what-is-feedforward-control-1535712796292.html",
+    "organization": "MathWorks, Control Systems in Practice",
+    "note": "Feedforward uses known commands or measured disturbances and a model to calculate useful control effort. Feedback can correct the remaining modeling error. Exact dynamic inversion may be impossible or noncausal."
+  },
+  {
+    "id": "mathworks-aw",
+    "title": "Anti-Windup Control Using PID Controller Block",
+    "url": "https://www.mathworks.com/help/simulink/slref/anti-windup-control-using-a-pid-controller.html",
+    "organization": "MathWorks Documentation",
+    "note": "Explains saturation, conditional integration, back-calculation, and tracking. Anti-windup must account for the control actually reaching the actuator, including additional feedforward contributions or inner actuator dynamics."
+  },
+  {
+    "id": "ctms-ball",
+    "title": "Ball & Beam: System Modeling",
+    "url": "https://ctms.engin.umich.edu/CTMS/index.php?example=BallBeam&section=SystemModeling",
+    "organization": "University of Michigan, Control Tutorials for MATLAB and Simulink",
+    "note": "Derives a small-angle model in which beam angle changes ball acceleration. This supports the one-axis analogy used in the module; it is not a complete model or calibration of a two-axis ball-and-plate apparatus."
+  },
+  {
+    "id": "ctms-analysis",
+    "title": "Introduction: System Analysis",
+    "url": "https://ctms.engin.umich.edu/CTMS/?example=Introduction&section=SystemAnalysis",
+    "organization": "University of Michigan, Control Tutorials for MATLAB and Simulink",
+    "note": "Describes stability, first-order time constants and gain, second-order responses, rise time, overshoot, and settling. The 63% rule applies to a first-order step response after any pure delay."
+  }
+];</script>
+  <script>/* Control Lab teaching models. Deterministic, dependency-free, and usable in Node. */
+(function (root, factory) {
+  const api = factory();
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  root.ControlSim = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+  'use strict';
+
+  const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
+  const number = (value, fallback) => Number.isFinite(Number(value)) && value !== null && value !== '' ? Number(value) : fallback;
+  const setting = (options, name, fallback) => number(options[name], fallback);
+  const bool = (value, fallback) => value === undefined ? fallback : !!value;
+  const roundTime = value => Math.round(value * 1e8) / 1e8;
+
+  function randomGenerator(seed) {
+    let state = (number(seed, 314159265) >>> 0) || 1;
+    return function () {
+      state ^= state << 13; state ^= state >>> 17; state ^= state << 5;
+      return (state >>> 0) / 4294967296;
+    };
+  }
+
+  function referenceFunction(options, defaults) {
+    const initial = setting(options, 'initialReference', 0);
+    const reference = setting(options, 'reference', defaults.reference);
+    const stepTime = Math.max(0, setting(options, 'stepTime', 1));
+    const schedule = Array.isArray(options.referenceSchedule)
+      ? options.referenceSchedule.filter(item => item && Number.isFinite(Number(item.t)) && Number.isFinite(Number(item.value)))
+        .map(item => ({ t: Number(item.t), value: Number(item.value) })).sort((a, b) => a.t - b.t)
+      : null;
+    const returnSetting = options.referenceChangeTime === undefined ? options.returnTime : options.referenceChangeTime;
+    const returnTime = returnSetting === undefined || returnSetting === null ? Infinity : number(returnSetting, Infinity);
+    const after = setting(options, 'referenceAfter', initial);
+    return {
+      initial, reference, stepTime,
+      at(t) {
+        if (schedule && schedule.length) {
+          let value = initial;
+          for (let i = 0; i < schedule.length && schedule[i].t <= t + 1e-10; i++) value = schedule[i].value;
+          return value;
+        }
+        if (t >= returnTime - 1e-10) return after;
+        return t >= stepTime - 1e-10 ? reference : initial;
+      }
+    };
+  }
+
+  function loadFunction(options, defaults) {
+    const amount = setting(options, 'load', setting(options, 'disturbance', defaults.load));
+    const onset = Math.max(0, setting(options, 'loadTime', setting(options, 'disturbanceTime', 8)));
+    const end = options.loadEnd === undefined || options.loadEnd === null ? Infinity : number(options.loadEnd, Infinity);
+    const initial = setting(options, 'initialLoad', 0);
+    return { amount, onset, end, at(t) { return t >= onset - 1e-10 && t < end - 1e-10 ? amount : initial; } };
+  }
+
+  function setup(options, defaults) {
+    const dt = clamp(setting(options, 'dt', 0.01), 0.0005, 0.05);
+    const duration = clamp(setting(options, 'duration', 20), dt, 300);
+    const min = setting(options, 'min', defaults.min);
+    const limit = Math.max(min + 1e-8, setting(options, 'limit', defaults.limit));
+    return {
+      dt, duration, steps: Math.ceil(duration / dt),
+      sampleEvery: Math.max(1, Math.round(setting(options, 'sampleEvery', 5))),
+      min, limit,
+      mode: options.mode || defaults.mode,
+      kp: setting(options, 'kp', defaults.kp),
+      ki: setting(options, 'ki', defaults.ki),
+      kd: setting(options, 'kd', defaults.kd),
+      noise: Math.max(0, setting(options, 'noise', 0)),
+      delay: Math.max(0, setting(options, 'delay', 0)),
+      derivativeTau: Math.max(0, setting(options, 'derivativeTau', defaults.derivativeTau)),
+      antiWindup: bool(options.antiWindup, true),
+      reference: referenceFunction(options, defaults),
+      load: loadFunction(options, defaults),
+      random: randomGenerator(options.seed)
+    };
+  }
+
+  function controlFlags(mode) {
+    return {
+      p: ['p', 'pi', 'pd', 'pid', 'combined'].includes(mode),
+      i: ['pi', 'pid', 'combined'].includes(mode),
+      d: ['pd', 'pid', 'combined'].includes(mode),
+      ff: ['ff', 'combined'].includes(mode)
+    };
+  }
+
+  function controllerState(config, options) {
+    const flags = controlFlags(config.mode);
+    let integral = flags.i ? setting(options, 'initialIntegral', 0) : 0;
+    let previousMeasurement = null;
+    let filteredRate = 0;
+    return {
+      at(r, ym, ff, t) {
+        const e = r - ym;
+        const rate = previousMeasurement === null ? 0 : (ym - previousMeasurement) / config.dt;
+        const alpha = config.derivativeTau > 0 ? 1 - Math.exp(-config.dt / config.derivativeTau) : 1;
+        filteredRate += alpha * (rate - filteredRate);
+        previousMeasurement = ym;
+        const p = flags.p ? config.kp * e : 0;
+        const d = flags.d ? -config.kd * filteredRate : 0;
+        ff = flags.ff ? ff : 0;
+        let integralHeld = false;
+        if (flags.i && t > 0) {
+          const increment = config.ki * e * config.dt;
+          const proposal = integral + increment;
+          const proposedOutput = p + proposal + d + ff;
+          integralHeld = config.antiWindup && ((proposedOutput > config.limit && increment > 0) || (proposedOutput < config.min && increment < 0));
+          if (!integralHeld) integral = proposal;
+        }
+        let raw = p + integral + d + ff;
+        if (config.mode === 'open') raw = t >= config.reference.stepTime - 1e-10 ? setting(options, 'manual', 60) : setting(options, 'initialManual', setting(options, 'manualBefore', 0));
+        const u = clamp(raw, config.min, config.limit);
+        return { e, p, i: integral, d, ff, raw, u, saturated: Math.abs(u - raw) > 1e-8, integralHeld, measuredRate: filteredRate };
+      }
+    };
+  }
+
+  function delayedCommand(history, index, delay, dt, initial) {
+    const source = index - delay / dt;
+    if (source < 0) return initial;
+    const lower = Math.floor(source + 1e-10);
+    const fraction = Math.max(0, source - lower);
+    const first = history[Math.min(lower, index)];
+    const second = history[Math.min(lower + 1, index)];
+    return first + fraction * (second - first);
+  }
+
+  /** Motor: dy/dt = (gain * appliedCommand - y - load) / tau, y >= 0.
+   * y, r, load: % nominal speed. u: % maximum drive. Gain: speed% / drive%.
+   * The load is an output-equivalent opposing load, not motor torque in SI units.
+   * Command delay is in the plant path; recorded uApplied exposes that delay.
+   */
+  function motor(options = {}) {
+    const defaults = { reference: 60, load: 20, min: 0, limit: 100, mode: 'pi', kp: 1.6, ki: 0.7, kd: 0, derivativeTau: 0.12 };
+    const c = setup(options, defaults);
+    const gain = Math.max(0.001, setting(options, 'gain', 1));
+    const tau = Math.max(0.01, setting(options, 'tau', 1.8));
+    const estimatedGain = Math.max(0.001, setting(options, 'feedforwardEstimate', 1));
+    const estimateLoad = bool(options.ffMeasuredLoad, true);
+    const loadFactor = setting(options, 'ffLoadEstimate', 1);
+    const control = controllerState(c, options);
+    let y = Math.max(0, setting(options, 'initialY', 0));
+    const initialU = clamp(setting(options, 'initialU', 0), c.min, c.limit);
+    const samples = [], history = [];
+    for (let n = 0; n <= c.steps; n++) {
+      const t = Math.min(c.duration, n * c.dt);
+      const r = c.reference.at(t), load = c.load.at(t);
+      const ym = y + c.noise * (2 * c.random() - 1);
+      const ff = (r + (estimateLoad ? load * loadFactor : 0)) / estimatedGain;
+      const effort = control.at(r, ym, ff, t);
+      history.push(effort.u);
+      const uApplied = delayedCommand(history, n, c.delay, c.dt, initialU);
+      if (n % c.sampleEvery === 0 || n === c.steps) samples.push({ t: roundTime(t), r, y, ym, ...effort, uApplied, load, realError: r - y });
+      if (n === c.steps) break;
+      const step = Math.min(c.dt, c.duration - t);
+      const equilibrium = gain * uApplied - load;
+      y = Math.max(0, equilibrium + (y - equilibrium) * Math.exp(-step / tau));
+    }
+    return { samples, meta: { model: 'first-order motor', units: { y: '% nominal speed', u: '% maximum drive', time: 's', load: '% speed-equivalent load' }, gain, tau, estimatedGain, stepTime: c.reference.stepTime, loadTime: c.load.onset, delay: c.delay, dt: c.dt, duration: c.duration, min: c.min, limit: c.limit, mode: c.mode, antiWindup: c.antiWindup, equation: 'dy/dt = (gain·uApplied − y − load)/tau; y ≥ 0', assumptions: 'A normalized, first-order motor with opposing load and no reverse rotation. This is a conceptual model, not a specific motor calibration.' } };
+  }
+
+  /** Position: y' = v; v' = accelGain * uApplied - drag * v + load.
+   * Position and effort have normalized teaching units. A static position needs
+   * no effort in the absence of a disturbance; that differs from motor speed.
+   */
+  function position(options = {}) {
+    const adjusted = { ...options, manual: setting(options, 'manual', 0) };
+    if (options.min === undefined) adjusted.min = -Math.abs(setting(options, 'limit', 2));
+    const defaults = { reference: 1, load: 0, min: -2, limit: 2, mode: 'pid', kp: 2.4, ki: 0, kd: 1.5, derivativeTau: 0.10 };
+    const c = setup(adjusted, defaults);
+    const accelGain = Math.max(0.001, setting(options, 'accelGain', 1));
+    const drag = Math.max(0, setting(options, 'drag', 0.25));
+    const estimatedGain = Math.max(0.001, setting(options, 'feedforwardEstimate', accelGain));
+    const estimateLoad = bool(options.ffMeasuredLoad, true);
+    const control = controllerState(c, adjusted);
+    let y = setting(options, 'initialY', 0), v = setting(options, 'initialV', 0);
+    const initialU = clamp(setting(options, 'initialU', 0), c.min, c.limit);
+    const samples = [], history = [];
+    for (let n = 0; n <= c.steps; n++) {
+      const t = Math.min(c.duration, n * c.dt);
+      const r = c.reference.at(t), load = c.load.at(t);
+      const ym = y + c.noise * (2 * c.random() - 1);
+      const ff = estimateLoad ? -load * setting(options, 'ffLoadEstimate', 1) / estimatedGain : 0;
+      const effort = control.at(r, ym, ff, t);
+      history.push(effort.u);
+      const uApplied = delayedCommand(history, n, c.delay, c.dt, initialU);
+      if (n % c.sampleEvery === 0 || n === c.steps) samples.push({ t: roundTime(t), r, y, ym, v, ...effort, uApplied, load, realError: r - y });
+      if (n === c.steps) break;
+      const step = Math.min(c.dt, c.duration - t), acceleration = accelGain * uApplied + load;
+      if (drag > 1e-8) {
+        const exponential = Math.exp(-drag * step), equilibriumVelocity = acceleration / drag;
+        y += equilibriumVelocity * step + (v - equilibriumVelocity) * (1 - exponential) / drag;
+        v = equilibriumVelocity + (v - equilibriumVelocity) * exponential;
+      } else {
+        y += v * step + 0.5 * acceleration * step * step;
+        v += acceleration * step;
+      }
+    }
+    return { samples, meta: { model: 'damped moving mass', units: { y: 'position units', u: 'effort units', time: 's', load: 'acceleration units' }, accelGain, drag, stepTime: c.reference.stepTime, loadTime: c.load.onset, delay: c.delay, dt: c.dt, duration: c.duration, min: c.min, limit: c.limit, mode: c.mode, antiWindup: c.antiWindup, equation: 'y′ = v; v′ = accelGain·uApplied − drag·v + load', assumptions: 'A normalized, damped moving mass with no restoring spring and no travel limits. A ball on a nearly level plate has a related inertial response.' } };
+  }
+
+  /** Step-response metrics evaluated over a declared finite observation window.
+   * Without endTime, stop before the first later setpoint or load change.
+   * Null rise/settling values mean the criterion was not demonstrated in that
+   * window; they are not an assertion of mathematical instability.
+   */
+  function metrics(samples, options = {}) {
+    const valid = (samples || []).filter(s => Number.isFinite(s.t) && Number.isFinite(s.y) && Number.isFinite(s.r));
+    if (!valid.length) return { riseTime: null, overshoot: null, settlingTime: null, lastError: null, finalY: null, peak: null, settledInWindow: false, reason: 'No finite samples.' };
+    let firstStep = 0;
+    while (firstStep < valid.length && Math.abs(valid[firstStep].r - valid[0].r) < 1e-10) firstStep++;
+    const guessedStep = firstStep < valid.length ? valid[firstStep].t : valid[0].t;
+    const stepTime = setting(options, 'stepTime', guessedStep);
+    let startIndex = valid.findIndex(s => s.t >= stepTime - 1e-9);
+    if (startIndex < 0) startIndex = valid.length - 1;
+    const start = valid[startIndex];
+    const initialReference = setting(options, 'initialReference', startIndex > 0 ? valid[startIndex - 1].r : setting(options, 'initialY', valid[0].y));
+    const reference = setting(options, 'reference', start.r);
+    let endTime = setting(options, 'endTime', valid[valid.length - 1].t);
+    const autoWindow = options.endTime === undefined;
+    if (autoWindow) {
+      for (let i = startIndex + 1; i < valid.length; i++) {
+        if (Math.abs(valid[i].r - reference) > 1e-9 || Math.abs(number(valid[i].load, 0) - number(start.load, 0)) > 1e-9) {
+          endTime = valid[i - 1].t;
+          break;
+        }
+      }
+    }
+    const window = valid.filter(s => s.t >= stepTime - 1e-9 && s.t <= endTime + 1e-9);
+    if (!window.length) return { riseTime: null, overshoot: null, settlingTime: null, lastError: null, finalY: null, peak: null, settledInWindow: false, reason: 'Empty observation window.' };
+    const last = window[window.length - 1], amplitude = reference - initialReference, direction = Math.sign(amplitude) || 1;
+    const absAmplitude = Math.abs(amplitude), tolerance = Math.max(0, setting(options, 'tolerance', 0.02)), band = absAmplitude * tolerance;
+    const minimumDwell = Math.max(0, setting(options, 'minimumSettledDuration', 0.5));
+    let peakSample = window[0], peakProgress = -Infinity, iae = 0, errorSquared = 0, saturatedCount = 0;
+    for (let i = 0; i < window.length; i++) {
+      const s = window[i], progress = direction * (s.y - initialReference);
+      if (progress > peakProgress) { peakProgress = progress; peakSample = s; }
+      errorSquared += (reference - s.y) ** 2;
+      if (s.saturated) saturatedCount++;
+      if (i > 0) iae += 0.5 * (Math.abs(reference - s.y) + Math.abs(reference - window[i - 1].y)) * (s.t - window[i - 1].t);
+    }
+    function crossing(fraction) {
+      if (absAmplitude < 1e-10) return null;
+      const level = absAmplitude * fraction;
+      for (let i = 0; i < window.length; i++) {
+        const progress = direction * (window[i].y - initialReference);
+        if (progress >= level) {
+          if (!i) return window[i].t;
+          const before = direction * (window[i - 1].y - initialReference);
+          const fractionBetween = progress === before ? 0 : (level - before) / (progress - before);
+          return window[i - 1].t + clamp(fractionBetween, 0, 1) * (window[i].t - window[i - 1].t);
+        }
+      }
+      return null;
+    }
+    const t10 = crossing(0.1), t90 = crossing(0.9);
+    let settlingAt = null, lastOutside = -1;
+    if (absAmplitude > 1e-10) {
+      window.forEach((s, i) => { if (Math.abs(s.y - reference) > band + 1e-12) lastOutside = i; });
+      const candidate = lastOutside + 1;
+      if (candidate < window.length && last.t - window[candidate].t >= minimumDwell - 1e-9) settlingAt = window[candidate].t;
+    }
+    return {
+      riseTime: t10 === null || t90 === null ? null : t90 - t10,
+      timeTo90: t90 === null ? null : t90 - stepTime,
+      overshoot: absAmplitude < 1e-10 ? null : Math.max(0, direction * (peakSample.y - reference)) / absAmplitude * 100,
+      overshootPercent: absAmplitude < 1e-10 ? null : Math.max(0, direction * (peakSample.y - reference)) / absAmplitude * 100,
+      settlingTime: settlingAt === null ? null : settlingAt - stepTime,
+      settledInWindow: settlingAt !== null,
+      settlingConfirmedFor: settlingAt === null ? 0 : last.t - settlingAt,
+      lastError: reference - last.y, finalY: last.y, peak: peakSample.y, peakTime: peakSample.t - stepTime,
+      rmsError: Math.sqrt(errorSquared / window.length), iae, saturationFraction: saturatedCount / window.length,
+      stepTime, endTime: last.t, reference, initialReference, stepAmplitude: amplitude, tolerance, band,
+      windowNote: autoWindow ? 'Before the next reference or load change, within the simulated horizon.' : 'Within the requested observation window.'
+    };
+  }
+
+  /** Two-axis ball-and-plate teaching model, advanced one small time step at a time.
+   * Angles are degrees; coordinates are normalized plate units with edges ±1.
+   * The inner servo is a first-order angle tracker. Outer loops command angle.
+   * An optional virtual rim keeps the animation repeatable (not a real guard).
+   */
+  function createBallPlate(options = {}) {
+    const initial = { x: setting(options, 'initialX', -0.6), y: setting(options, 'initialY', 0.45) };
+    const halfSize = Math.max(0.1, setting(options, 'halfSize', 1));
+    const maxTilt = Math.max(0.1, setting(options, 'maxTilt', 12));
+    const accelerationPerDegree = Math.max(0.001, setting(options, 'accelerationPerDegree', 0.12));
+    const servoTau = Math.max(0.005, setting(options, 'servoTau', 0.15));
+    const drag = Math.max(0, setting(options, 'drag', 0.3));
+    const coupling = clamp(setting(options, 'coupling', 0), -0.8, 0.8);
+    const random = randomGenerator(options.seed);
+    let state;
+    function reset(overrides = {}) {
+      state = { t: 0, x: number(overrides.x, initial.x), y: number(overrides.y, initial.y), vx: 0, vy: 0, targetX: number(overrides.targetX, 0), targetY: number(overrides.targetY, 0), angleX: 0, angleY: 0, commandX: 0, commandY: 0, ix: 0, iy: 0, filteredVX: 0, filteredVY: 0, previousMX: null, previousMY: null, hitWall: false, fellOff: false };
+      return snapshot();
+    }
+    function snapshot() { return { ...state, halfSize, maxTilt, servoTau, coupling }; }
+    function step(dt = 0.01, inputs = {}) {
+      const elapsed = clamp(number(dt, 0.01), 0.001, 0.05);
+      state.targetX = clamp(number(inputs.targetX, state.targetX), -halfSize, halfSize);
+      state.targetY = clamp(number(inputs.targetY, state.targetY), -halfSize, halfSize);
+      if (state.fellOff) return snapshot();
+      const kp = number(inputs.kp, setting(options, 'kp', 14));
+      const ki = number(inputs.ki, setting(options, 'ki', 0));
+      const kd = number(inputs.kd, setting(options, 'kd', 9));
+      const noise = Math.max(0, number(inputs.noise, setting(options, 'noise', 0)));
+      const mx = state.x + noise * (2 * random() - 1), my = state.y + noise * (2 * random() - 1);
+      const alpha = 1 - Math.exp(-elapsed / 0.08);
+      const rateX = state.previousMX === null ? 0 : (mx - state.previousMX) / elapsed;
+      const rateY = state.previousMY === null ? 0 : (my - state.previousMY) / elapsed;
+      state.filteredVX += alpha * (rateX - state.filteredVX); state.filteredVY += alpha * (rateY - state.filteredVY);
+      state.previousMX = mx; state.previousMY = my;
+      const manual = inputs.mode === 'manual';
+      for (const [axis, measured, rate] of [['x', mx, state.filteredVX], ['y', my, state.filteredVY]]) {
+        const upper = axis.toUpperCase(), e = state['target' + upper] - measured;
+        const p = kp * e, d = -kd * rate;
+        const proposed = state['i' + axis] + ki * e * elapsed;
+        const ff = number(inputs['feedforward' + upper], 0);
+        const outward = (p + proposed + d + ff > maxTilt && ki * e > 0) || (p + proposed + d + ff < -maxTilt && ki * e < 0);
+        if (!manual && (!bool(inputs.antiWindup, true) || !outward)) state['i' + axis] = proposed;
+        state['command' + upper] = clamp(manual ? number(inputs['manual' + upper], 0) : p + state['i' + axis] + d + ff, -maxTilt, maxTilt);
+        state['angle' + upper] += (1 - Math.exp(-elapsed / servoTau)) * (state['command' + upper] - state['angle' + upper]);
+      }
+      const ax = accelerationPerDegree * (state.angleX + coupling * state.angleY) - drag * state.vx + number(inputs.disturbanceX, 0);
+      const ay = accelerationPerDegree * (state.angleY + coupling * state.angleX) - drag * state.vy + number(inputs.disturbanceY, 0);
+      state.x += state.vx * elapsed + 0.5 * ax * elapsed * elapsed;
+      state.y += state.vy * elapsed + 0.5 * ay * elapsed * elapsed;
+      state.vx += ax * elapsed; state.vy += ay * elapsed;
+      state.hitWall = false;
+      for (const axis of ['x', 'y']) {
+        if (Math.abs(state[axis]) > halfSize) {
+          state.hitWall = true;
+          if (bool(options.virtualRim, true)) { state[axis] = clamp(state[axis], -halfSize, halfSize); state['v' + axis] *= -0.2; }
+          else state.fellOff = true;
+        }
+      }
+      state.t = roundTime(state.t + elapsed);
+      return snapshot();
+    }
+    reset();
+    return { step, reset, getState: snapshot, meta: { equation: 'position″ = angle × accelerationPerDegree − drag × velocity + disturbance', units: { position: 'normalized plate units', angle: 'degrees', time: 's' }, virtualRim: bool(options.virtualRim, true), assumptions: 'Small-angle, two-axis teaching model with first-order servo response. Optional cross coupling is simplified; it is not a calibration for hardware.' } };
+  }
+
+  return { motor, position, metrics, createBallPlate, clamp };
+});
+</script>
+  <script>(function (global) {
+  'use strict';
+
+  let uid = 0;
+  const esc = value => String(value == null ? '' : value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const finite = (value, fallback = 0) => Number.isFinite(Number(value)) ? Number(value) : fallback;
+  const clamp = (value, lo, hi) => Math.min(hi, Math.max(lo, value));
+  const f = (value, digits = 1) => finite(value).toFixed(digits);
+  const tick = value => {
+    const a = Math.abs(value);
+    if (a >= 10000 || (a > 0 && a < 0.01)) return value.toExponential(1);
+    return String(Number(value.toFixed(a < 2 ? 2 : a < 20 ? 1 : 0)));
+  };
+  const text = (x,y,value,extra='') => `<text x="${f(x)}" y="${f(y)}" ${/(^|\s)fill=/.test(extra)?'':'fill="var(--ink, #eaf2f5)"'} font-family="inherit" ${/(^|\s)font-size=/.test(extra)?'':'font-size="15"'} ${extra}>${esc(value)}</text>`;
+  const svgStart = (width, height, label, extra='') => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="100%" role="img" aria-label="${esc(label)}" ${extra}>`;
+
+  function chart(series, opts = {}) {
+    const width = Math.max(300, finite(opts.width, 760));
+    const height = Math.max(220, finite(opts.height, 290));
+    const pad = { left:65, right:24, top:28, bottom:52 };
+    const pw = width - pad.left - pad.right, ph = height - pad.top - pad.bottom;
+    const clean = (series || []).map(s => ({...s, data:(s.data || []).map(d=>({t:finite(d.t,NaN),y:finite(d.y == null ? d.value : d.y,NaN)})).filter(d=>Number.isFinite(d.t)&&Number.isFinite(d.y)).sort((a,b)=>a.t-b.t)}));
+    const times = clean.flatMap(s=>s.data.map(d=>d.t));
+    const vals = clean.flatMap(s=>s.data.map(d=>d.y));
+    const duration = Math.max(0.01, finite(opts.duration, times.length ? Math.max(...times) : 20));
+    let ymin = Math.min(0,...vals), ymax = Math.max(0,...vals);
+    if (Math.abs(ymax-ymin) < 1e-9) { ymin -= 1; ymax += 1; }
+    const span = ymax-ymin;
+    ymin -= span*0.08; ymax += span*0.12;
+    if (opts.minY != null && Number.isFinite(Number(opts.minY))) ymin = Number(opts.minY);
+    if (opts.maxY != null && Number.isFinite(Number(opts.maxY))) ymax = Number(opts.maxY);
+    if (ymax <= ymin) ymax = ymin + 1;
+    const xx = t=>pad.left + t/duration*pw;
+    const yy = y=>pad.top + (ymax-y)/(ymax-ymin)*ph;
+    const clip = `cv-plot-${++uid}`;
+    let out = svgStart(width,height,`${opts.yLabel || 'Output'} plotted against ${opts.xLabel || 'Time (s)'}. ${(clean.map(s=>s.label).filter(Boolean)).join(', ')}.`, `data-chart-svg="true" data-chart-left="${pad.left}" data-chart-right="${pad.right}" data-chart-width="${width}" data-chart-duration="${duration}"`);
+    out += `<defs><clipPath id="${clip}"><rect x="${pad.left}" y="${pad.top}" width="${pw}" height="${ph}"/></clipPath></defs>`;
+    for (let i=0;i<5;i++) {
+      const v = ymin+(ymax-ymin)*i/4, y=yy(v);
+      out += `<line x1="${pad.left}" y1="${f(y)}" x2="${width-pad.right}" y2="${f(y)}" stroke="var(--line, #35444e)" stroke-width="1" vector-effect="non-scaling-stroke" opacity=".55"/>`;
+      out += text(pad.left-10,y+5,tick(v),'text-anchor="end"');
+    }
+    const xIntervals = width < 480 ? 3 : 4;
+    for (let i=0;i<=xIntervals;i++) {
+      const v=duration*i/xIntervals,x=xx(v);
+      out += `<line x1="${f(x)}" y1="${pad.top}" x2="${f(x)}" y2="${height-pad.bottom}" stroke="var(--line, #35444e)" stroke-width="1" vector-effect="non-scaling-stroke" opacity=".35"/>`;
+      out += text(x,height-pad.bottom+23,tick(v),'text-anchor="middle"');
+    }
+    out += `<rect x="${pad.left}" y="${pad.top}" width="${pw}" height="${ph}" fill="none" stroke="var(--line, #35444e)" stroke-width="1" vector-effect="non-scaling-stroke"/>`;
+    out += text(pad.left+pw/2,height-7,opts.xLabel || 'Time (s)','text-anchor="middle"');
+    out += `<text x="18" y="${f(pad.top+ph/2)}" transform="rotate(-90 18 ${f(pad.top+ph/2)})" text-anchor="middle" fill="var(--muted, #b7c5ce)" font-size="14" font-family="inherit">${esc(opts.yLabel || 'Output')}</text>`;
+    out += `<g clip-path="url(#${clip})">`;
+    (opts.events || []).forEach((event,i)=> {
+      const t=finite(event.t);
+      if(t<0 || t>duration) return;
+      out += `<line x1="${f(xx(t))}" y1="${pad.top}" x2="${f(xx(t))}" y2="${height-pad.bottom}" stroke="var(--muted, #b7c5ce)" stroke-width="1" stroke-dasharray="3 5" opacity=".6" vector-effect="non-scaling-stroke"/>`;
+    });
+    clean.forEach(s=> {
+      if (!s.data.length) return;
+      const path=s.data.map((d,i)=>`${i?'L':'M'}${f(xx(d.t),2)},${f(yy(d.y),2)}`).join(' ');
+      const dash=s.dash ? ` stroke-dasharray="${esc(typeof s.dash==='string'?s.dash:'7 5')}"` : '';
+      out += `<path d="${path}" fill="none" stroke="${esc(s.color || 'var(--teal, #52d9c0)')}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"${dash} vector-effect="non-scaling-stroke"/>`;
+    });
+    if (opts.cursor != null) {
+      const cursor=clamp(finite(opts.cursor),0,duration), x=xx(cursor);
+      out += `<line x1="${f(x)}" y1="${pad.top}" x2="${f(x)}" y2="${height-pad.bottom}" stroke="var(--ink, #eaf2f5)" stroke-width="1.2" opacity=".65" vector-effect="non-scaling-stroke"/>`;
+      clean.forEach(s=> {
+        const d=s.data;
+        if(!d.length || cursor<d[0].t || cursor>d[d.length-1].t) return;
+        let lo=0,hi=d.length-1;
+        while(lo<hi){const mid=Math.floor((lo+hi)/2);if(d[mid].t<cursor)lo=mid+1;else hi=mid;}
+        const a=d[Math.max(0,lo-1)],b=d[lo],q=b.t===a.t?0:(cursor-a.t)/(b.t-a.t),y=a.y+(b.y-a.y)*q;
+        out += `<circle cx="${f(x)}" cy="${f(yy(y))}" r="4" fill="${esc(s.color || 'var(--teal, #52d9c0)')}" stroke="var(--panel, #162631)" stroke-width="1.5" vector-effect="non-scaling-stroke"/>`;
+      });
+    }
+    out+='</g>';
+    (opts.events || []).forEach((event,i)=> {
+      const t=finite(event.t);
+      if(t<0||t>duration||!event.label) return;
+      const x=xx(t),nearRight=x>width-140;
+      out += text(clamp(x+(nearRight?-5:5),pad.left+2,width-pad.right-2),18,event.label,`text-anchor="${nearRight?'end':'start'}" fill="var(--muted, #b7c5ce)" font-size="13"`);
+    });
+    return out+'</svg>';
+  }
+
+  function motor(o={}) {
+    const y=finite(o.y),r=finite(o.r),u=finite(o.u),load=finite(o.load),t=finite(o.t);
+    const color=esc(o.color||'var(--teal, #52d9c0)');
+    const angle=finite(o.phase,0)%360;
+    if (finite(o.width,660)<500) {
+      const width=Math.max(300,finite(o.width,660));
+      const gx=115,gw=width-gx-20,gauge=Math.max(100,r,y);
+      let out=svgStart(width,190,`${o.label||'Motor'}. Actual speed ${f(y)} percent of nominal. Target ${f(r)} percent. Drive ${f(u)} percent. Opposing load ${f(load)} speed points.`);
+      out+=`<rect x="15" y="17" width="83" height="86" rx="15" fill="var(--panel, #162631)" stroke="var(--line, #35444e)" stroke-width="1.5"/><circle cx="56" cy="60" r="32" fill="none" stroke="var(--line, #35444e)" stroke-width="1.5"/><g transform="translate(56 60) rotate(${f(angle)}) scale(.65)" fill="${color}">`;
+      for(let a=0;a<360;a+=120)out+=`<path d="M0,-9 C-18,-40 7,-46 19,-32 C28,-16 17,-3 0,-9Z" transform="rotate(${a})" opacity=".85"/>`;
+      out+=`</g><circle cx="56" cy="60" r="6" fill="var(--ink, #eaf2f5)"/>`;
+      out+=text(gx,32,'Actual speed','font-size="14"');
+      out+=text(width-20,32,`${f(y)}%`,'text-anchor="end" font-size="14" font-weight="600"');
+      out+=`<rect x="${gx}" y="45" width="${f(gw)}" height="18" rx="4" fill="var(--line, #35444e)"/><rect x="${gx}" y="45" width="${f(clamp(y/gauge,0,1)*gw)}" height="18" rx="4" fill="${color}"/><line x1="${f(gx+clamp(r/gauge,0,1)*gw)}" y1="40" x2="${f(gx+clamp(r/gauge,0,1)*gw)}" y2="70" stroke="var(--ink, #eaf2f5)" stroke-width="2" stroke-dasharray="3 3"/>`;
+      out+=text(gx,92,`Target ${f(r)}%`,'font-size="14"');
+      out+=text(18,127,`Drive u = ${f(u)}%`);
+      out+=text(18,151,`Opposing load: ${f(load)} speed points`,'font-size="14"');
+      out+=text(18,177,o.label||'Motor','font-size="14" fill="var(--muted, #b7c5ce)"');
+      return out+'</svg>';
+    }
+    const gauge=Math.max(100,r,y),gw=255;
+    let out=svgStart(660,220,`${o.label || 'Motor'}. Actual speed ${f(y)} percent of nominal. Target ${f(r)} percent. Drive ${f(u)} percent. Load ${f(load)}.`);
+    out+=`<rect x="18" y="40" width="165" height="130" rx="22" fill="var(--panel, #162631)" stroke="var(--line, #35444e)" stroke-width="2"/><rect x="181" y="96" width="48" height="19" rx="4" fill="var(--muted, #b7c5ce)"/><circle cx="101" cy="105" r="48" fill="none" stroke="var(--line, #35444e)" stroke-width="2"/><g transform="translate(101 105) rotate(${f(angle)})" fill="${color}">`;
+    for(let a=0;a<360;a+=120)out+=`<path d="M0,-9 C-18,-40 7,-46 19,-32 C28,-16 17,-3 0,-9Z" transform="rotate(${a})" opacity=".85"/>`;
+    out+=`</g><circle cx="101" cy="105" r="9" fill="var(--ink, #eaf2f5)"/>`;
+    out+=text(101,197,o.label || 'Motor','text-anchor="middle"');
+    out+=text(267,47,'Actual speed');
+    out+=text(620,47,`${f(y)}%`,'text-anchor="end" font-weight="600"');
+    out+=`<rect x="267" y="64" width="${gw}" height="21" rx="5" fill="var(--line, #35444e)"/><rect x="267" y="64" width="${f(clamp(y/gauge,0,1)*gw)}" height="21" rx="5" fill="${color}"/><line x1="${f(267+clamp(r/gauge,0,1)*gw)}" y1="58" x2="${f(267+clamp(r/gauge,0,1)*gw)}" y2="92" stroke="var(--ink, #eaf2f5)" stroke-width="2" stroke-dasharray="3 3"/>`;
+    out+=text(267,113,`Target ${f(r)}%`);
+    out+=text(267,153,`Drive u = ${f(u)}%`);
+    out+=text(267,181,`Opposing load = ${f(load)} speed points`);
+    out+=`<path d="M230 101 L246 101 M241 96 L246 101 L241 106" stroke="var(--muted, #b7c5ce)" stroke-width="2" fill="none"/>`;
+    if(load>0){const w=clamp(load,0,50)/50*28+14;out+=`<rect x="${f(203-w/2)}" y="132" width="${f(w)}" height="${f(w)}" rx="4" fill="var(--orange, #ffb572)" opacity=".75"/><line x1="203" y1="116" x2="203" y2="132" stroke="var(--orange, #ffb572)" stroke-width="2"/>`;}
+    return out+'</svg>';
+  }
+
+  function cart(o={}) {
+    const y=finite(o.y),r=finite(o.r,1),u=finite(o.u),lo=-.6,hi=1.8;
+    if (finite(o.width,660)<500) {
+      const width=Math.max(300,finite(o.width,660)),left=25,right=width-25;
+      const pos=v=>left+clamp((v-lo)/(hi-lo),0,1)*(right-left);
+      const cy=79,x=pos(y),target=pos(r),sign=Math.sign(u),length=clamp(Math.abs(u)*22,0,70);
+      let out=svgStart(width,198,`Position experiment. Ball position ${f(y,2)}, target ${f(r,2)}, signed command ${f(u,2)}. Arrow represents applied command, not velocity.`);
+      out+=`<line x1="${left}" y1="101" x2="${right}" y2="101" stroke="var(--muted, #b7c5ce)" stroke-width="2.5"/>`;
+      [-.5,0,.5,1,1.5].forEach(v=>{out+=`<line x1="${f(pos(v))}" y1="98" x2="${f(pos(v))}" y2="108" stroke="var(--muted, #b7c5ce)"/>`+text(pos(v),129,tick(v),'text-anchor="middle" font-size="14"');});
+      out+=`<line x1="${f(target)}" y1="38" x2="${f(target)}" y2="105" stroke="var(--ink, #eaf2f5)" stroke-width="1.5" stroke-dasharray="5 4"/>`;
+      out+=text(clamp(target,48,width-48),25,'Target','text-anchor="middle" font-size="14"');
+      out+=`<circle cx="${f(x)}" cy="${cy}" r="19" fill="var(--teal, #52d9c0)"/><circle cx="${f(x-5)}" cy="${cy-6}" r="4" fill="var(--ink, #eaf2f5)" opacity=".35"/>`;
+      if(length>2){const start=clamp(x+sign*25,10,width-10),end=clamp(start+sign*length,10,width-10);if(Math.abs(end-start)>5)out+=`<path d="M${f(start)} ${cy} H${f(end)} M${f(end-sign*7)} ${cy-5} L${f(end)} ${cy} L${f(end-sign*7)} ${cy+5}" stroke="var(--orange, #ffb572)" stroke-width="2.5" fill="none"/>`;}
+      out+=text(22,159,`Position ${f(y,2)}${y<lo||y>hi?' · outside rail':''}`,'font-size="14"');
+      out+=text(22,184,`Command ${u>=0?'+':''}${f(u,2)}`,'font-size="14"');
+      return out+'</svg>';
+    }
+    const pos=v=>65+clamp((v-lo)/(hi-lo),0,1)*525;
+    const cy=112,x=pos(y),target=pos(r),length=clamp(Math.abs(u)*27,0,100),sign=Math.sign(u);
+    let out=svgStart(660,220,`Position experiment. Ball position ${f(y,2)}, target ${f(r,2)}, signed command ${f(u,2)}. The arrow shows applied command, not velocity.`);
+    out+=`<line x1="65" y1="145" x2="590" y2="145" stroke="var(--muted, #b7c5ce)" stroke-width="3"/>`;
+    [-.5,0,.5,1,1.5].forEach(v=>{out+=`<line x1="${f(pos(v))}" y1="142" x2="${f(pos(v))}" y2="154" stroke="var(--muted, #b7c5ce)"/>`+text(pos(v),177,tick(v),'text-anchor="middle"');});
+    out+=`<line x1="${f(target)}" y1="61" x2="${f(target)}" y2="148" stroke="var(--ink, #eaf2f5)" stroke-width="1.5" stroke-dasharray="5 5"/>`;
+    out+=text(target,43,'Target','text-anchor="middle"');
+    out+=`<circle cx="${f(x)}" cy="${cy}" r="26" fill="var(--teal, #52d9c0)"/><circle cx="${f(x-7)}" cy="${cy-8}" r="6" fill="var(--ink, #eaf2f5)" opacity=".35"/>`;
+    if(length>2){const start=x+sign*34,end=clamp(start+sign*length,15,645);out+=`<path d="M${f(start)} ${cy} H${f(end)} M${f(end-sign*8)} ${cy-6} L${f(end)} ${cy} L${f(end-sign*8)} ${cy+6}" stroke="var(--orange, #ffb572)" stroke-width="3" fill="none"/>`;}
+    out+=text(65,208,`Position ${f(y,2)}${y<lo||y>hi?' · outside the visible rail':''}`);
+    out+=text(590,208,`Command ${u>=0?'+':''}${f(u,2)}`,'text-anchor="end"');
+    return out+'</svg>';
+  }
+
+  function plate(o={}) {
+    const x=finite(o.x),y=finite(o.y),rx=finite(o.rx),ry=finite(o.ry),ux=finite(o.ux),uy=finite(o.uy);
+    if (finite(o.width,660)<500) {
+      const width=Math.max(300,finite(o.width,660)),side=Math.min(280,width-72),left=(width-side)/2+8,top=20;
+      const scale=(side-20)/2,cx=left+side/2,cy=top+side/2,bottom=top+side,height=side+122;
+      const px=v=>cx+clamp(v,-1,1)*scale,py=v=>cy-clamp(v,-1,1)*scale;
+      let out=svgStart(width,height,`Top view of ball and plate. Ball x ${f(x,2)}, y ${f(y,2)}. Target x ${f(rx,2)}, y ${f(ry,2)}. X tilt command ${f(ux,2)} degrees, Y tilt command ${f(uy,2)} degrees.`,`data-plate-cx="${f(cx,3)}" data-plate-cy="${f(cy,3)}" data-plate-scale="${f(scale,3)}" data-plate-left="${f(cx-scale,3)}" data-plate-right="${f(cx+scale,3)}" data-plate-top="${f(cy-scale,3)}" data-plate-bottom="${f(cy+scale,3)}" data-plate-width="${f(width,3)}" data-plate-height="${f(height,3)}"`);
+      out+=`<rect x="${f(left)}" y="${top}" width="${f(side)}" height="${f(side)}" rx="10" fill="var(--panel, #162631)" stroke="var(--muted, #b7c5ce)" stroke-width="2"/>`;
+      [-1,-.5,0,.5,1].forEach(v=>{out+=`<path d="M${f(px(v))} ${f(top+10)} V${f(bottom-10)} M${f(left+10)} ${f(py(v))} H${f(left+side-10)}" stroke="var(--line, #35444e)" stroke-width="${v===0?1.5:1}"/>`;});
+      out+=`<circle cx="${f(px(rx))}" cy="${f(py(ry))}" r="13" fill="none" stroke="var(--ink, #eaf2f5)" stroke-width="2" stroke-dasharray="4 3"/><path d="M${f(px(rx)-18)} ${f(py(ry))} H${f(px(rx)+18)} M${f(px(rx))} ${f(py(ry)-18)} V${f(py(ry)+18)}" stroke="var(--ink, #eaf2f5)" stroke-width="1" opacity=".65"/>`;
+      out+=`<circle cx="${f(px(x))}" cy="${f(py(y))}" r="10" fill="var(--teal, #52d9c0)"/><circle cx="${f(px(x)-3)}" cy="${f(py(y)-3)}" r="2.5" fill="var(--ink, #eaf2f5)" opacity=".5"/>`;
+      out+=text(px(-1),bottom+20,'−1','text-anchor="middle" font-size="14"');
+      out+=text(px(1),bottom+20,'+1','text-anchor="middle" font-size="14"');
+      out+=text(cx,bottom+22,'x (normalized)','text-anchor="middle" font-size="14"');
+      out+=text(left-7,top+15,'+1','text-anchor="end" font-size="14"');
+      out+=text(left-7,bottom-6,'−1','text-anchor="end" font-size="14"');
+      out+=`<text x="${f(left-24)}" y="${f(cy)}" transform="rotate(-90 ${f(left-24)} ${f(cy)})" text-anchor="middle" font-family="inherit" font-size="14" fill="var(--ink, #eaf2f5)">y (normalized)</text>`;
+      out+=text(20,bottom+54,`X command ${ux>=0?'+':''}${f(ux,1)}°`,'font-size="14"');
+      out+=text(width-20,bottom+54,`Y command ${uy>=0?'+':''}${f(uy,1)}°`,'text-anchor="end" font-size="14"');
+      if(Math.abs(x)>1||Math.abs(y)>1)out+=text(width/2,bottom+84,'Ball outside the plate boundary','text-anchor="middle" font-size="14" fill="var(--orange, #ffb572)"');
+      return out+'</svg>';
+    }
+    const px=v=>330+clamp(v,-1,1)*130,py=v=>170-clamp(v,-1,1)*130;
+    let out=svgStart(660,365,`Top view of ball and plate. Ball x ${f(x,2)}, y ${f(y,2)}. Target x ${f(rx,2)}, y ${f(ry,2)}. X tilt command ${f(ux,2)} degrees, Y tilt command ${f(uy,2)} degrees.`, 'data-plate-cx="330" data-plate-cy="170" data-plate-scale="130" data-plate-left="200" data-plate-right="460" data-plate-top="40" data-plate-bottom="300" data-plate-width="660" data-plate-height="365"');
+    out+=`<rect x="190" y="30" width="280" height="280" rx="12" fill="var(--panel, #162631)" stroke="var(--muted, #b7c5ce)" stroke-width="2"/>`;
+    [-1,-.5,0,.5,1].forEach(v=>{out+=`<path d="M${f(px(v))} 40 V300 M200 ${f(py(v))} H460" stroke="var(--line, #35444e)" stroke-width="${v===0?1.5:1}"/>`;});
+    out+=`<circle cx="${f(px(rx))}" cy="${f(py(ry))}" r="15" fill="none" stroke="var(--ink, #eaf2f5)" stroke-width="2" stroke-dasharray="4 3"/><path d="M${f(px(rx)-21)} ${f(py(ry))} H${f(px(rx)+21)} M${f(px(rx))} ${f(py(ry)-21)} V${f(py(ry)+21)}" stroke="var(--ink, #eaf2f5)" stroke-width="1" opacity=".65"/>`;
+    out+=`<circle cx="${f(px(x))}" cy="${f(py(y))}" r="12" fill="var(--teal, #52d9c0)"/><circle cx="${f(px(x)-3)}" cy="${f(py(y)-4)}" r="3" fill="var(--ink, #eaf2f5)" opacity=".5"/>`;
+    out+=text(330,336,'x position (normalized)','text-anchor="middle"');
+    out+=`<text x="162" y="170" transform="rotate(-90 162 170)" text-anchor="middle" font-family="inherit" font-size="15" fill="var(--ink, #eaf2f5)">y position (normalized)</text>`;
+    out+=text(200,326,'−1','text-anchor="middle" font-size="13"');
+    out+=text(460,326,'+1','text-anchor="middle" font-size="13"');
+    out+=text(180,45,'+1','text-anchor="end" font-size="13"');
+    out+=text(180,300,'−1','text-anchor="end" font-size="13"');
+    out+=text(495,103,'X command');out+=text(495,130,`${ux>=0?'+':''}${f(ux,2)}°`,'font-size="22"');
+    out+=text(495,193,'Y command');out+=text(495,220,`${uy>=0?'+':''}${f(uy,2)}°`,'font-size="22"');
+    if(Math.abs(x)>1||Math.abs(y)>1)out+=text(330,360,'Ball outside the plate boundary','text-anchor="middle" fill="var(--orange, #ffb572)"');
+    return out+'</svg>';
+  }
+
+  function anatomy(selected, values={}) {
+    const v={r:60,y:40,ym:40,e:20,u:32,...values};
+    const arrowId=`cv-arrow-${++uid}`;
+    const selectedColor='var(--teal, #52d9c0)';
+    const node=(id,x,y,w,h,label,sub)=>`<g data-node="${id}" role="button" tabindex="0" aria-label="${esc(label)}: ${esc(sub)}" aria-pressed="${selected===id}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10" fill="${selected===id?'var(--selected, #24473f)':'var(--panel, #162631)'}" stroke="${selected===id?selectedColor:'var(--line, #35444e)'}" stroke-width="${selected===id?2.5:1.5}"/>${text(x+w/2,y+h/2-5,label,'text-anchor="middle" font-size="16" font-weight="600"')}${text(x+w/2,y+h/2+18,sub,'text-anchor="middle" font-size="14"')}</g>`;
+    const path=(d,color='var(--muted, #b7c5ce)',dash='')=>`<path d="${d}" fill="none" stroke="${color}" stroke-width="2" marker-end="url(#${arrowId})" ${dash?'stroke-dasharray="'+dash+'"':''}/>`;
+    let out=svgStart(900,390,'Interactive negative feedback loop. Reference enters the comparator. Error goes to controller, then actuator, then plant, then actual output. The sensor returns measured output to the negative comparator input. Disturbance enters the plant; noise enters the sensor measurement. Select a labeled block to inspect it.');
+    out+=`<defs><marker id="${arrowId}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10Z" fill="context-stroke"/></marker></defs>`;
+    out+=path('M142 141 H181');
+    out+=path('M239 141 H285');
+    out+=path('M405 141 H452');
+    out+=path('M572 141 H619');
+    out+=path('M739 141 H787');
+    out+=path('M825 179 V294 H580');
+    out+=path('M420 294 H210 V172');
+    out+=path('M679 64 V101','var(--orange, #ffb572)');
+    out+=path('M500 365 V335','var(--violet, #b7a2ff)');
+    out+=text(163,125,'+','text-anchor="middle" font-size="20"');
+    out+=text(195,197,'−','text-anchor="middle" font-size="21"');
+    out+=text(261,125,'e','text-anchor="middle"');
+    out+=text(428,125,'u','text-anchor="middle"');
+    out+=text(594,125,'effort','text-anchor="middle" font-size="13"');
+    out+=text(764,125,'y','text-anchor="middle"');
+    out+=text(311,281,'measured output yₘ','text-anchor="middle"');
+    out+=text(706,281,'actual output y','text-anchor="middle"');
+    out+=node('reference',22,103,120,76,'Reference r',`${f(v.r)}% target`);
+    out+=`<g data-node="error" role="button" tabindex="0" aria-label="Comparator: error equals reference minus measured output" aria-pressed="${selected==='error'}"><circle cx="210" cy="141" r="29" fill="${selected==='error'?'var(--selected, #24473f)':'var(--panel, #162631)'}" stroke="${selected==='error'?selectedColor:'var(--line, #35444e)'}" stroke-width="2"/>${text(210,147,'Σ','text-anchor="middle" font-size="24"')}${text(210,87,`Error ${f(v.e)} points`,'text-anchor="middle"')}</g>`;
+    out+=node('controller',285,103,120,76,'Controller','decides effort');
+    out+=node('actuator',452,103,120,76,'Actuator',`${f(v.u)}% drive`);
+    out+=node('plant',619,103,120,76,'Plant','physical motor');
+    out+=node('output',787,103,91,76,'Output y',`${f(v.y)}%`);
+    out+=node('sensor',420,256,160,79,'Sensor',`yₘ = ${f(v.ym)}%`);
+    out+=node('disturbance',609,10,140,54,'Disturbance','opposing load');
+    out+=node('noise',600,335,152,52,'Measurement noise','changes what is read');
+    // The noise branch joins the sensor's measurement path, never the motor plant.
+    out=out.replace(path('M500 365 V335','var(--violet, #b7a2ff)'),path('M600 361 H500 V335','var(--violet, #b7a2ff)'));
+    out+=text(39,235,'Select any block','fill="var(--muted, #b7c5ce)"');
+    return out+'</svg>';
+  }
+
+  global.ControlVisuals={chart,motor,cart,plate,anatomy};
+})(globalThis);
+</script>
+  <script>window.CONTROL_LESSONS = [
+  {
+    id: "foundations",
+    title: "Feedback and feedforward",
+    kicker: "Start with the physical idea",
+    summary: "Set a motor’s target speed. Follow the measurement back to the controller, then try giving it a separate load measurement.",
+    lab: "anatomy",
+    body: `<p>The <strong>target</strong> is the speed you want. The <strong>sensor</strong> reports the speed you have. If the target is 60% and the sensor reads 40%, the controller sees a <strong>20-point error</strong>. Select the actuator to see the drive command it receives.</p>
+<p>The desired result is the <strong>reference</strong>, also called the target or setpoint, written <strong>r</strong>. The physical result is the <strong>output</strong>, written <strong>y</strong>. For a speed controller, both describe speed. For a room thermostat, they describe temperature. For a ball on a plate, they describe position. Always ask: <em>What quantity am I trying to control?</em></p>
+<p>The <strong>control effort u</strong> is a different quantity: the command sent toward the actuator. A motor speed of 60% of nominal speed is not the same thing as 60% drive command. The relationship depends on the motor, its load, and time. Even a perfect command cannot usually change a physical output instantly.</p>
+<p>Now add a sensor. It reports a measured output, <strong>y<sub>m</sub></strong>. Subtract that measurement from the target to obtain <strong>error: e = r − y<sub>m</sub></strong>. If the target is 60 and the measurement is 40, the error is +20. This is a signed difference in the output’s units, not automatically a percentage error. A negative error means the measured output is above the target.</p>
+<p>A <strong>controller</strong> turns information into a command. It may be software, an analog circuit, a mechanical mechanism, or a person adjusting a knob. The motor and everything being controlled form the <strong>plant</strong>. The sensor and controller do not replace the plant’s physics; they choose actions that work with it.</p>
+<p>Throughout this module, look at the target and output together, then ask what command produced the motion. The examples use simplified, normalized teaching models. Their percentages and tuning values help reveal relationships; they are not settings to copy onto real hardware.</p>`,
+    tryIt: {
+      predict: "The motor is at 40%. If you raise its target from 60% to 70%, what happens to the error?",
+      steps: ["Select Target (Reference), Actual output, and Actuator to trace the signals.", "Raise the target, then compare the new target with the measurement.", "Raise the actual output above the target and watch the sign of the error."],
+      notice: "The controller acts on a difference, but the actuator command and the physical output remain different signals."
+    },
+    check: {
+      question: "A motor controller asks for 70% drive. What does that tell you?",
+      options: ["The motor must already be at 70% speed.", "The actuator has received a command; the resulting speed depends on the plant and its conditions.", "The speed error must be 70%."],
+      answer: 1,
+      explanation: "The command is an input to the physical system. Speed is an output that evolves according to the motor’s dynamics and load."
+    },
+    takeaway: "Choose the physical output first. Then distinguish the desired result, the measured result, and the action you can apply.",
+    refs: ["astrom", "ctms-model"]
+  },
+  {
+    id: "loop",
+    title: "Follow the signals around the loop",
+    kicker: "Learn what every part does",
+    summary: "A feedback loop repeatedly measures, compares, acts, and measures again.",
+    lab: "anatomy",
+    body: `<p>Think of the cruise-control example in W01-1. A hill slows the car. The speed sensor reports the drop, the controller requests more drive, and the car responds. Follow that same return path on this motor and try changing what its sensor reports.</p>
+<p>In a motor drive, the controller might calculate a duty-cycle command; the power electronics are the actuator; the motor and load are the plant; and an encoder is the sensor. Some diagrams combine actuator and plant into one block. That is a modeling choice, not missing hardware. A block diagram shows functional relationships, so arrows can represent information rather than a literal wire or flow of energy.</p>
+<p>The actual output <strong>y</strong> and measured output <strong>y<sub>m</sub></strong> may differ. A sensor can have noise, bias, filtering, or delay. The controller normally sees the measurement, not an independent view of the true physical state. If a thermometer reads two degrees too high, a controller can make its measured error zero while the room is two degrees below the intended temperature.</p>
+<p>A <strong>disturbance</strong> is an outside influence that changes the plant: a load added to a motor, a cold breeze entering a room, or a push on a ball. <strong>Measurement noise</strong> changes what the sensor reports. These can look similar to the controller but enter the system in different places. A controller reacting to a noisy reading can move hardware even when the true output did not need correction.</p>
+<p>With <strong>negative feedback</strong>, the measurement is subtracted at the comparison point. For a plant where more command increases the output, a positive error should usually produce a command that raises the output. Correct action also depends on actuator and sensor direction. If a reversed wire or sign makes the action enlarge the error, the loop can run away.</p>
+<p>“Negative feedback” does not guarantee stability. Delays and stored motion can make a correction arrive too late or continue too long. We will explore that behavior after learning the individual controller terms.</p>`,
+    tryIt: {
+      predict: "With a 60% target and a true speed of 60%, what error will the controller see if the sensor reads 5 points high?",
+      steps: ["Select each block and trace what enters and leaves it.", "Find the disturbance path and the measurement path.", "Set a measurement above the target and inspect the resulting error."],
+      notice: "A disturbance acts on the physical system; the reference can stay unchanged while the controller works to restore the output."
+    },
+    check: {
+      question: "The sensor has a constant positive bias and the controller achieves zero measured error. Is the true output necessarily correct?",
+      options: ["Yes: zero error always proves the true output equals the target.", "Yes, as long as the controller uses integral action.", "No: the controller may have corrected the plant to compensate for an inaccurate measurement."],
+      answer: 2,
+      explanation: "Zero measured error means r equals the sensor’s report. Feedback cannot automatically separate a sensor bias from a real output error."
+    },
+    takeaway: "Follow both the physical action and the information path. A sensor tells the controller what happened, imperfectly.",
+    refs: ["astrom", "ctms-model"]
+  },
+  {
+    id: "open-closed",
+    title: "What changes when you close the loop?",
+    kicker: "Compare two ways to act",
+    summary: "Two identical motors meet the same load at 8 seconds. One keeps its drive fixed. The other uses measured speed to adjust the drive.",
+    lab: "motor",
+    body: `<p>Compare the speed plot with the drive plot. When the load arrives, a fixed-drive motor slows down. The feedback controller detects a speed error and raises its drive. Here its <strong>PI</strong> controller reacts to the current error and builds more correction while that error persists.</p>
+<p>A <strong>closed-loop</strong> system uses the measured result to adjust its action. When an added load slows the motor, the measurement falls, the error grows, and the controller increases effort. As the speed recovers, the error changes again. The word “closed” refers to this returning information path.</p>
+<p>Open-loop control can work well when the relationship between command and result is predictable and disturbances are small. It is simple and does not require a sensor for the controlled output. Its weakness appears when conditions differ from those assumed: the same command may no longer give the same result.</p>
+<p>Feedback can compensate for some of those changes without identifying every cause. The controller does not necessarily know whether the motor slowed because of extra load, friction, or a weaker supply. It sees a speed error and reacts. That makes feedback useful, but its correction generally begins after the disturbance affects available measurements. The response also takes time.</p>
+<p>Watch two different tasks in the plot. <strong>Tracking</strong> means following a changing reference. <strong>Regulation</strong>, or disturbance rejection, means maintaining an output despite an outside change. A controller can do well at one task and poorly at the other. Compare the traces before and after the load change rather than judging only how quickly they first rise.</p>
+<p>Closing the loop does not promise exact tracking. A proportional controller can reduce a steady error without eliminating it. A badly tuned controller can oscillate. An actuator at maximum effort cannot supply additional power just because the error becomes larger. The controller structure, tuning, sensing, and physical limits all matter.</p>
+<p>For a fair comparison, keep the plant, target, and disturbance the same. Change the control strategy and look at both output quality and the effort required.</p>`,
+    tryIt: {
+      predict: "When the load arrives at 8 s, which motor will change its drive? Compare “Before load” with “After load.”",
+      steps: ["Compare a fixed/open-loop command with feedback on the same motor.", "Increase the load and inspect the output after the disturbance.", "Change the target and distinguish tracking from disturbance rejection."],
+      notice: "Feedback changes effort in response to what the sensor reports. A fixed command has no information path that makes this correction."
+    },
+    check: {
+      question: "A carefully calculated motor command uses a model but never uses the measured motor speed. Is it closed-loop speed control?",
+      options: ["No. It is open loop with respect to speed until measured speed influences the command.", "Yes, because a mathematical model counts as feedback.", "Only if the model is very accurate."],
+      answer: 0,
+      explanation: "Open versus closed loop describes the information path, not how sophisticated the command calculation is. Model-based action can later be combined with feedback."
+    },
+    takeaway: "Feedback makes the action depend on the result. That improves adaptability, but good behavior still requires suitable tuning and enough actuator authority.",
+    refs: ["astrom", "ctms-pid"]
+  },
+  {
+    id: "feedforward",
+    title: "Give the controller a load measurement",
+    kicker: "Expected effort plus correction",
+    summary: "Feedforward uses the target or a measured load to choose drive. Feedback watches speed and adjusts for the error that remains.",
+    lab: "feedforward",
+    body: `<p>With the model matched, a target of 60% calls for 60% drive. A measured load of 20 speed points raises the feedforward command to 80% the instant it arrives. Switch off the load sensor and compare the three motors. The feedback path still has the speed measurement.</p>
+<p>There are two useful sources of this information. <strong>Reference feedforward</strong> uses the requested motion or operating point. For a motor, a model can estimate the drive needed to maintain the requested speed. <strong>Disturbance feedforward</strong> uses a measured or otherwise known disturbance, such as an added load, to compensate for its expected effect.</p>
+<details><summary>The motor example in one equation</summary><p>At equilibrium our teaching motor obeys y = ku − d. With estimated gain k̂ and estimated load d̂, a steady feedforward command is u<sub>FF</sub> = (r + d̂)/k̂. This is a steady-state estimate, so it does not by itself make the motor jump instantly to a new speed. More detailed feedforward can account for desired acceleration and other dynamics.</p></details>
+<p>Feedforward does not require knowing the future. A load measurement available when the load changes can support action at that same time. Advance information can help when available, but the fundamental requirement is useful information and a model of how that information relates to the needed command.</p>
+<p>Its weakness is model error. If the motor gain differs from the estimate or some load is unmeasured, the predicted command can be wrong. Feedforward alone has no output-error correction to repair that mismatch. Timing also matters: an accurate-sized correction delivered too late, too early, or through the wrong dynamics may still leave a transient.</p>
+<p>Combine the strategies by adding their contributions: <strong>u = u<sub>FF</sub> + u<sub>FB</sub></strong>, followed by actuator limits. Feedforward supplies expected effort. Feedback adjusts for residual error and unknown changes. With a good model, feedback may have less work to do. With an imperfect model, feedback can repair some of the difference.</p>
+<p>Compare strategies under the same disturbance and actuator limits. Perfect cancellation in an ideal model is a demonstration of matching assumptions, not a promise that real hardware can cancel every disturbance. Unknown disturbances still need feedback or another source of information.</p>`,
+    tryIt: {
+      predict: "At exactly 8 s, can the drive change before the motor speed drops? Try it with the load sensor on and off.",
+      steps: ["Compare feedback only, feedforward only, and their combination.", "Adjust the load that arrives at 8 seconds and watch when each strategy changes its command.", "Change the model’s assumed gain or switch off load measurement, then compare the remaining errors."],
+      notice: "Feedforward can act without waiting for output error. Feedback supplies the correction when prediction and reality differ."
+    },
+    check: {
+      question: "Does disturbance feedforward always require a prediction of the future?",
+      options: ["No: a useful current disturbance measurement and model can support an immediate compensation.", "Yes: feedforward is impossible without a future disturbance schedule.", "No, because feedforward measures the output error instead."],
+      answer: 0,
+      explanation: "The feedforward path can use a current known disturbance. Output-error correction is the feedback path; advance preview is helpful in some systems but is not the definition of feedforward."
+    },
+    takeaway: "Feedforward supplies what the model says should be needed. Feedback corrects the mismatch between that expectation and the measured result.",
+    refs: ["mathworks-ff", "astrom"]
+  },
+  {
+    id: "dynamics",
+    title: "Why the output takes time",
+    kicker: "Read the shape of a response",
+    summary: "Gain tells you how much a system changes; dynamics tell you how the change unfolds.",
+    lab: "dynamics",
+    body: `<p>A command can change instantly in software while a physical result changes gradually. A motor must accelerate, a room must absorb heat, and a moving ball carries momentum. These time-dependent rules are the system’s <strong>dynamics</strong>. Understanding them prevents the common mistake of treating a command as though it were already an achieved result.</p>
+<p>The simplest motor model here is a <strong>first-order</strong> system. It has a gain <strong>k</strong>, a time constant <strong>τ</strong>, a command <strong>u</strong>, and a load <strong>d</strong>. In plain language, its rate of speed change is proportional to the gap between its present speed and the speed supported by the present command and load.</p>
+<details><summary>The small amount of math behind the visual</summary><p>The model is τ(dy/dt) = ku − y − d. With a constant command and load, its steady output is y = ku − d, before any additional physical bounds. Gain k changes the input-to-output scale. Time constant τ changes how fast the output approaches that steady value.</p></details>
+<p>After one time constant, an ideal first-order response has completed about <strong>63% of its total change</strong>. That is 63% of the distance from its starting output to its new final output, not necessarily 63% of the target. After several time constants it is much closer. A <strong>pure delay</strong> adds an interval before the response starts; a larger time constant makes the response itself slower.</p>
+<p>Four useful response ideas are <strong>rise time</strong> (how quickly it makes most of its initial change), <strong>overshoot</strong> (how far it goes past the target), <strong>settling time</strong> (when it enters and stays within a chosen tolerance band), and <strong>steady-state error</strong> (the remaining difference after transients die away). State the tolerance or convention when comparing numerical metrics.</p>
+<p>Not every plant is first order. A position plant may store velocity as well as position and can overshoot. A ball on a nearly level plate can keep moving even when the tilt returns to zero. In a controller, acting strongly on an error without accounting for this ongoing motion can turn a fast response into repeated overshoot.</p>`,
+    tryIt: {
+      predict: "Will increasing the time constant change the ideal final output, the speed of approach, or both?",
+      steps: ["Change the plant gain and compare the final output.", "Change the time constant while keeping gain and command fixed.", "Add delay and compare a delayed start with a slower rise."],
+      notice: "Steady gain, response speed, and delay are separate properties. A slow plant and a delayed plant can require different control decisions."
+    },
+    check: {
+      question: "A first-order output starts at 20 and will eventually reach 80. Roughly where is it one time constant after its response begins?",
+      options: ["About 38.", "About 58.", "Exactly 63.", "Already at 80."],
+      answer: 1,
+      explanation: "The total change is 60. About 63% of 60 is 38; adding the starting value of 20 gives about 58."
+    },
+    takeaway: "The response shape is evidence about the plant. Separate how much it responds, how quickly it responds, and how late the response begins.",
+    refs: ["ctms-model", "ctms-analysis", "astrom"]
+  },
+  {
+    id: "proportional",
+    title: "P: push in proportion to the error",
+    kicker: "The present error",
+    summary: "Proportional action makes a bigger correction when the current error is bigger.",
+    lab: "motor",
+    body: `<p>The proportional rule is <strong>u<sub>P</sub> = K<sub>P</sub>e</strong>. The gain K<sub>P</sub> answers a practical question: how much extra command should one unit of error produce? With a positive-gain plant, a positive error produces positive effort, and a negative error produces effort in the opposite direction if the actuator permits it.</p>
+<p>Increasing K<sub>P</sub> usually makes the controller more responsive to a given error. In the simple first-order motor, it can reduce the time needed to approach the target and reduce the remaining steady error. “Usually” matters: delay, inertia, actuator limits, and the type of plant change the result. Large gain is not automatically better tuning.</p>
+<p>Why can a motor stop below the target with proportional-only control? Imagine that maintaining speed requires a positive command to balance load and losses. In <strong>pure P control with no added bias or feedforward</strong>, zero error produces zero command. A small persistent error may therefore be necessary to keep producing the effort that holds the motor at a nonzero speed. The loop reaches a balance even though the target has not been reached exactly.</p>
+<details><summary>See the balance algebraically</summary><p>For the motor model at steady state, y = ku − d. Substituting u = K<sub>P</sub>(r − y) gives y = (kK<sub>P</sub>r − d)/(1 + kK<sub>P</sub>). The error becomes (r + d)/(1 + kK<sub>P</sub>). These relationships assume a stable equilibrium, an unsaturated command, and motor speed above the model’s zero-speed boundary. They describe this particular model, not every plant.</p></details>
+<p>Notice the tradeoff: higher gain reduces the error needed to supply effort, but it also makes the controller respond strongly to sensor fluctuations. With delay or inertia, that strong action may persist after it is useful, causing overshoot or oscillation. A no-delay first-order demonstration will not reveal every failure mode of a real motor.</p>
+<p>A constant bias or a feedforward term can supply an expected baseline effort while P provides a correction. Integral action can instead learn the needed sustained correction from accumulated error. Those are different ways to solve the “effort still needed at zero error” problem. We will compare them rather than assuming proportional control must do everything.</p>`,
+    tryIt: {
+      predict: "Can pure P control hold a positive speed at exactly zero error if zero command would let this motor slow down?",
+      steps: ["Begin with a modest P gain; this experiment already uses pure proportional feedback.", "Increase P and compare the remaining error and required command.", "Add load, then inspect the new steady balance."],
+      notice: "The steady error is what supplies sustained effort in this pure P example. More gain reduces that error but does not create unlimited physical authority."
+    },
+    check: {
+      question: "For pure P control with no bias, what is the P contribution when the measured error is zero?",
+      options: ["It remains at the last command.", "It becomes the maximum command.", "It is zero."],
+      answer: 2,
+      explanation: "Kp × 0 = 0. A separate integral, bias, or feedforward term can still supply effort, but that effort does not come from the P term."
+    },
+    takeaway: "P responds to the present error. Its gain sets the strength of correction, and the plant determines the consequences.",
+    refs: ["ctms-pid", "astrom"]
+  },
+  {
+    id: "integral",
+    title: "I: remember the error that persists",
+    kicker: "The accumulated error",
+    summary: "Integral action builds a sustained correction from error that lasts over time.",
+    lab: "motor",
+    body: `<p>Suppose proportional control leaves the motor a little too slow. Increasing P may help, but there is another approach: let the controller remember how long the error has persisted. <strong>Integral action</strong> accumulates signed error over time. A small positive error lasting several seconds can build a substantial positive contribution.</p>
+<p>In a sampled controller, a useful mental model is <strong>new I contribution = old I contribution + K<sub>I</sub> × error × time step</strong>. The time step matters: summing the same error more often without accounting for elapsed time would change the behavior. On an error-versus-time graph, integration is the signed area under the curve.</p>
+<p>The essential difference from P appears when error reaches zero. The integral contribution <strong>stops changing</strong>; it does not automatically become zero. Its stored value can continue supplying the effort needed to maintain speed against a constant load. This is why a stable PI controller can remove a constant offset that remains with pure P control.</p>
+<p>If the error becomes negative, the integral contribution decreases. It is not a one-way counter. However, a large stored positive contribution takes time to unwind. The plant can pass the target while integral effort is still pushing it forward. Increasing K<sub>I</sub> builds correction more quickly but can also increase overshoot or oscillation.</p>
+<p>Integral action does not guarantee zero error in every circumstance. The desired operating point must be reachable, the closed loop must be stable, and the sensor must represent the intended output well enough. A motor already at its drive limit cannot recover an impossible target through additional accumulation. Nor does integral action inherently remove sensor bias: it can make the biased measurement match the target.</p>
+<p>A useful division of work is that P reacts immediately to the current difference while I adjusts the sustained effort required to make that difference disappear. Neither term needs to identify the physical cause of a constant load. Later, feedforward will provide another way to supply expected effort before this error-based adjustment has had time to develop.</p>`,
+    tryIt: {
+      predict: "When a PI controller reaches zero error, must its total effort fall to zero?",
+      steps: ["Compare P-only control with PI control under a constant load.", "Increase I gradually and watch how the final error and overshoot change.", "Inspect the integral contribution after the output has nearly settled."],
+      notice: "Near zero error, P becomes small while the accumulated I contribution can remain nonzero and support the load."
+    },
+    check: {
+      question: "A PI controller has an I contribution of 30 units when its error becomes exactly zero. What happens to I immediately afterward if the error stays zero?",
+      options: ["It remains at 30 units.", "It instantly becomes zero.", "It continues increasing at the previous rate."],
+      answer: 0,
+      explanation: "Integral action changes according to current error. Zero error means zero rate of change, so the existing stored contribution remains."
+    },
+    takeaway: "I remembers signed error over time. Its stored effort can hold the correct output even after the error disappears.",
+    refs: ["ctms-pid", "mathworks-aw", "astrom"]
+  },
+  {
+    id: "derivative",
+    title: "D: respond to the motion already happening",
+    kicker: "The rate of change",
+    summary: "Derivative action can reduce effort while the output is still moving toward the target.",
+    lab: "position",
+    body: `<p>A ball moving toward its target does not stop just because it arrives. It has velocity. If a controller waits until the position error changes sign before applying a braking action, the ball may already be traveling past the target. Position error alone does not tell you how quickly the situation is changing.</p>
+<p><strong>Derivative action</strong> responds to a rate of change. In this module we use a filtered derivative of the measured output: <strong>u<sub>D</sub> = −K<sub>D</sub> × measured-output rate</strong>. For a positive-gain position plant, motion in the positive direction creates a negative D contribution. That contribution can reduce the forward effort or, when the actuator allows it, apply effort in the opposite direction.</p>
+<p>Think of this as adding damping to the motion. P pulls toward the target; D resists rapid output motion. The output can still be below the target while P is positive and D is negative. The terms are not contradicting each other: they are using different pieces of information to form one useful command.</p>
+<p>D does not literally see the future. It reacts to a trend already present in measurements. This can make it look anticipatory because it reduces effort before the output reaches the target. It cannot foresee an unexpected disturbance that has not affected any available signal.</p>
+<p>Why differentiate the measurement instead of the error? If the target jumps, the error also jumps even before the plant moves. A derivative of error can produce a sharp <strong>derivative kick</strong>. Differentiating the measured output avoids that target-step kick. With a constant target, the derivative of error equals the negative derivative of measurement, so their behavior is closely related.</p>
+<p>Derivative action is sensitive to fast measurement changes, including noise. A real implementation typically filters the derivative rather than using an ideal, unlimited differentiator. Filtering trades noise reduction for additional lag. More D is not always better: excessive damping can slow the response, and a noisy derivative can make the actuator work unnecessarily. D also cannot provide a sustained correction to a constant error once the output stops changing.</p>`,
+    tryIt: {
+      predict: "Should a ball close to its target but moving rapidly receive the same effort as a stationary ball at that position?",
+      steps: ["Begin with proportional position control and observe overshoot.", "Add D while keeping P fixed, then compare the motion and response trace.", "Increase measurement noise and look for changes in the command."],
+      notice: "D can oppose existing motion before the position error changes sign. Noise matters because differentiation emphasizes rapid changes."
+    },
+    check: {
+      question: "With a fixed target, the output is rising rapidly. What sign does derivative-on-measurement contribute when Kd is positive?",
+      options: ["Positive, because rising output always needs more positive effort.", "Negative, opposing the rapid rise.", "Zero until the target is crossed."],
+      answer: 1,
+      explanation: "The contribution is −Kd times the measured rate. It can reduce forward effort before the output reaches the target; no future measurement is involved."
+    },
+    takeaway: "D responds to measured motion. Used carefully, it adds damping; used carelessly, it can amplify measurement noise.",
+    refs: ["ctms-pid", "astrom"]
+  },
+  {
+    id: "pid",
+    title: "Put P, I, and D to work together",
+    kicker: "Three contributions, one command",
+    summary: "PID combines an immediate correction, a stored correction, and a response to motion.",
+    lab: "position",
+    body: `<p>A PID controller adds contributions: <strong>requested effort = P + I + D</strong>, with any chosen bias or feedforward added separately. In the convention used here, P is K<sub>P</sub>e, I accumulates K<sub>I</sub>e over time, and D opposes the filtered measured-output rate. The actuator then applies the available command within its limits.</p>
+<p>At the beginning of a target change, error may be large, so P produces a strong correction. As the plant starts moving, D can reduce the effort associated with rapid motion. If a persistent mismatch remains, I builds the correction needed to remove it. These are useful tendencies, not a rigid sequence: all enabled terms operate together at each update.</p>
+<p>Watch the contribution display rather than only the final output. A small total command can be the sum of a positive P contribution and a negative D contribution. A nearly perfect steady output can be maintained mainly by I. Equal numerical gain values do not mean equal influence: the terms multiply quantities with different units and time behavior.</p>
+<p>A practical learning sequence is to explore P first, add D when the plant’s motion needs damping, and add I when a sustained error needs correction. This sequence helps reveal causes; it is not a universal tuning procedure for every real system. PI is common when derivative action offers little benefit or measurement noise makes it unattractive. A controller does not need all three letters to be useful.</p>
+<p>Judge the whole response: time to reach the target, overshoot, settling, steady error, and command activity. Test a target change and a disturbance. A tuning that looks excellent for one small move may saturate the actuator on a larger move. A tuning that tracks smoothly may reject disturbances slowly. There is usually a tradeoff rather than one gain set that wins every criterion.</p>
+<p>Keep one variable fixed while changing another so the visual shows cause and effect. Once a result looks good, deliberately make the plant a little different: change its gain, delay, or load. <strong>Robustness</strong> means useful behavior survives reasonable uncertainty. It does not mean the controller can handle every possible plant or unlimited disturbance.</p>`,
+    tryIt: {
+      predict: "Which term would you first investigate for persistent offset, and which for excessive overshoot caused by ongoing motion?",
+      steps: ["Change one gain at a time and compare the output and contribution traces.", "Find a response with limited overshoot and small final error.", "Keep those gains and change the load or delay to see whether the behavior remains useful."],
+      notice: "Good tuning is a balance between output quality, command effort, and tolerance of changing conditions."
+    },
+    check: {
+      question: "The output is stationary below target. Which term can continue building a correction from that persistent error?",
+      options: ["P: it grows with elapsed time even if error is constant.", "D: it grows whenever output is stationary.", "I: it accumulates the persistent signed error."],
+      answer: 2,
+      explanation: "With a constant error, P stays at a constant value. With a stationary measurement, D tends toward zero. I continues changing until the error changes or a limit-handling rule intervenes."
+    },
+    takeaway: "Read PID as three different sources of effort. Tune for the full behavior you need, not for the largest gains or fastest first rise.",
+    refs: ["ctms-pid", "astrom"]
+  },
+  {
+    id: "limits",
+    title: "Limits, delays, and the real actuator",
+    kicker: "Why a sensible idea can still misbehave",
+    summary: "A controller requests effort. Real hardware determines how much can actually be applied and when.",
+    lab: "limits",
+    body: `<p>Suppose a controller requests 150% drive, but the actuator can apply at most 100%. The applied command stops at the limit. This is <strong>saturation</strong>. A larger numerical request cannot create additional torque, heating power, or tilt. Always distinguish the controller’s requested command from the command the plant actually receives.</p>
+<p>Integral action can make saturation especially troublesome. If a large error persists while the actuator is already at its limit, the integrator may keep accumulating. Later, when the target becomes reachable or changes direction, this stored effort can hold the actuator at the old limit while it unwinds. The result may be prolonged overshoot or slow recovery. This behavior is called <strong>integral windup</strong>.</p>
+<p><strong>Anti-windup</strong> methods keep the integrator consistent with available actuation. One approach pauses integration when saturation and the error would push the requested command farther beyond a limit, while allowing integration that helps it leave the limit. Another uses the difference between requested and applied effort to pull the integrator back. Anti-windup improves recovery; it does not make an unreachable target reachable.</p>
+<p><strong>Delay</strong> creates another problem. A controller may be acting on an older measurement or waiting for a command to reach the plant. With aggressive gains, it can keep correcting an error that has already begun to disappear. When the delayed effect arrives, the correction may be excessive. The subtraction sign alone does not prevent this oscillation.</p>
+<p>A digital controller measures and updates at discrete times. Faster updates can reduce some sampling effects, but they do not remove sensor delay, actuator delay, or the plant’s physical dynamics. Filtered measurements are often smoother but may also arrive effectively later. Appropriate timing is relative to how quickly the important plant behavior changes.</p>
+<p>Noise and limits interact with tuning. Large P can turn noisy errors into command changes; D can emphasize fast noise; I can accumulate a persistent bias. Before blaming a gain, ask whether the signal is trustworthy, the actuator has enough authority, and the loop direction is correct. In the visual, compare recovery after the difficult interval, not just the period when both controllers are pinned at the same limit.</p>`,
+    tryIt: {
+      predict: "While two controllers are both applying maximum effort, can their stored integral values still become very different?",
+      steps: ["In Saturation & windup, observe the fixed 130% target interval before it returns to 60% at 9 seconds.", "Compare both recovery curves; use the anti-windup toggle to inspect each controller’s effort and memory.", "Select Delay & oscillation, then increase command delay and inspect the response."],
+      notice: "The visible command can be identical during saturation even while hidden integral memory changes the later recovery."
+    },
+    check: {
+      question: "What does anti-windup primarily improve?",
+      options: ["The maximum physical force or power of the actuator.", "The controller’s recovery when saturation would otherwise leave excessive integral memory.", "The accuracy of every sensor reading."],
+      answer: 1,
+      explanation: "Anti-windup changes how the controller handles its internal accumulated effort. It does not increase hardware limits or automatically correct sensor errors."
+    },
+    takeaway: "Requested effort, applied effort, and stored integral effort can differ. Limits and timing belong in the control picture from the beginning.",
+    refs: ["mathworks-aw", "astrom"]
+  },
+  {
+    id: "ball-plate",
+    title: "Connect the ideas to a ball and plate",
+    kicker: "Position, velocity, tilt, and two axes",
+    summary: "The plate angle changes the ball’s acceleration; feedback must account for the motion that develops.",
+    lab: "ballplate",
+    body: `<p>On a ball-and-plate system, the outer control goal is usually a ball position. The reference gives the desired X and Y coordinates. A camera, touch surface, or other position sensor reports measured coordinates. The controller calculates a tilt command, and the tilted plate changes the ball’s motion through gravity.</p>
+<p>The key physical chain is <strong>tilt changes acceleration; acceleration changes velocity; velocity changes position</strong>. A particular plate angle does not directly mean a particular ball position. A ball can be at the target while still moving rapidly, so zero position error is not enough to conclude that the job is finished. To hold the ball, the controller must bring both its position and motion into an appropriate state.</p>
+<p>This makes the roles of P and D concrete. P asks for tilt toward the target. D can ask for opposing tilt when the ball is moving too quickly. I can build a correction for a persistent bias, such as a slightly unlevel plate, provided the loop is stable and the needed tilt is available. Excessive integral action can be difficult on a plant that already carries substantial motion.</p>
+<p>If each servo internally regulates its own angle, the full system has <strong>nested, or cascaded, loops</strong>. The outer ball-position controller requests a plate or servo angle. An inner servo controller works to achieve that angle. A voltage-to-angle calibration describes a command relationship; it does not imply that the servo angle changes instantaneously or that the ball’s position is directly commanded.</p>
+<p>It is often useful to begin with separate X and Y controllers and test one axis at a time. That approximation works best when cross-axis effects are small. Real mechanics can couple the axes through linkage geometry, plate orientation, calibration, and ball motion. The interactive example is an idealized teaching model, not an identified model of a particular laboratory rig.</p>
+<p>Feedforward might account for a known plate bias or the acceleration needed for a planned trajectory. Feedback still corrects position and motion errors caused by modeling differences or unexpected pushes. Start by identifying exactly what each sensor measures and what each actuator command means, then decide which dynamics belong inside each loop.</p>`,
+    tryIt: {
+      predict: "If a moving ball reaches its target and the plate instantly becomes level, must the ball stop there?",
+      steps: ["Move the target and watch the ball’s position and continuing motion.", "Compare the motion with different amounts of damping or derivative action.", "Apply a disturbance and watch the correction in both axes."],
+      notice: "Position and velocity are different parts of the state. The controller uses tilt to change motion over time rather than assigning the ball an instant position."
+    },
+    check: {
+      question: "In a ball-position loop with angle-controlled servos, what does the outer controller typically request?",
+      options: ["An instantaneous new ball position.", "Only a sensor reading, with no actuator action.", "A plate or servo angle that will influence ball acceleration."],
+      answer: 2,
+      explanation: "The outer loop requests an action the inner actuator system can achieve. The plate angle then changes acceleration, which changes velocity and eventually position."
+    },
+    takeaway: "Trace the physical chain from command to motion. A good ball-position controller must manage velocity as well as position error.",
+    refs: ["ctms-ball", "astrom"]
+  },
+  {
+    id: "synthesis",
+    title: "Build your own control explanation",
+    kicker: "Put the pieces together",
+    summary: "Use the sandbox to predict behavior, test your prediction, and explain the result in terms of signals and physics.",
+    lab: "challenge",
+    body: `<p>You now have a complete conceptual picture. A reference describes the desired output. A sensor reports a measurement. Feedback compares the two and chooses a correction. An actuator applies the command within its capabilities. The plant’s dynamics turn that action into a changing output. Disturbances and measurement errors enter at different places and can change what the loop does.</p>
+<p>Use the final experiments as a conversation with the model: <strong>predict, change one thing, observe, explain</strong>. A trace that surprises you is useful. Look for the reason in the error, command, stored integral contribution, motion, or timing. Avoid explaining every overshoot as “too much P” or every offset as “not enough I” without inspecting the other possibilities.</p>
+<p>Revisit three design goals across the module. In this final motor challenge, recover from a constant load with a small final error. In the <a href="#pid">PID position lab</a>, make a position move without excessive overshoot. In the <a href="#feedforward">feedforward lab</a>, handle a known load change with as little output disturbance as possible. The useful ingredients differ: integral feedback for sustained error, derivative action for damping, and feedforward when a reliable model and disturbance information are available.</p>
+<p>Then challenge your design. Change the plant gain, delay, or actuator limit. Ask whether the target is physically reachable. Check whether a smooth output requires a wildly changing command. A single attractive step response does not establish stability or robustness for every operating condition; these experiments provide evidence within the chosen teaching model.</p>
+<p>When explaining a new system, answer these questions in order:</p>
+<ul><li>What physical output am I trying to control, and what is the target?</li><li>What does the sensor actually measure?</li><li>What can the actuator change, and what are its limits?</li><li>How does that action affect the output over time?</li><li>Which disturbances are unknown, and which are measurable or predictable?</li><li>What should feedback correct, and what can feedforward supply?</li></ul>
+<p>You do not need advanced algebra to start reasoning correctly about a loop. The next mathematical tools—transfer functions, poles, frequency response, and stability margins—make these ideas more precise. They help quantify the dynamics and tradeoffs you have just watched. Keep the physical meanings attached to the symbols as the mathematics becomes more detailed.</p>`,
+    tryIt: {
+      predict: "Which control ingredient addresses the specific problem you want to solve, and what new tradeoff might it introduce?",
+      steps: ["Choose a goal and state what you expect before changing the controller.", "Tune one ingredient at a time, then test a disturbance.", "Change one plant assumption and explain why the response does or does not remain acceptable."],
+      notice: "A strong explanation connects the target, measurement, effort, dynamics, and limits. Naming PID gains alone does not explain the behavior."
+    },
+    check: {
+      question: "Which explanation best describes combined feedforward and feedback?",
+      options: ["Feedforward supplies expected effort from known information, and feedback corrects residual output error.", "Feedforward makes sensors unnecessary in every control system.", "Feedback predicts all disturbances, while feedforward waits for the resulting error."],
+      answer: 0,
+      explanation: "The two paths use different information. A model-based expected command and measurement-based correction often complement each other, subject to the same plant dynamics and actuator limits."
+    },
+    takeaway: "Control understanding means being able to explain why an action changes a physical response—and what information, timing, and limits shape that explanation.",
+    refs: ["astrom", "ctms-pid", "mathworks-ff"]
+  }
+];
+</script>
+  <script>(function () {
+  'use strict';
+  const offlineSource = '<!doctype html>\n' + document.documentElement.outerHTML;
+  const lessons = window.CONTROL_LESSONS;
+  const sources = window.CONTROL_SOURCES;
+  const Sim = window.ControlSim, Viz = window.ControlVisuals;
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const fmt = (n, d = 1) => Number.isFinite(+n) ? (Math.abs(+n)<.5*Math.pow(10,-d)?0:+n).toFixed(d) : '—';
+  const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
+  const color = {target:'var(--muted)',main:'var(--teal)',compare:'var(--orange)',third:'var(--violet)',noise:'var(--pink)',ff:'var(--blue)'};
+  const storeKey = 'control-lab-learning-v1';
+  let saved = {};
+  try { saved = JSON.parse(localStorage.getItem(storeKey) || '{}') || {}; } catch (_) {}
+  const state = {current:0,completed:Array.isArray(saved.completed)?saved.completed.filter(id=>lessons.some(l=>l.id===id)):[],answers:saved.answers&&typeof saved.answers==='object'?saved.answers:{},configs:{},selectedNode:'reference',cursor:12,duration:20,playing:false,frame:0,results:null,theme:saved.theme==='light'?'light':'dark'};
+  document.documentElement.dataset.theme = state.theme;
+  function save() { try {localStorage.setItem(storeKey,JSON.stringify({completed:state.completed,answers:state.answers,last:lessons[state.current].id,theme:state.theme}));} catch (_) {} }
+  const current = () => lessons[state.current];
+  const configs = {
+    foundations:{reference:60,output:40,bias:0,kp:1.6},
+    loop:{reference:60,output:40,bias:0,kp:1.6},
+    'open-closed':{reference:60,manual:60,load:20,gain:1,kp:1.6,ki:.7},
+    dynamics:{manual:60,gain:1,tau:2,delay:0},
+    proportional:{reference:60,kp:1.5,load:0,delay:0},
+    integral:{reference:60,kp:1.4,ki:.7,load:20},
+    derivative:{reference:1,kp:2.4,kd:1.5,ki:0,noise:0,derivativeTau:.1,load:0,delay:0},
+    pid:{reference:1,kp:2.4,ki:.25,kd:1.5,noise:0,derivativeTau:.1,load:.2,delay:0},
+    feedforward:{reference:60,kp:.8,ki:.5,load:20,gain:1,feedforwardEstimate:1,ffMeasuredLoad:true},
+    limits:{experiment:'windup',kp:.8,ki:1,delay:0,noise:2,derivativeTau:.12,antiWindup:true},
+    'ball-plate':{referenceX:0,referenceY:0,kp:14,ki:0,kd:9,servoTau:.15,disturbance:0,coupling:0,pulse:false},
+    synthesis:{reference:60,kp:1,ki:.3,gain:.85,delay:.12,load:20,feedforward:false}
+  };
+  function config() { const id=current().id; if(!state.configs[id])state.configs[id]={...configs[id]};return state.configs[id]; }
+  const navNames = {
+    foundations:'Start with the target', loop:'Trace the feedback loop', 'open-closed':'Fixed drive or feedback?', feedforward:'Add feedforward',
+    dynamics:'How the motor responds', proportional:'Proportional · P', integral:'Integral · I', derivative:'Derivative · D',
+    pid:'Build a PID controller', limits:'Limits, delay, and noise', 'ball-plate':'Ball-and-plate lab', synthesis:'Final challenge'
+  };
+  function renderNav() {
+    const headings={foundations:'THE CORE LESSONS',dynamics:'EXPLORE THE CONTROLLER',limits:'APPLIED LABS'};
+    $('lesson-nav').innerHTML=lessons.map((l,i)=>`${headings[l.id]?`<div class="nav-group-label">${headings[l.id]}</div>`:''}<button type="button" class="nav-item ${i===state.current?'active':''} ${state.completed.includes(l.id)?'completed':''}" data-lesson="${i}" ${i===state.current?'aria-current="step"':''}><span class="nav-marker" aria-hidden="true">${state.completed.includes(l.id)?'✓':''}</span><span>${navNames[l.id]}</span></button>`).join('');
+    $('progress-label').textContent=`${state.completed.length} of ${lessons.length}`;
+    $('course-progress').max=lessons.length;
+    $('course-progress').value=state.completed.length;
+    document.querySelector('[data-action="theme"]').textContent=state.theme==='dark'?'Light mode':'Dark mode';
+  }
+  function stop() {state.playing=false;cancelAnimationFrame(state.frame);const b=$('play-button');if(b){b.textContent='Play';b.setAttribute('aria-label','Play experiment from current time');}}
+  function navigate(index, initial=false) {
+    stop();state.current=clamp(index,0,lessons.length-1);state.cursor=lessonStartTime(current().id);
+    state.selectedNode=current().id==='loop'?'error':'reference';
+    document.title=(current().id==='foundations'?'':current().title+' | ')+'Control Lab | Module 01 | Feedback and Feedforward';
+    renderNav();renderLesson();
+    $('sidebar').classList.remove('open');$('menu-toggle').setAttribute('aria-expanded','false');
+    if(location.hash!==`#${current().id}`)history.replaceState(null,'',`#${current().id}`);
+    save();if(!initial){window.scrollTo({top:0,behavior:'instant'});$('lesson-content').focus({preventScroll:true});}
+  }
+  function renderLesson() {
+    const l=current(), answer=state.answers[l.id], complete=state.completed.includes(l.id);
+    const introEnd=l.body.indexOf('</p>')+4;
+    const more=l.body.slice(introEnd).trim();
+    const answers=l.check.options.map((option,i)=>{
+      const selected=answer===i;
+      const mark=selected?(i===l.check.answer?' correct':' incorrect'):'';
+      return `<button type="button" class="quiz-option${mark}" data-answer="${i}" aria-pressed="${selected}"><span class="option-label">${String.fromCharCode(65+i)}</span><span>${esc(option)}</span></button>`;
+    }).join('');
+    const refs=(l.refs||[]).map(id=>sources.find(s=>s.id===id)).filter(Boolean);
+    $('lesson-content').innerHTML=`
+      <section class="lesson-heading"><div class="eyebrow">${state.current<4?'Module 01 · Core lesson':'Module 01 · Further practice'} ${state.current<4?state.current+1+' of 4':''}</div>
+        <h1>${esc(l.title)}</h1><p class="lesson-summary">${esc(l.summary)}</p></section>
+      <section class="lab" aria-label="Interactive experiment" id="lab"></section>
+      ${l.id==='feedforward'?steadyExample():''}
+      <div class="reading-grid"><article class="lesson-body">${l.body.slice(0,introEnd)}
+        ${more?`<details><summary>Read the full explanation</summary>${more}</details>`:''}</article>
+        <aside class="practice"><h3>Try it</h3><ol>${l.tryIt.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol>
+        <p class="notice"><strong>What to look for</strong>${esc(l.tryIt.notice)}</p></aside></div>
+      <div class="takeaway"><span class="label">Takeaway</span>${esc(l.takeaway)}</div>
+      <section class="knowledge-check" aria-labelledby="check-heading"><div class="check-eyebrow">Check your understanding</div>
+        <h3 id="check-heading">${esc(l.check.question)}</h3><div class="quiz-options">${answers}</div>
+        <div id="quiz-feedback" aria-live="polite">${quizFeedback(answer)}</div></section>
+      <div class="lesson-bottom"><button type="button" class="button" data-action="previous" ${state.current===0?'disabled':''}>Previous lesson</button>
+        <div class="button-row"><button type="button" class="button" data-action="complete">${complete?'✓ Lesson completed':'Mark lesson complete'}</button>
+        ${state.current<lessons.length-1?`<button type="button" class="button primary" data-action="next">${l.id==='feedforward'?'Explore motor dynamics':'Next lesson'}</button>`:'<button type="button" class="button primary" data-action="course-summary">Review your progress</button>'}</div></div>
+      <div class="sources-mini">Further reading · ${refs.map(s=>`<a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.title)}</a>`).join(' · ')}</div>`;
+    renderLab();
+    if(l.id==='feedforward')updateSteadyExample();
+  }
+
+  function steadyExample() {
+    return `<details class="steady-example" id="steady-example">
+      <summary>Worked example · Can feedforward remove the final tracking error?</summary>
+      <div class="steady-body"><p>W05-2, pages 8–10. Try this again after Module 3. Here the target steps from 0 to 1. Feedback sends three times the error to the plant. A second path adds a drive command <var>F × target</var>.</p>
+      <div class="steady-grid"><div><h3>Output after settling</h3>
+        <p class="control-help">The scale is zoomed around the target of 1.</p>
+        <div class="steady-axis"><span>0.90</span><span>Target 1.00</span><span>1.10</span></div>
+        <div class="steady-row"><span>Feedback alone</span><output>0.923</output></div>
+        <div class="steady-track" aria-hidden="true"><i class="steady-point baseline"></i></div>
+        <div class="steady-row"><span>Feedback + feedforward</span><output id="steady-output" for="ff-gain"></output></div>
+        <div class="steady-track" aria-hidden="true"><i class="steady-point" id="steady-point"></i></div>
+      </div><div><label class="control-label" for="ff-gain">Feedforward gain <var>F</var></label>
+        <output id="steady-gain" for="ff-gain"></output><input type="range" id="ff-gain" min="0" max="0.5" step="0.01" value="0">
+        <div class="presets"><button type="button" class="preset" data-ffgain="0">Feedback alone</button><button type="button" class="preset" data-ffgain="0.25">Use ¼ feedforward</button></div>
+        <p class="steady-result" id="steady-error" role="status"></p></div></div>
+      <details class="steady-math"><summary>Show how to choose F</summary>
+        <p>The lecture plant is <var>G(s) = 20/(s² + 2s + 5)</var>. Its steady gain is <var>G(0) = 20/5 = 4</var>. At the unit target the plant needs <strong>¼ unit of drive</strong>. Setting <var>F = ¼</var> supplies that drive even when the error is zero.</p>
+        <p>With unity feedback, <var>u = 3(1 − y) + F</var> and <var>y = 4u</var> at equilibrium. Solving gives <var>y = (12 + 4F)/13</var>. <span id="steady-equation"></span></p>
+      </details></div></details>`;
+  }
+
+  function updateSteadyExample() {
+    const field=$('ff-gain');
+    const gain=Number(field.value);
+    const output=(12+4*gain)/13;
+    const error=1-output;
+    $('steady-gain').textContent=gain.toFixed(2);
+    $('steady-output').textContent=output.toFixed(3);
+    $('steady-point').style.left=((output-.9)/.2*100)+'%';
+    $('steady-error').textContent=Math.abs(error)<1e-10?'Final error 0.000. The output settles on target.':
+      `Final error ${error.toFixed(3)}. The output settles ${error>0?'below':'above'} target.`;
+    $('steady-equation').textContent=`With F = ${gain.toFixed(2)}, y = ${output.toFixed(3)}.`;
+  }
+
+  function eventButtons() {
+    if(!['open-closed','feedforward'].includes(current().id))return '';
+    const stops=[[1,'Target step'],[7.95,'Before load'],[8,'Load arrives'],[11,'After load']];
+    const loadSensor=current().id==='feedforward'?controlHTML(toggle('ffMeasuredLoad','Use the load sensor','Turn it off to run feedforward from the target alone.')):'';
+    return `<div class="event-jumps" aria-label="Inspect a moment">${stops.map(([t,label])=>`<button type="button" class="preset" data-moment="${t}" aria-pressed="false">${label} <b>${t} s</b></button>`).join('')}</div>
+      <div class="cursor-panel"><div class="readouts" id="readouts"></div>${loadSensor}</div>`;
+  }
+
+  function strategyTable(r,t) {
+    const rows=r.strategies.map(strategy=>{
+      const s=atTime(strategy.run.samples,t);
+      return `<tr><th scope="row">${strategy.label}</th><td>${fmt(s.y)}%</td><td>${fmt(s.uApplied)}%</td></tr>`;
+    }).join('');
+    return `<table class="strategy-table"><caption>At ${fmt(t,2)} s · target ${fmt(atTime(r.primary.samples,t).r,0)}% speed</caption><thead><tr><th scope="col">Strategy</th><th scope="col">Speed</th><th scope="col">Drive</th></tr></thead><tbody>${rows}</tbody></table>`;
+  }
+
+  function lessonStartTime(id) {
+    if(id==='foundations'||id==='loop')return 0;
+    if(id==='dynamics')return 4;
+    if(id==='ball-plate')return 3;
+    if(id==='open-closed'||id==='feedforward')return 7.95;
+    return 12;
+  }
+
+  function downloadModule() {
+    const url=URL.createObjectURL(new Blob([offlineSource],{type:'text/html;charset=utf-8'}));
+    const link=document.createElement('a');
+    link.href=url;
+    link.download='ControlLab-M01-Feedback-and-Feedforward.html';
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),2500);
+  }
+
+  function quizFeedback(answer) {const c=current().check;if(!Number.isInteger(answer))return '';return `<div class="quiz-result ${answer===c.answer?'':'wrong'}"><strong>${answer===c.answer?'That’s the idea.':'Revisit the signals.'}</strong> ${esc(c.explanation)}${answer!==c.answer?' You can choose again.':''}</div>`;}
+  const slider=(key,label,min,max,step,unit='',help='')=>({key,label,min,max,step,unit,help,type:'range'});
+  const choose=(key,label,items,help='')=>({key,label,items,help,type:'select'});
+  const toggle=(key,label,help='')=>({key,label,help,type:'toggle'});
+  function controlsFor() {
+    const id=current().id,c=config(),ref=slider('reference','Target speed',20,90,5,'%', 'Percent of nominal speed.'),p=slider('kp','P gain · Kp',0,6,.1),i=slider('ki','I gain · Ki',0,2.5,.05);
+    if(current().lab==='anatomy')return [slider('reference','Target · r',0,100,5,'%'),slider('output','Actual output · y',0,100,5,'%','Set an instantaneous snapshot.'),slider('bias','Sensor bias',-25,25,1,'points','The sensor reports y + bias.'),slider('kp','Proportional gain',0,3,.1)];
+    if(id==='open-closed')return [ref,slider('manual','Fixed open-loop drive',0,100,5,'%','This command stays fixed even if speed changes.'),slider('load','Load added at 8 s',0,40,5,'points'),slider('gain','Actual plant gain',.6,1.4,.05,'×','Speed points per drive point.')];
+    if(id==='dynamics')return [slider('manual','Input command step',10,90,5,'%','Applied at 1 second; no feedback here.'),slider('gain','Plant gain · K',.5,1.5,.1,'×'),slider('tau','Time constant · τ',.3,4,.1,'s'),slider('delay','Pure command delay',0,2,.1,'s')];
+    if(id==='proportional')return [ref,p,slider('load','Load added at 8 s',0,35,5,'points'),slider('delay','Command delay',0,1.2,.05,'s','High gain and delay can produce oscillation.')];
+    if(id==='integral')return [ref,p,i,slider('load','Load added at 8 s',0,35,5,'points')];
+    if(id==='derivative'||id==='pid')return [slider('reference','Target position',.25,1.25,.05,'units'),p,...(id==='pid'?[slider('ki','I gain · Ki',0,1.2,.05)]:[]),slider('kd','D gain · Kd',0,5,.1),...(id==='derivative'?[slider('noise','Measurement noise',0,.06,.005,'units'),slider('derivativeTau','Derivative filter time',.02,.5,.02,'s','More filtering smooths D but adds lag.')]:[slider('load','Disturbance at 8 s',-.5,.5,.05,'units/s²'),slider('delay','Command delay',0,.6,.02,'s')])];
+    if(id==='feedforward')return [ref,slider('load','Load added at 8 s',0,35,5,'points'),slider('gain','Real plant gain',.6,1.4,.05,'×'),slider('feedforwardEstimate','Model’s assumed gain',.6,1.4,.05,'×')];
+    if(id==='limits'){
+      const select=choose('experiment','Explore a limitation',[['windup','Saturation & windup'],['delay','Delay & oscillation'],['noise','Noise & derivative']]);
+      if(c.experiment==='windup')return [select,slider('ki','Integral gain',.2,2,.1),toggle('antiWindup','Use anti-windup in the motor view','Both comparison curves remain visible.')];
+      if(c.experiment==='delay')return [select,slider('kp','P gain · Kp',.5,6,.1),slider('ki','I gain · Ki',0,2,.1),slider('delay','Command delay',0,1.5,.05,'s')];
+      return [select,slider('noise','Sensor noise amplitude',0,5,.25,'points'),slider('derivativeTau','Derivative filter time',.01,.7,.01,'s','D gain is 0.5 in this experiment.')];
+    }
+    if(id==='ball-plate')return [slider('referenceX','Target X',-.8,.8,.1),slider('referenceY','Target Y',-.8,.8,.1),slider('kp','Position P gain',0,28,1),slider('kd','Position D gain',0,18,.5),slider('ki','Position I gain',0,5,.25),slider('servoTau','Inner servo time constant',.04,.5,.02,'s'),slider('disturbance','Constant push at 8 s',0,.3,.025,'units/s²'),slider('coupling','Cross-axis coupling',0,.4,.05,'×')];
+    return [p,i,slider('gain','Real motor gain',.75,1.2,.05,'×'),slider('delay','Command delay',0,.6,.02,'s'),toggle('feedforward','Add feedforward','Uses the nominal gain 1.0 and measured load.')];
+  }
+  function controlValue(def,value) {if(def.type!=='range')return '';const decimals=(String(def.step).split('.')[1]||'').length;return `${fmt(value,decimals)}${def.unit?' '+def.unit:''}`;}
+  function controlHTML(def) {const c=config(),id='ctl-'+def.key;if(def.type==='range')return `<div class="control"><div class="control-header"><label class="control-label" for="${id}">${esc(def.label)}</label><output id="out-${def.key}" for="${id}">${controlValue(def,c[def.key])}</output></div><input id="${id}" type="range" data-control="${def.key}" min="${def.min}" max="${def.max}" step="${def.step}" value="${c[def.key]}" ${def.help?`aria-describedby="help-${def.key}"`:''}>${def.help?`<p class="control-help" id="help-${def.key}">${esc(def.help)}</p>`:''}</div>`;
+    if(def.type==='select')return `<div class="control"><label class="control-label" for="${id}">${esc(def.label)}</label><select id="${id}" data-control="${def.key}">${def.items.map(([v,t])=>`<option value="${v}" ${c[def.key]===v?'selected':''}>${esc(t)}</option>`).join('')}</select></div>`;
+    return `<div class="control"><label class="toggle-control" for="${id}"><input id="${id}" type="checkbox" data-control="${def.key}" ${c[def.key]?'checked':''}><span>${esc(def.label)}</span></label>${def.help?`<p class="control-help">${esc(def.help)}</p>`:''}</div>`;
+  }
+  function labTitle(){return {foundations:['Start with a snapshot','Change the target and actual output. Select a block to learn its job.'],loop:['A complete feedback loop','Follow the arrows. Every signal has a meaning, direction, and unit.'],'open-closed':['What happens when the motor picks up a load?','The target changes at 1 s. Both motors start from rest.'],dynamics:['Meet the plant','Change one physical property at a time. The actuator command steps at 1 s.'],proportional:['Feel what proportional gain does','Pure P has no bias, integral, or feedforward term. Speed still requires sustained effort.'],integral:['Watch the controller build a memory','The orange motor uses P only; the green motor uses the same P plus I.'],derivative:['The ball already has momentum','Compare P and PD on the same inertial position model. The arrow shows command, not velocity.'],pid:['Tune the whole response','Watch position, command, and the individual P, I, D contributions.'],feedforward:['Who changes the drive at 8 seconds?','The diagram shows combined control. The plots compare all three strategies on the same motor and load.'],limits:['When the real system pushes back','Explore actuator saturation, delayed action, or noisy measurement.'],'ball-plate':['Two axes. One moving ball.','Choose a target on the plate or use the sliders. Each change reruns the experiment.'],synthesis:['Your control design challenge','A load changes at 8 s. Can you restore speed promptly without excessive correction?']}[current().id];}
+  function presetsHTML() {
+    const id=current().id;
+    const items=id==='proportional'?[['gentle','Gentle P'],['aggressive','P + delay']]:id==='derivative'?[['p-only','P only'],['damped','Add damping'],['noisy','Add noise']]:id==='pid'?[['p-only','P only'],['damped','PD'],['pid','PID']]:id==='feedforward'?[['matched','Matched model'],['mismatch','Wrong model'],['unknown','Unknown load']]:id==='limits'?[['reset','Reset experiment']]:id==='ball-plate'?[['p-only','P only'],['damped','PD'],['pid','PID + push']]:id==='synthesis'?[['start','Starting tune'],['hint','Show a working tune']]:[['reset','Reset experiment']];
+    if(!items.some(([name])=>name==='reset'))items.push(['reset','Reset experiment']);
+    return `<div class="presets">${items.map(([key,label])=>`<button type="button" class="preset" data-preset="${key}">${label}</button>`).join('')}</div>`;
+  }
+  function renderLab() {
+    const [title,sub]=labTitle(),anatomy=current().lab==='anatomy',plate=current().id==='ball-plate',challenge=current().id==='synthesis';
+    $('lab').innerHTML=`<div class="lab-heading"><div><div class="lab-label">Interactive experiment</div><h2>${title}</h2><p class="lab-subtitle">${sub}</p></div><span class="live-chip">${anatomy?'SIGNAL SNAPSHOT':'SIMULATED SYSTEM'}</span></div><p class="lab-prediction"><strong>Predict first</strong>${esc(current().tryIt.predict)}</p><div class="lab-body"><div class="visual-column">${eventButtons()}${challenge?'<div class="challenge-brief"><strong>The goal:</strong> after the load at 8 s, recover to within ±1.2 speed points of 60% in 4 seconds, and stay within that band for the final 5 seconds.</div>':''}${anatomy?'<div class="anatomy-scroll" id="anatomy"></div><div class="node-buttons" id="node-buttons"></div><div class="node-detail" id="node-detail"></div>':`<div class="scene ${plate?'plate-scene':''}" id="scene"></div>${plate?'<p class="plate-help">Click the plate to choose a target. Sliders provide the same keyboard controls.</p><div class="plate-actions"><button type="button" class="button small" data-action="nudge">Nudge at 8 s</button><button type="button" class="button small" data-action="center">Center target</button></div>':''}<div class="legend" id="plot-legend"></div><div class="chart-wrap" id="response-chart"></div><div class="plot-sr" id="chart-summary" aria-live="off"></div><div id="metrics"></div><div class="chart-title" id="effort-title"></div><div class="legend" id="effort-legend"></div><div class="chart-wrap small-chart" id="effort-chart"></div>${['open-closed','feedforward'].includes(current().id)?'':'<div class="readouts" id="readouts"></div>'}<div class="playback"><button type="button" class="button small" id="play-button" data-action="play" aria-label="Play experiment from current time">Play</button><button type="button" class="button small" data-action="rewind" aria-label="Rewind experiment">Restart</button><label for="time-scrubber" class="sr-only">Inspect simulation time</label><input type="range" id="time-scrubber" min="0" max="20" step=".05" value="${state.cursor}"><output class="time-label" id="time-value" for="time-scrubber"></output></div><p class="playback-help">The full trace shows the experiment. Scrub time or select the plot to inspect it. Playback runs at 2×.</p>`}</div><aside class="controls-column" aria-label="Experiment controls"><h3>Experiment controls</h3>${controlsFor().map(controlHTML).join('')}${presetsHTML()}${current().id==='feedforward'?'<button type="button" class="text-button worked-link" data-action="show-example">Try the lecture’s worked example</button>':''}<div id="control-formula"></div><div id="effort-bars"></div>${challenge?'<button type="button" class="button primary" data-action="check-tune">Check this tune</button><div class="challenge-report" id="challenge-report" role="status"></div>':''}</aside></div><div class="live-note" id="live-note"></div>`;
+    recompute();
+  }
+  const nodes={
+    reference:['Reference','r · the target','What you want the controlled output to be. A person, a program, or another controller can supply it. The motor-speed reference is a desired speed, not a voltage command.'],
+    error:['Comparator & error','e = r − yₘ','Subtract the measured output from the target. Positive error means the reported speed is too low; negative error means it is too high. In this positive-gain motor, negative feedback increases effort when speed is too low.'],
+    controller:['Controller','error and memory → command','The decision rule. It computes a command from the information available. This snapshot uses P: u = Kp × e, then limits the drive to 0–100%. PI and PID add stored error and response to motion.'],
+    actuator:['Actuator','command → physical action','The device that applies the command: a motor driver, valve, heater, or servo. Here the driver supplies electrical effort to the motor. It has a maximum drive and cannot apply every number the controller requests.'],
+    plant:['Plant','physical input → physical output','The system being controlled. Here it is the motor and its mechanical load. Its dynamics determine how applied effort changes speed over time. The boundary between actuator and plant depends on the model you choose.'],
+    output:['Actual output','y · what physically happens','The real controlled quantity. Here it is motor speed. It is different from the actuator command and can differ from the sensor report. This diagram is a snapshot; the next labs show its time evolution.'],
+    sensor:['Sensor','actual output → measurement yₘ','The sensor turns the physical output into information. The controller receives its report, so bias, noise, delay, and unit conversion matter. Here yₘ = y + bias; correcting measured error cannot automatically repair a biased sensor.'],
+    disturbance:['Disturbance','d · an outside influence','An input you are not using as the main control command, such as a load resisting the motor. It changes the physical behavior even if the target stays unchanged. Feedback notices its effect on output; feedforward can use a separate measurement of the load.'],
+    noise:['Measurement noise','n · an inaccurate report','Unwanted variation in the measurement. It does not initially push the physical plant, but a controller that chases it can create real motion. The bias slider demonstrates a persistent sensor error; the later noise lab adds fluctuating error.']
+  };
+  function compactAnatomy(selected,v) {
+    const block=(id,x,y,w,title,reading)=>{
+      const active=selected===id, fill=active?'var(--selected)':'var(--panel2)', stroke=active?'var(--teal)':'var(--line)';
+      return `<g data-node="${id}" role="button" tabindex="0" aria-label="${title}, ${reading}" aria-pressed="${active}"><rect x="${x}" y="${y}" width="${w}" height="42" rx="7" fill="${fill}" stroke="${stroke}" stroke-width="${active?2.3:1.4}"/><text x="${x+w/2}" y="${y+17}" font-weight="650">${title}</text><text x="${x+w/2}" y="${y+32}" font-size="11.5">${reading}</text></g>`;
+    };
+    const line=(d,color='var(--muted)')=>`<path d="${d}" fill="none" stroke="${color}" stroke-width="1.6" marker-end="url(#compact-arrow)"/>`;
+    return `<svg class="compact-loop" viewBox="0 0 340 378" role="group" aria-label="Negative feedback loop. Select a block to inspect its signal.">
+      <defs><marker id="compact-arrow" viewBox="0 0 9 9" refX="8" refY="4.5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 9 4.5 0 9z" fill="context-stroke"/></marker></defs>
+      ${line('M181 48V64')}${line('M181 98V118')}${line('M181 161V183')}${line('M181 226V248')}${line('M181 291V319')}
+      ${line('M130 341H103V234H88V227')}${line('M57 184V81H163')}${line('M244 270H233','var(--orange)')}${line('M32 258V227','var(--violet)')}
+      <g text-anchor="middle" fill="var(--ink)" font-family="inherit" font-size="12.5">
+        ${block('reference',130,6,102,'Target r',fmt(v.r,0)+'% speed')}
+        <g data-node="error" role="button" tabindex="0" aria-pressed="${selected==='error'}" aria-label="Comparator, ${fmt(v.e,0)} points of error">
+          <circle cx="181" cy="81" r="16" fill="${selected==='error'?'var(--selected)':'var(--panel2)'}" stroke="${selected==='error'?'var(--teal)':'var(--line)'}" stroke-width="2"/><text x="181" y="87" font-size="18">Σ</text></g>
+        <text x="194" y="60">+</text><text x="154" y="75">−</text><text x="255" y="86">e = ${fmt(v.e,0)} points</text>
+        ${block('controller',130,119,102,'Controller','chooses drive')}${block('actuator',130,184,102,'Actuator',fmt(v.u,0)+'% drive')}
+        ${block('plant',130,249,102,'Plant','motor and load')}${block('output',130,320,102,'Actual output y',fmt(v.y,0)+'% speed')}
+        ${block('sensor',9,184,97,'Sensor',fmt(v.ym,0)+'% measured')}${block('noise',6,258,85,'Sensor noise','at the sensor')}${block('disturbance',244,249,93,'Disturbance','opposing load')}
+        <text x="57" y="65" fill="var(--muted)" font-size="11.5">Measured speed</text>
+      </g></svg>`;
+  }
+
+  function renderAnatomy(){const c=config(),ym=c.output+c.bias,e=c.reference-ym,u=clamp(c.kp*e,0,100);const diagram=$('anatomy'),draw=diagram.clientWidth<690?compactAnatomy:Viz.anatomy;diagram.innerHTML=draw(state.selectedNode,{r:c.reference,y:c.output,ym,e,u});$('node-buttons').innerHTML=Object.keys(nodes).map(id=>`<button type="button" data-node="${id}" class="${state.selectedNode===id?'selected':''}" aria-pressed="${state.selectedNode===id}">${nodes[id][0]}</button>`).join('');const n=nodes[state.selectedNode];$('node-detail').innerHTML=`<div><h3>${n[0]}</h3><div class="symbol">${n[1]}</div></div><p>${n[2]}</p>`;$('control-formula').innerHTML=`<div class="formula">yₘ = ${fmt(c.output,0)} + ${fmt(c.bias,0)} = ${fmt(ym,0)}%<br>e = ${fmt(c.reference,0)} − ${fmt(ym,0)} = ${fmt(e,0)} points<br>P request = ${fmt(c.kp,1)} × ${fmt(e,0)} = ${fmt(c.kp*e,1)}%<br>Applied drive = ${fmt(u,1)}%</div>`;$('live-note').innerHTML=c.bias!==0?`<strong>The controller sees ${fmt(ym,0)}%, but the true speed is ${fmt(c.output,0)}%.</strong> A sensor bias can make zero measured error correspond to the wrong physical output.`:`<strong>This is a signal snapshot.</strong> The speed slider sets a moment to inspect; it does not imply that a real motor instantly reaches the requested speed. The next experiments show the motion through time.`;}
+  const series=(label,samples,key='y',clr=color.main,dash=false)=>({label,color:clr,dash,data:samples.map(s=>({t:s.t,y:s[key]}))});
+  function simulatePlate(c){const m=Sim.createBallPlate({servoTau:c.servoTau,coupling:c.coupling});const samples=[];for(let n=0;n<=2000;n++){const t=n*.01;let s=m.getState();if(n%5===0)samples.push({t,...s,r:c.referenceX,realError:c.referenceX-s.x});const d=t>=8?c.disturbance:0,pulse=c.pulse&&t>=8&&t<8.25; m.step(.01,{targetX:t<1?0:c.referenceX,targetY:t<1?0:c.referenceY,kp:c.kp,ki:c.ki,kd:c.kd,disturbanceX:d+(pulse?3:0),disturbanceY:-d*.7+(pulse?1.8:0)});}return {samples,meta:m.meta};}
+  function recompute() {
+    if(current().lab==='anatomy'){renderAnatomy();return;}
+    const c=config(),id=current().id,common={duration:20,stepTime:1,loadTime:8},r={primary:null,plots:[],efforts:[],events:[{t:1,label:'Target step'}],unit:'Speed (% nominal)',effortUnit:'Drive (%)',showMetrics:false};
+    if(id==='open-closed'){
+      const open=Sim.motor({...common,...c,mode:'open'}), closed=Sim.motor({...common,...c,mode:'pi'});
+      r.primary=closed;
+      r.strategies=[{label:'Fixed drive',run:open,color:color.compare,dash:'2 5'},{label:'Feedback (PI)',run:closed,color:color.main}];
+      r.events.push({t:8,label:'Load arrives'});
+    }else if(id==='dynamics'){
+      const run=Sim.motor({...common,...c,mode:'open',reference:c.manual*c.gain,load:0});r.primary=run;r.plots=[series('Steady output K × input',run.samples,'r',color.target,true),series('Actual speed',run.samples)];r.efforts=[series('Command before delay',run.samples,'u',color.compare),series('Command reaching plant',run.samples,'uApplied',color.ff)];r.events=[{t:1,label:'Input step'},{t:1+c.delay+c.tau,label:'1 time constant'}];
+    }else if(id==='proportional'){
+      const run=Sim.motor({...common,...c,mode:'p'});r.primary=run;r.plots=[series('Target',run.samples,'r',color.target,true),series('P-only speed',run.samples)];r.efforts=[series('Applied drive',run.samples,'uApplied')];if(c.load)r.events.push({t:8,label:'Load arrives'});
+    }else if(id==='integral'){
+      const p=Sim.motor({...common,...c,mode:'p'}),pi=Sim.motor({...common,...c,mode:'pi'});r.primary=pi;r.plots=[series('Target',pi.samples,'r',color.target,true),series('P only',p.samples,'y',color.compare),series('PI',pi.samples)];r.efforts=[series('P contribution',pi.samples,'p',color.main),series('I contribution',pi.samples,'i',color.third),series('Applied total',pi.samples,'u',color.target,true)];r.events.push({t:8,label:'Load arrives'});
+    }else if(id==='derivative'||id==='pid'){
+      const run=Sim.position({...common,...c,mode:id==='derivative'?'pd':'pid'});r.primary=run;r.unit='Position (units)';r.effortUnit='Effort (units)';r.showMetrics=true;r.plots=[series('Target',run.samples,'r',color.target,true)];if(id==='derivative'){const p=Sim.position({...common,...c,mode:'p'});r.plots.push(series('P only',p.samples,'y',color.compare));}r.plots.push(series(id==='derivative'?'PD position':'PID position',run.samples));r.efforts=[series('P',run.samples,'p',color.main),series('I',run.samples,'i',color.third),series('D',run.samples,'d',color.compare),series('Applied total',run.samples,'uApplied',color.target,true)];if(c.load)r.events.push({t:8,label:'Push begins'});
+    }else if(id==='feedforward'){
+      const ff=Sim.motor({...common,...c,mode:'ff'}), fb=Sim.motor({...common,...c,mode:'pi'}), both=Sim.motor({...common,...c,mode:'combined'});
+      r.primary=both;
+      r.strategies=[
+        {label:'Feedforward only',run:ff,color:color.compare,dash:'2 5'},
+        {label:'Feedback only (PI)',run:fb,color:color.third,dash:'10 4 2 4'},
+        {label:'Combined',run:both,color:color.main}
+      ];
+      r.events.push({t:8,label:c.ffMeasuredLoad?'Measured load':'Unmeasured load'});
+    }else if(id==='limits'){
+      if(c.experiment==='windup'){
+        const opts={...common,kp:.8,ki:c.ki,mode:'pi',reference:130,referenceChangeTime:9,referenceAfter:60,load:0},on=Sim.motor({...opts,antiWindup:true}),off=Sim.motor({...opts,antiWindup:false});r.primary=c.antiWindup?on:off;r.plots=[series('Target',on.samples,'r',color.target,true),series('Without anti-windup',off.samples,'y',color.compare),series('With anti-windup',on.samples)];r.efforts=[series('Requested drive',r.primary.samples,'raw',color.compare),series('Applied drive',r.primary.samples,'u',color.main),series('Integral memory',r.primary.samples,'i',color.third)];r.events=[{t:1,label:'Ask for 130%'},{t:9,label:'Return to 60%'}];
+      }else if(c.experiment==='delay'){
+        const run=Sim.motor({...common,kp:c.kp,ki:c.ki,delay:c.delay,mode:'pi',reference:60,load:0}),noDelay=Sim.motor({...common,kp:c.kp,ki:c.ki,delay:0,mode:'pi',reference:60,load:0});r.primary=run;r.plots=[series('Target',run.samples,'r',color.target,true),series('Without delay',noDelay.samples,'y',color.compare),series('With selected delay',run.samples)];r.efforts=[series('Requested now',run.samples,'u',color.compare),series('Applied after delay',run.samples,'uApplied',color.main)];
+      }else{
+        const run=Sim.motor({...common,mode:'pid',kp:1.2,ki:.7,kd:.5,reference:60,load:0,noise:c.noise,derivativeTau:c.derivativeTau});r.primary=run;r.plots=[series('Target',run.samples,'r',color.target,true),series('Sensor report',run.samples,'ym',color.noise),series('True speed',run.samples)];r.efforts=[series('Derivative contribution',run.samples,'d',color.compare),series('Total drive',run.samples,'u',color.main)];
+      }
+    }else if(id==='ball-plate'){
+      const run=simulatePlate(c);r.primary=run;r.unit='Position (plate units)';r.effortUnit='Tilt (degrees)';r.plots=[series('Ball X',run.samples,'x',color.main),series('Ball Y',run.samples,'y',color.third),series('Target X',run.samples,'targetX',color.main,true),series('Target Y',run.samples,'targetY',color.third,true)];r.efforts=[series('X requested',run.samples,'commandX',color.main,true),series('X actual tilt',run.samples,'angleX',color.main),series('Y actual tilt',run.samples,'angleY',color.third)];if(c.disturbance||c.pulse)r.events.push({t:8,label:c.pulse?'Nudge':'Push begins'});
+    }else{
+      const run=Sim.motor({...common,...c,duration:24,tau:2,mode:c.feedforward?'combined':'pi',reference:60,feedforwardEstimate:1,ffMeasuredLoad:true});r.primary=run;r.plots=[series('Target',run.samples,'r',color.target,true),series('Your motor',run.samples)];r.efforts=[series('Total drive',run.samples,'u'),series('I contribution',run.samples,'i',color.third)];r.events.push({t:8,label:'Load arrives'});
+    }
+    if(r.strategies){
+      r.plots=[series('Target',r.primary.samples,'r',color.target,true),...r.strategies.map(k=>series(k.label,k.run.samples,'y',k.color,k.dash))];
+      r.efforts=r.strategies.map(k=>series(k.label,k.run.samples,'uApplied',k.color,k.dash));
+    }
+    let phase=0;r.primary.samples.forEach((sample,index,all)=>{if(index)phase+=Math.max(0,(all[index-1].y+sample.y)/2)*(sample.t-all[index-1].t)*2.8;sample.phase=phase;});
+    state.results=r;state.duration=r.primary.samples.at(-1).t;state.cursor=Math.min(state.cursor,state.duration);
+    $('time-scrubber').max=state.duration;
+    $('plot-legend').innerHTML=legend(r.plots);$('effort-legend').innerHTML=legend(r.efforts);$('effort-title').textContent=id==='ball-plate'?'What the servos are asked to do, and what they achieve':'What the controller is doing';
+    if(r.showMetrics){const m=Sim.metrics(r.primary.samples);$('metrics').innerHTML=`<div class="metrics"><div class="metric">Rise time · 10–90%<b>${m.riseTime==null?'Not reached':fmt(m.riseTime,2)+' s'}</b></div><div class="metric">Overshoot of step<b>${fmt(m.overshoot,1)}%</b></div><div class="metric">Settle within ±2%<b>${m.settlingTime==null?'Not observed':fmt(m.settlingTime,2)+' s'}</b></div></div><p class="metrics-note">Measured from the step at 1 s through ${fmt(m.endTime,2)} s${c.load?', before the disturbance':''}. “Not observed” means the criterion was not met in this window; this is not a stability proof.</p>`;}else $('metrics').innerHTML='';
+    if($('challenge-report'))$('challenge-report').innerHTML='Change P or I, then check the response against the stated goal.';
+    renderTime();
+  }
+  function legend(lines){
+    return lines.map(s=>{
+      const dash=typeof s.dash==='string'?s.dash:s.dash?'7 5':'none';
+      return `<span><svg class="line-key" aria-hidden="true" viewBox="0 0 26 10"><line x1="1" y1="5" x2="25" y2="5" stroke="${s.color}" stroke-width="2.5" stroke-dasharray="${dash}" stroke-linecap="round"/></svg>${esc(s.label)}</span>`;
+    }).join('');
+  }
+  function atTime(samples,t){return samples[Math.min(samples.length-1,Math.max(0,Math.round(t/(samples[1].t-samples[0].t))))];}
+  function readout(label,value,unit=''){return `<div class="readout">${label}<b>${value}${unit?` <em>${unit}</em>`:''}</b></div>`;}
+  function ffDiagram(s,width){
+    const known=config().ffMeasuredLoad;
+    if(width<500)return `<div class="ff-compact"><div><span class="ff-input">Target${known?' + measured load':''}</span><strong style="color:var(--orange)">Feedforward</strong><span>Expected: ${fmt(s.ff)}%</span></div><div><span class="ff-input">Target − measured speed</span><strong style="color:var(--violet)">Feedback (PI)</strong><span>Correction: ${fmt(s.p+s.i)}%</span></div><p>Efforts add, then actuator limits apply.</p><div class="ff-total"><strong>Motor drive ${fmt(s.u)}%</strong><span>Actual speed ${fmt(s.y)}% feeds back to the comparison.</span></div></div>`;
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 255" role="img" aria-label="Combined control: the reference branches into feedforward and a comparator. ${known?'A separate load measurement enters feedforward.':'The load measurement is off.'} Reference minus measured speed enters feedback. The two commands add before the actuator and motor."><defs><marker id="ff-arrow" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6Z" fill="var(--muted)"/></marker></defs><g fill="none" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#ff-arrow)"><path d="M81 90H115V58H200"/><path d="M115 90V145H145"/><path d="M183 145H220"/><path d="M360 58H430V125"/><path d="M360 145H410"/><path d="M449 145H500"/><path d="M630 145H661V226H164V165"/>${known?'<path d="M280 23V35"/>':''}</g><g fill="var(--panel2)" stroke="var(--line)"><rect x="200" y="35" width="160" height="54" rx="9"/><rect x="220" y="118" width="140" height="55" rx="9"/><rect x="500" y="118" width="130" height="55" rx="9"/><circle cx="164" cy="145" r="19"/><circle cx="430" cy="145" r="19"/></g><g font-family="inherit" font-size="16" fill="var(--ink)"><text x="15" y="85">Target r</text><text x="15" y="108">${fmt(s.r,0)}%</text><text x="280" y="17" text-anchor="middle" fill="var(--muted)">${known?'Separate load measurement':'Load measurement off'}</text><text x="280" y="57" text-anchor="middle" fill="var(--orange)">Feedforward</text><text x="280" y="78" text-anchor="middle">${fmt(s.ff)}% expected</text><text x="290" y="140" text-anchor="middle" fill="var(--violet)">Feedback (PI)</text><text x="290" y="161" text-anchor="middle">${fmt(s.p+s.i)}% correction</text><text x="164" y="150" text-anchor="middle">Σ</text><text x="130" y="133">+</text><text x="141" y="183">−</text><text x="430" y="150" text-anchor="middle">+</text><text x="565" y="140" text-anchor="middle">Actuator / motor</text><text x="565" y="161" text-anchor="middle">Drive ${fmt(s.u)}%</text><text x="412" y="248" text-anchor="middle" fill="var(--muted)">Measured speed returns to the comparator</text><text x="196" y="132">e</text></g></svg>`;
+  }
+  function renderTime(){if(!state.results)return;const c=config(),id=current().id,r=state.results,s=atTime(r.primary.samples,state.cursor),sceneWidth=Math.max(300,$('scene').getBoundingClientRect().width);$('time-scrubber').value=state.cursor;$('time-value').textContent=fmt(state.cursor,2)+' s';
+    document.querySelectorAll('[data-moment]').forEach(b=>b.setAttribute('aria-pressed',String(Math.abs(Number(b.dataset.moment)-state.cursor)<0.001)));
+    if(id==='ball-plate')$('scene').innerHTML=Viz.plate({x:s.x,y:s.y,rx:s.targetX,ry:s.targetY,ux:s.commandX,uy:s.commandY,width:sceneWidth});
+    else if(id==='derivative'||id==='pid')$('scene').innerHTML=Viz.cart({y:s.y,r:s.r,u:s.uApplied,t:state.cursor,width:sceneWidth});
+    else if(id==='feedforward')$('scene').innerHTML=ffDiagram(s,sceneWidth);
+    else {$('scene').innerHTML=Viz.motor({y:s.y,r:s.r,u:s.uApplied,load:s.load,t:state.cursor,phase:s.phase,width:sceneWidth,label:id==='dynamics'?'Open-loop motor':id==='limits'&&c.experiment==='windup'?(c.antiWindup?'With anti-windup':'Without anti-windup'):'Controlled motor'});if(id==='dynamics')$('scene').innerHTML=$('scene').innerHTML.replace(/Target/g,'Steady output').replace(/target/g,'steady output');}
+    const width=Math.max(300,$('response-chart').getBoundingClientRect().width);
+    $('response-chart').innerHTML=Viz.chart(r.plots,{width,height:width<450?260:285,yLabel:r.unit,duration:state.duration,cursor:state.cursor,events:r.events});
+    $('effort-chart').innerHTML=Viz.chart(r.efforts,{width,height:220,yLabel:r.effortUnit,duration:state.duration,cursor:state.cursor,events:r.strategies?r.events:[]});
+    if(id==='ball-plate'){
+      $('readouts').innerHTML=readout('Ball X / target',`${fmt(s.x,2)} / ${fmt(s.targetX,2)}`)+readout('Ball Y / target',`${fmt(s.y,2)} / ${fmt(s.targetY,2)}`)+readout('Actual X / Y tilt',`${fmt(s.angleX,1)}° / ${fmt(s.angleY,1)}°`);
+      $('chart-summary').textContent=`At ${fmt(s.t,2)} seconds, ball X ${fmt(s.x,2)} and Y ${fmt(s.y,2)}, with targets ${fmt(s.targetX,2)} and ${fmt(s.targetY,2)}.`;
+      $('control-formula').innerHTML='<div class="formula">Position error → angle command<br>Inner servo → plate angle<br>Tilt → acceleration → velocity → position</div>';
+      $('effort-bars').innerHTML='';$('live-note').innerHTML=`<strong>The outer loops command angle; the inner servos track it.</strong> Actual tilt lags its request. This is a normalized small-angle teaching model with a virtual rim; the rim catches the ball at ±1 so experiments remain repeatable. ${c.pulse?'A brief external push occurs at 8 seconds.':''}`;
+    }else{
+      const pos=id==='derivative'||id==='pid';$('readouts').innerHTML=r.strategies?strategyTable(r,s.t):readout(id==='dynamics'?'Steady output':'Target',fmt(s.r,pos?2:1),pos?'units':'%')+readout('Actual output',fmt(s.y,pos?2:1),pos?'units':'%')+readout(id==='dynamics'?'Gap to steady output':'Measured error',fmt(s.e,pos?2:1),pos?'units':'points')+readout(s.saturated?'Applied effort · LIMITED':'Applied effort',fmt(s.uApplied,pos?2:1),pos?'units':'%');
+      $('chart-summary').textContent=`At ${fmt(state.cursor,2)} seconds, target ${fmt(s.r,2)}, actual output ${fmt(s.y,2)}, measured error ${fmt(s.e,2)}, applied effort ${fmt(s.uApplied,2)}.`;
+      if(id==='dynamics')$('control-formula').innerHTML=`<div class="formula">Final speed = K × command<br>= ${fmt(c.gain,1)} × ${fmt(c.manual,0)}<br>= ${fmt(c.gain*c.manual,1)}%<br><br>At τ after response begins:<br>63.2% of the total change.</div>`;
+      else if(id==='feedforward')$('control-formula').innerHTML=`<div class="formula">uFF = ${c.ffMeasuredLoad?'(r + measured load)':'r'} / K̂<br>= ${fmt(s.ff,1)}%<br><br>u = limit(uFF + P + I)<br>= ${fmt(s.u,1)}%</div>`;
+      else if(id==='open-closed')$('control-formula').innerHTML=`<div class="formula">Error = target − measured speed<br>= ${fmt(s.e,1)} speed points<br><br>Feedback drive = ${fmt(s.u,1)}%<br>Fixed drive now = ${fmt(state.cursor<1?0:c.manual,0)}%</div>`;
+      else if(id==='proportional')$('control-formula').innerHTML=`<div class="formula">P = Kp × error<br>= ${fmt(c.kp,1)} × ${fmt(s.e,1)}<br>= ${fmt(s.p,1)}% requested<br><br>After limits = ${fmt(s.u,1)}%<br>Reaching motor now = ${fmt(s.uApplied,1)}%</div>`;
+      else $('control-formula').innerHTML=`<div class="formula">P = Kp × error<br>I = accumulated Ki × error × dt${id!=='integral'?'<br>D = −Kd × filtered output rate':''}<br><br>Requested = ${fmt(s.raw,pos?2:1)}${pos?' units':'%'}<br>After limits = ${fmt(s.u,pos?2:1)}${pos?' units':'%'}</div>`;
+      $('effort-bars').innerHTML=['integral','derivative','pid','feedforward','limits','synthesis'].includes(id)?effortBars(s,pos):'';
+      $('live-note').innerHTML=liveNote(c,s);
+    }
+  }
+  function effortBars(s,pos){const max=Math.max(pos?3:100,...['p','i','d','ff'].map(k=>Math.abs(s[k])));return `<div class="effort-bars"><p class="control-help">Contributions at the time cursor. Zero is the center; negative values subtract effort.</p>${[['P','p',color.main],['I','i',color.third],['D','d',color.compare],['FF','ff',color.ff]].filter(([label,key])=>key!=='ff'||current().id==='feedforward'||config().feedforward).map(([label,key,col])=>`<div class="effort-row"><span>${label}</span><div class="effort-track"><span class="effort-fill" style="width:${Math.abs(s[key])/max*50}%;left:${s[key]<0?50-Math.abs(s[key])/max*50:50}%;background:${col}"></span></div><output>${fmt(s[key],pos?2:1)}</output></div>`).join('')}</div>`;}
+  function liveNote(c,s){const id=current().id;
+    if(id==='open-closed')return '<strong>Watch the effort when the load arrives at 8 s.</strong> The fixed command stays the same. The feedback controller changes drive after the speed measurement reveals a mismatch. Both strategies share the same 0–100% drive limit.';
+    if(id==='dynamics')return `<strong>Lag is not the same as delay.</strong> The command waits ${fmt(c.delay,1)} s before reaching the plant; the speed then approaches its equilibrium with a ${fmt(c.tau,1)} s time constant. The dashed speed line marks the eventual output, not a feedback signal.`;
+    if(id==='proportional')return `<strong>Pure P supplies effort through nonzero error.</strong> At this moment, P asks for ${fmt(c.kp,1)} × ${fmt(s.e,1)} = ${fmt(s.raw,1)}% drive. If this positive speed had zero error, the P request would become zero. ${c.delay>.2?'The delayed drive can keep pushing after the error has already changed.':''}`;
+    if(id==='integral')return `<strong>I is stored correction, not a second measurement.</strong> Its current contribution is ${fmt(s.i,1)}%. At zero error, it stops changing and can remain nonzero. If the required effort exceeds 100%, more integral cannot make the target reachable.`;
+    if(id==='derivative')return `<strong>D responds to measured motion.</strong> Its ${fmt(s.d,2)}-unit contribution can oppose the ball’s motion before the target is crossed. The derivative uses a filtered measurement; more filtering reduces noise sensitivity but slows that response.`;
+    if(id==='pid')return '<strong>The terms add before the command is limited.</strong> P responds to current error, I stores past error, and D responds to measured motion. The position model can hold still with zero effort when there is no disturbance; that differs from sustaining motor speed.';
+    if(id==='feedforward')return `<strong>${c.ffMeasuredLoad?'The feedforward path receives the load measurement as the load arrives.':'The feedforward path knows the target but does not receive the load measurement.'}</strong> Its estimate uses gain ${fmt(c.feedforwardEstimate,2)}; the real motor gain is ${fmt(c.gain,2)}. Static feedforward supplies expected steady effort, so startup lag still exists. Feedback corrects remaining error when the target is reachable.`;
+    if(id==='limits'&&c.experiment==='windup')return `<strong>130% speed is unreachable for this motor at 100% drive.</strong> At 9 s the target falls to 60%. Compare the recovery: anti-windup stops integral from accumulating farther into a limit, while still allowing it to unwind. The lower plot and readouts describe the ${c.antiWindup?'protected':'unprotected'} controller.`;
+    if(id==='limits'&&c.experiment==='delay')return '<strong>A correction can arrive after the situation has changed.</strong> Raising gain does not remove delay. Sufficient gain and delay can cause repeated overshoot or instability; a negative comparator sign alone cannot guarantee a stable loop.';
+    if(id==='limits')return '<strong>The sensor report is not the true speed.</strong> D amplifies rapid measurement changes. Increase the filter time and compare the derivative effort. The model samples the controller every 0.01 s; the plot shows every fifth sample, so the visual trace does not resolve every noise fluctuation.';
+    return '<strong>Explain your choices as you tune.</strong> Which term supplies the effort to hold the speed against the load? Which setting makes recovery faster? A solution that works here depends on this plant, this delay, and the actuator’s available drive.';
+  }
+  function setCursor(t){state.cursor=clamp(t,0,state.duration);renderTime();}
+  function play(){if(state.playing){stop();return;}if(state.cursor>=state.duration-.01)state.cursor=0;state.playing=true;$('play-button').textContent='Pause';$('play-button').setAttribute('aria-label','Pause experiment');let prev=performance.now(),lastDraw=prev;const loop=now=>{if(!state.playing)return;state.cursor=Math.min(state.duration,state.cursor+(now-prev)/1000*2);prev=now;if(now-lastDraw>=65||state.cursor>=state.duration){renderTime();lastDraw=now;}if(state.cursor>=state.duration){stop();return;}state.frame=requestAnimationFrame(loop);};state.frame=requestAnimationFrame(loop);}
+  function applyPreset(name){stop();const c=config(),id=current().id;if(name==='reset'){state.configs[id]={...configs[id]};}else if(id==='proportional'){Object.assign(c,name==='gentle'?{kp:1.5,delay:0}:{kp:5,delay:.7});}else if(id==='derivative'||id==='pid'){Object.assign(c,name==='p-only'?{kp:2.4,ki:0,kd:0,noise:0}:name==='noisy'?{kp:2.4,ki:0,kd:1.5,noise:.05,derivativeTau:.02}:name==='pid'?{kp:2.4,ki:.25,kd:1.5,noise:0,load:.2}:{kp:2.4,ki:0,kd:1.5,noise:0});}else if(id==='feedforward'){Object.assign(c,name==='matched'?{gain:1,feedforwardEstimate:1,ffMeasuredLoad:true}:name==='mismatch'?{gain:.85,feedforwardEstimate:1.1,ffMeasuredLoad:true}:{gain:1,feedforwardEstimate:1,ffMeasuredLoad:false});}else if(id==='ball-plate'){Object.assign(c,name==='p-only'?{kp:14,kd:0,ki:0}:name==='pid'?{kp:14,kd:9,ki:2,disturbance:.2}:{kp:14,kd:9,ki:0});}else if(id==='synthesis'){Object.assign(c,name==='hint'?{kp:2.2,ki:1.8,gain:.85,delay:.12,feedforward:false}:{...configs.synthesis});}if(name==='reset')state.cursor=lessonStartTime(id);else if(id!=='feedforward')state.cursor=id==='ball-plate'?3:12;renderLab();if(id==='synthesis'&&name==='hint')checkTune();}
+  function checkTune(){if(current().id!=='synthesis')return;const samples=state.results.primary.samples,after=samples.filter(s=>s.t>=8),band=1.2,lastOutside=after.reduce((j,s,i)=>Math.abs(s.r-s.y)>band?i:j,-1);let recovery=null;if(lastOutside+1<after.length&&after.at(-1).t-after[lastOutside+1].t>=.5)recovery=after[lastOutside+1].t-8;const tail=samples.filter(s=>s.t>=state.duration-5),max=Math.max(...tail.map(s=>Math.abs(s.r-s.y))),pass=max<=band&&recovery!==null&&recovery<=4,maxSpeed=config().gain*100-config().load,unreachable=maxSpeed<60-band;$('challenge-report').innerHTML=`<b>${pass?'Goal met for this experiment.':unreachable?'The actuator cannot reach this goal.':'Keep experimenting.'}</b><br>Largest error in final 5 s: ${max<.01?'less than 0.01':fmt(max,2)} points (goal ≤1.20).<br>Recovery after load: ${recovery==null?'Not observed':fmt(recovery,2)+' s'} (goal ≤4.00 s).<br>${pass?'Now change the plant gain or delay. Does your explanation still hold?':unreachable?`At 100% drive, the loaded steady speed is only ${fmt(maxSpeed,1)}%. More I cannot supply additional actuator authority. Restore a higher plant gain and try again.`:'Try increasing I to correct the persistent load error, then use P to shape the response. Watch for saturation and oscillation.'}`;}
+  const glossary=[['Actuator','The device that applies physical action, such as a motor driver, valve, or servo.'],['Anti-windup','Logic that prevents or unwinds excessive integral memory when the applied command is limited.'],['Bandwidth','The range of signal-change frequencies a loop can usefully track or reject; greater bandwidth is not automatically better when delay or noise matters.'],['Bias','A constant offset in a command or measurement. A sensor bias can produce a true output error even at zero measured error.'],['Closed loop','An information path where the measured output influences the action that affects that output.'],['Control effort · u','The commanded input used to influence the plant. It may be voltage, force, heater power, or requested angle.'],['Controller','The rule that computes control effort from signals and internal memory.'],['Damping','A tendency for motion or oscillations to die away. Feedback can introduce effective damping.'],['Delay','Time before an input or measurement has its effect. Unlike a gradual lag, a pure delay initially changes nothing.'],['Derivative · D','A contribution based on how quickly a signal is changing. These labs use the negative filtered rate of measured output.'],['Disturbance · d','An outside influence on the physical system, such as extra motor load or a push on a ball.'],['Error · e','Reference minus measured output: e = r − yₘ. Its sign and units matter.'],['Feedforward','Effort computed from known commands or measured disturbances using a model, without requiring output error in that path.'],['Feedback','Using information about the actual result to adjust the action.'],['Gain','A ratio describing how strongly a signal change affects another signal. Plant gain and controller gain are different things.'],['Integral · I','Stored correction that changes according to accumulated signed error over time.'],['Lag','A gradual response associated with the system’s dynamics, such as speed building up after a command.'],['Measurement · yₘ','The sensor’s report of the output, including any scaling, noise, bias, or delay.'],['Model','A deliberately simplified description of how inputs, states, and outputs relate.'],['Noise','Unwanted variation in a signal. Sensor noise is different from a physical disturbance.'],['Open loop','With respect to a controlled output, its measured value does not influence the control command.'],['Output · y','The physical quantity being controlled, such as speed, position, or temperature.'],['Overshoot','How far a response goes past its target, often as a percentage of the commanded change.'],['Plant','The physical process or system being controlled; the chosen boundary can include actuator dynamics.'],['Proportional · P','An immediate contribution equal to a gain multiplied by current error.'],['Reference / setpoint · r','The desired value for the controlled output.'],['Saturation','A physical or imposed limit on the command. A request beyond the limit does not create more actuation.'],['Settling time','Time until a response enters a specified band around the target and stays there over the observation interval.'],['Stability','A property of how a system responds over time to initial conditions and inputs. A short simulation is not a general proof.'],['State','Information such as position and velocity that, with future input, determines the system’s future behavior in a model.'],['Steady-state error','The remaining difference between target and output after transients have died away under constant conditions.'],['Time constant · τ','For a first-order response, the time to traverse about 63.2% of the total change after the response begins.'],['Tracking','Following a changing reference. Disturbance rejection instead concerns keeping the output near its goal despite outside influences.']];
+  function showDialog(kind){stop();const dialog=$('info-dialog');
+    if(kind==='glossary'){$('dialog-title').textContent='The control vocabulary';$('dialog-body').innerHTML=`<p>Use these definitions as you explore. The same letter can mean different quantities in other books; these are the conventions used here.</p><dl class="glossary-grid">${glossary.map(([term,def])=>`<div><dt>${term}</dt><dd>${def}</dd></div>`).join('')}</dl>`;}
+    else if(kind==='course-summary'){$('dialog-title').textContent='Keep the whole loop in view';$('dialog-body').innerHTML=`<p>You have marked <strong>${state.completed.length} of ${lessons.length} lessons</strong> complete. Progress records your own review; it is not a certification.</p><h3>Can you explain these without looking?</h3><ol><li>Trace the reference, measurement, error, command, and output through a loop.</li><li>Explain why the same command can produce a different result under load.</li><li>Explain P, I, and D using error, stored correction, and motion.</li><li>Separate reference feedforward from measured-disturbance feedforward.</li><li>Explain why combined control still depends on model quality, sensing, dynamics, and actuator limits.</li><li>Describe why a moving ball needs braking before it reaches its target.</li></ol><h3>A useful next pass</h3><p>Revisit one experiment, make a prediction before touching a slider, and explain any surprise using the signal path. A good explanation connects what changed to why the output moved.</p><button type="button" class="button" data-action="download">Download offline module</button>`;}
+    else {$('dialog-title').textContent='Sources & model notes';$('dialog-body').innerHTML=`<h3>Course notes</h3><p><strong>W01-1 · Feedback control basics, pp. 1–2.</strong> The cruise-control example motivates the target, speed measurement, and load change in the opening lessons.</p><p><strong>W05-2 · Feedforward, pp. 8–10.</strong> The motor compares reference tracking with measured-load compensation. The optional worked example uses the lecture’s plant and unit-step calculation.</p><h3>Further reading</h3><ul>${sources.map(s=>`<li><a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.title)}</a><br><small>${esc(s.organization)}</small><br>${esc(s.note)}</li>`).join('')}</ul><h3>What is simulated</h3><p><strong>Motor:</strong> dy/dt = (K·uApplied − y − load)/τ, with nonnegative speed and 0–100% drive. Speed is percent of a nominal value; load is expressed as equivalent speed points, not calibrated torque. Command delay affects the actual plant input.</p><p><strong>Position:</strong> acceleration = command − drag × velocity + disturbance. Position and effort use normalized teaching units. It has no spring, so an unloaded stationary position can require zero effort. This differs from maintaining motor speed.</p><p><strong>Ball and plate:</strong> two small-angle position models with first-order servo angle tracking, limited tilt, optional simplified coupling, and a virtual boundary rim. It illustrates an outer position loop and inner angle loop, not the geometry, calibration, friction, or safety envelope of a particular apparatus.</p><h3>Controller and numerical details</h3><p>Controller updates use 0.01 s steps. Plots normally retain every fifth step. P uses current measured error. I accumulates Ki × error × dt. D uses a low-pass-filtered measurement derivative with a negative sign. Conditional integration prevents integral updates that push the total request farther into saturation, while allowing unwinding. Combined feedforward and feedback share the same limit.</p><p>Noise uses a repeatable pseudorandom sequence so comparisons are reproducible. Rise time is the first 10–90% crossing; overshoot is relative to the reference-step size. Settling uses a ±2% band and requires at least 0.5 s remaining inside the band. Standard response metrics end before the next reference or load change. All metrics describe the displayed finite simulation.</p><h3>Using the module</h3><p>Controls, animation, explanations, and checks work in the browser. No installation is required. Progress is stored only in this browser when storage is available. The offline copy contains all lesson content and simulations; source links still need internet access.</p><button type="button" class="button" data-action="download">Download offline module</button>`;}
+    dialog.showModal();
+  }
+  document.addEventListener('click',e=>{
+    const lessonButton=e.target.closest('[data-lesson]');if(lessonButton){navigate(+lessonButton.dataset.lesson);return;}
+    const node=e.target.closest('[data-node]');if(node&&current().lab==='anatomy'){state.selectedNode=node.dataset.node;renderAnatomy();return;}
+    const answer=e.target.closest('[data-answer]');if(answer){const idx=+answer.dataset.answer;state.answers[current().id]=idx;save();document.querySelectorAll('[data-answer]').forEach(b=>{b.classList.remove('correct','incorrect');b.setAttribute('aria-pressed',String(+b.dataset.answer===idx));if(+b.dataset.answer===idx)b.classList.add(idx===current().check.answer?'correct':'incorrect');});$('quiz-feedback').innerHTML=quizFeedback(idx);return;}
+    const moment=e.target.closest('[data-moment]');
+    if(moment){stop();setCursor(Number(moment.dataset.moment));return;}
+    const gainPreset=e.target.closest('[data-ffgain]');
+    if(gainPreset){$('ff-gain').value=gainPreset.dataset.ffgain;updateSteadyExample();return;}
+    const preset=e.target.closest('[data-preset]');if(preset){applyPreset(preset.dataset.preset);return;}
+    const chart=e.target.closest('[data-chart-svg]');if(chart){stop();const box=chart.getBoundingClientRect(),w=+chart.dataset.chartWidth,left=+chart.dataset.chartLeft,right=+chart.dataset.chartRight;setCursor(((e.clientX-box.left)/box.width*w-left)/(w-left-right)*state.duration);return;}
+    if(current().id==='ball-plate'&&e.target.closest('#scene')){stop();const svg=$('scene').querySelector('svg'),point=svg.createSVGPoint();point.x=e.clientX;point.y=e.clientY;const mapped=point.matrixTransform(svg.getScreenCTM().inverse()),x=mapped.x,y=mapped.y;if(x>=+svg.dataset.plateLeft&&x<=+svg.dataset.plateRight&&y>=+svg.dataset.plateTop&&y<=+svg.dataset.plateBottom){Object.assign(config(),{referenceX:Math.round(clamp((x-+svg.dataset.plateCx)/+svg.dataset.plateScale,-.8,.8)*10)/10,referenceY:Math.round(clamp((+svg.dataset.plateCy-y)/+svg.dataset.plateScale,-.8,.8)*10)/10});state.cursor=0;renderLab();play();}return;}
+    const action=e.target.closest('[data-action]')?.dataset.action;if(!action)return;
+    if(action==='download'){downloadModule();return;}
+    if(action==='show-example'){
+      stop();const example=$('steady-example');example.open=true;example.querySelector('summary').focus();example.scrollIntoView({block:'start'});return;
+    }
+    if(action==='theme'){state.theme=state.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=state.theme;renderNav();save();return;}
+    if(action==='sources'||action==='glossary'||action==='course-summary'){showDialog(action);return;}
+    if(action==='close-dialog'){$('info-dialog').close();return;}
+    if(action==='next'){navigate(state.current+1);return;}if(action==='previous'){navigate(state.current-1);return;}
+    if(action==='complete'){const id=current().id;if(!state.completed.includes(id))state.completed.push(id);save();renderNav();e.target.closest('[data-action]').textContent='✓ Lesson completed';return;}
+    if(action==='play'){play();return;}if(action==='rewind'){stop();setCursor(0);return;}
+    if(action==='nudge'){stop();config().pulse=true;state.cursor=7.5;renderLab();play();return;}
+    if(action==='center'){stop();Object.assign(config(),{referenceX:0,referenceY:0});state.cursor=0;renderLab();play();return;}
+    if(action==='check-tune'){checkTune();return;}
+  });
+  document.addEventListener('input',e=>{
+    if(e.target.id==='ff-gain'){updateSteadyExample();return;}
+    if(e.target.id==='time-scrubber'){stop();setCursor(+e.target.value);return;}
+    const key=e.target.dataset.control;if(!key)return;stop();const c=config();c[key]=e.target.type==='checkbox'?e.target.checked:e.target.tagName==='SELECT'?e.target.value:+e.target.value;
+    if(key==='experiment'){if(c.experiment==='delay')Object.assign(c,{kp:3,ki:.6,delay:.5});state.cursor=12;renderLab();return;}
+    const def=controlsFor().find(x=>x.key===key);if(def&&$('out-'+key))$('out-'+key).textContent=controlValue(def,c[key]);recompute();
+  });
+  document.addEventListener('keydown',e=>{const node=e.target.closest('[data-node]');if(node&&(e.key==='Enter'||e.key===' ')){e.preventDefault();state.selectedNode=node.dataset.node;renderAnatomy();const replacement=document.querySelector(`.node-buttons [data-node="${state.selectedNode}"]`);replacement?.focus();}});
+  document.addEventListener('keydown',e=>{
+    if(e.key==='Escape'&&$('sidebar').classList.contains('open')&&!$('info-dialog').open){
+      $('sidebar').classList.remove('open');$('menu-toggle').setAttribute('aria-expanded','false');$('menu-toggle').focus();
+    }
+  });
+  $('menu-toggle').addEventListener('click',()=>{const opened=$('sidebar').classList.toggle('open');$('menu-toggle').setAttribute('aria-expanded',String(opened));if(opened)$('sidebar').querySelector('.nav-item.active')?.focus();});
+  document.addEventListener('click',e=>{if($('sidebar').classList.contains('open')&&!e.target.closest('#sidebar')&&!e.target.closest('#menu-toggle')){$('sidebar').classList.remove('open');$('menu-toggle').setAttribute('aria-expanded','false');}});
+  $('info-dialog').addEventListener('click',e=>{if(e.target===$('info-dialog')){const b=e.target.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)e.target.close();}});
+  window.addEventListener('hashchange',()=>{const index=lessons.findIndex(l=>'#'+l.id===location.hash);if(index>=0&&index!==state.current)navigate(index);});
+  let resizeTimer;window.addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{if(current().lab==='anatomy')renderAnatomy();else renderTime();},150);});
+  const initialId=location.hash.slice(1)||saved.last;const initialIndex=lessons.findIndex(l=>l.id===initialId);navigate(initialIndex<0?0:initialIndex,true);
+})();
+</script>
+</body>
+</html>

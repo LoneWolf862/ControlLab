@@ -1,0 +1,969 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Tune P, PI, and PID controllers from a process reaction curve and sustained oscillations, then test each design offline.">
+<title>Control Lab | Module 07 | PID Control and Tuning</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23101719'/%3E%3Cpath d='M12 39h12l8-21 9 30 7-19h5' fill='none' stroke='%237de2c4' stroke-width='5' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+:root{color-scheme:dark;--bg:#101719;--side:#0b1113;--panel:#182225;--sub:#1e2b2f;--plot:#111b1e;--text:#edf5f2;--muted:#b1c4c1;--line:#34474b;--grid:#2a3b3f;--axis:#779290;--a:#7de2c4;--b:#ffc188;--c:#c6b5ff;--d:#95cbff;--bad:#ff9aab;--tint:#1b3832;--on:#0b2921;--rail:242px;--mono:ui-monospace,Consolas,"Liberation Mono",monospace}
+:root[data-theme=light]{color-scheme:light;--bg:#f1f5f4;--side:#e3ede9;--panel:#fff;--sub:#eaf1ef;--plot:#f8fbfa;--text:#132a2b;--muted:#49645f;--line:#c5d5d0;--grid:#dfe9e6;--axis:#738986;--a:#006c53;--b:#99500f;--c:#6743b2;--d:#125f9e;--bad:#a82c47;--tint:#d3f0e6;--on:#fff}
+*{box-sizing:border-box}html{scroll-padding-top:14px}body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.5}button,select,input,summary{font:inherit}button,select,summary,a,input{touch-action:manipulation}button,select,a,summary{cursor:pointer}button,select{color:inherit;background:var(--sub);border:1px solid var(--line);border-radius:8px;padding:8px 13px;font-size:.88rem;line-height:1.38;font-weight:550}button:hover,select:hover,.choices label:hover{border-color:var(--a)}button:disabled{opacity:.5;cursor:default}a{color:var(--a);text-underline-offset:3px}button[aria-pressed=true]{color:var(--a);border-color:var(--a);background:var(--tint)}.primary{background:var(--a);color:var(--on);border-color:transparent;font-weight:660}.primary:hover{filter:brightness(1.09)}.ghost{background:transparent;color:var(--muted)}:focus-visible{outline:3px solid var(--b);outline-offset:3px}h1,h2,h3,p{margin:0}h1,h2,h3{font-weight:640;line-height:1.2}h1{font-size:clamp(1.88rem,3.25vw,2.75rem);letter-spacing:-.046em;line-height:1.15}h2{font-size:1.24rem;letter-spacing:-.024em}h3{font-size:1.02rem}strong,b{font-weight:650}small,.muted{color:var(--muted)}.accent{color:var(--a)}.warn{color:var(--b)}.conf{color:var(--c)}.danger{color:var(--bad)}[hidden]{display:none!important}.skip{position:absolute;top:-100px;background:var(--a);color:var(--on);padding:10px;z-index:50}.skip:focus{top:6px}.row,.between,.tools,.legend,.controls,.railhead,.opts,.action,.qbuttons,.brand,.tiny-row{display:flex;align-items:center;gap:10px}.between,.railhead{justify-content:space-between}.row,.legend,.opts,.action,.qbuttons,.controls,.tiny-row{flex-wrap:wrap}.rail{width:var(--rail);position:fixed;left:0;inset-block:0;background:var(--side);border-right:1px solid var(--line);overflow-y:auto;padding:24px 17px 20px;display:flex;flex-direction:column;z-index:10}.brand{font-size:1.27rem;line-height:1.2;letter-spacing:-.03em;font-weight:600;color:inherit;text-decoration:none}.brand svg{width:40px;height:40px;border:1px solid var(--line);padding:5px;border-radius:11px;color:var(--a)}.over,.group{font-size:.695rem;color:var(--muted);font-weight:630;text-transform:uppercase;letter-spacing:.13em}.brand small{font-size:.59rem;display:block;letter-spacing:.18em;margin-top:5px}.name{font-size:1.02rem;font-weight:600;margin:24px 3px 17px;line-height:1.42}.name .over{display:block;color:var(--a);margin-bottom:6px}
+.progress{color:var(--muted);font-size:.8rem;margin-inline:3px}progress{appearance:none;width:100%;height:5px;display:block;margin:9px 0;border-radius:4px;background:var(--line);overflow:hidden;border:0}progress::-webkit-progress-bar{background:var(--line)}progress::-webkit-progress-value{background:var(--a)}progress::-moz-progress-bar{background:var(--a)}
+.group{margin:18px 0 6px 8px;font-size:.65rem}.navitem{display:flex;gap:10px;padding:9px 8px;align-items:center;text-decoration:none;border-radius:7px;font-size:.867rem;color:var(--muted);line-height:1.25;margin-top:2px}.navitem i{font-style:normal;font: .78rem var(--mono);color:var(--muted)}.navitem[aria-current=page],.navitem:hover{background:var(--sub);color:var(--text)}.navitem[aria-current=page] i,.navitem.done i{color:var(--a)}.navitem.done:after{content:"✓";margin-left:auto;color:var(--a)}.bottom{margin-top:auto;padding:22px 4px 0;font-size:.77rem}.bottom button{border:0;background:none;padding:0;color:var(--muted);font-size:inherit;text-decoration:underline;text-underline-offset:4px}
+#closeMenu,#openMenu,#cover{display:none}.main{margin-left:var(--rail)}.top{border-bottom:1px solid var(--line)}.frame{max-width:1350px;margin:0 auto;padding-inline:clamp(20px,3.05vw,50px)}.top .frame{height:64px}.crumb{color:var(--muted);font-size:.85rem}.crumb b{color:var(--text)}.tools{gap:8px}.tools button{display:inline-flex;gap:7px;align-items:center;padding:7px 11px}.tools svg{width:16px;height:16px}.short{display:none}.topic{padding:24px 0 19px}.topic .over{color:var(--a);margin-bottom:7px}.intro{max-width:840px;font-size:1.025rem;margin-top:9px;color:var(--muted)}.intro b{color:var(--text)}
+.lab,.quiz,details{border:1px solid var(--line);border-radius:14px;background:var(--panel);margin-bottom:18px;overflow:hidden}.lab{box-shadow:0 10px 32px #0000000e}.prompt{background:var(--sub);padding:13px 19px;border-bottom:1px solid var(--line);font-size:.95rem}.prompt b:first-child{color:var(--a);margin-right:7px}.body{padding:16px 18px 17px}.controls{align-items:flex-end;gap:13px 23px;margin-bottom:16px}.tuner{display:block;flex:1 1 185px;min-width:0;font-size:.88rem}.tuner output{color:var(--a);font-family:var(--mono);font-size:.9rem;white-space:nowrap;font-weight:600}input{accent-color:var(--a)}input[type=range]{display:block;width:100%;min-width:0;margin:4px 0 0;height:24px;cursor:pointer}.opts,.action{gap:7px}.opts button,.action button{font-size:.83rem;padding:7px 11px}.action{margin-left:auto;align-self:center}.topline{display:flex;flex-flow:row wrap;align-items:center;gap:8px;padding:0 0 13px}.topline:empty{display:none}
+.figures{display:grid;grid-template-columns:minmax(285px, .83fr) minmax(0,1.62fr);gap:13px}.box{background:var(--plot);border:1px solid var(--line);border-radius:11px;min-width:0;display:flex;flex-direction:column}.boxhead{display:flex;align-items:center;justify-content:space-between;gap:7px;flex-wrap:wrap;padding:13px 15px 3px;font-size:.9rem;font-weight:650;line-height:1.3}.unit{font-size:.77rem;color:var(--muted);font-weight:450}.legend{font-size:.785rem;gap:6px 14px;color:var(--muted);font-weight:500;line-height:1.2}.legend i{display:inline-block;font-style:normal;text-align:center;vertical-align:middle;margin-right:5px;color:var(--key)}.sample{width:20px;border-top:3px solid var(--key);transform:translateY(-1px)}.sample.dash{border-top-style:dashed}.sample.dot{border-top-style:dotted}.sample.band{border-top-width:8px;opacity:.55}.key{font:700 1.1rem var(--mono)}
+.graph{width:100%;display:block;flex:1;height:clamp(230px,18.1vw,290px);min-height:226px;overflow:hidden;user-select:none;font-variant-numeric:tabular-nums}.graph text{font-family:inherit;font-size:12px;fill:var(--muted)}.graph text.label{font-weight:620;paint-order:stroke;stroke:var(--plot);stroke-width:4px;stroke-linejoin:round}.graph[data-drag=yes]{touch-action:none;cursor:crosshair}#chart{touch-action:pan-y;cursor:crosshair}.mapfoot{margin:0 13px 12px;font: .9rem/1.35 var(--mono);text-align:center;min-height:24px;display:flex;align-items:center;justify-content:center;color:var(--a)}.scroll{display:grid;grid-template-columns:auto minmax(40px,1fr) auto;align-items:center;gap:13px;padding:0 13px 10px}.scroll button{min-width:82px;padding:5px 10px;font-size:.82rem}.scroll input{margin:0}.scroll output{font: .8rem var(--mono);color:var(--muted);white-space:nowrap}.scroll output b{color:var(--a)}
+#car{display:block;width:100%;height:59px;margin:4px 0 0}.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(136px,1fr));gap:10px 0;margin-top:15px}.metric{padding:0 14px;border-left:1px solid var(--line);min-width:0}.metric:first-child{padding-left:2px;border-left:0}.metric span{font-size:.79rem;color:var(--muted);display:block}.metric strong{font-size:1.24rem;letter-spacing:-.024em;font-variant-numeric:tabular-nums;font-weight:620;display:block}.metric small{font-size:.77rem;display:block}.caption{margin-top:13px;padding-top:12px;border-top:1px solid var(--line);font-size:.935rem;color:var(--muted)}.caption b,.caption strong{color:var(--text)}.extra:empty{display:none}.extra{margin:14px 0 0}.extra p{font-size:.91rem;margin:8px 0 0}.note{font-size:.86rem;color:var(--muted)}.extra .row{gap:7px 10px}.extra button{font-size:.82rem}.extra .on{color:var(--a)}
+details summary{padding:15px 19px;cursor:pointer;font-weight:590;color:var(--a);font-size:.94rem}details[open] summary{border-bottom:1px solid var(--line)}.explain{padding:16px 20px 18px;display:grid;gap:12px 24px;grid-template-columns:repeat(2,minmax(0,1fr));font-size:.94rem}.explain p{color:var(--muted);margin:6px 0}.explain b{color:var(--text)}.eq{display:block;background:var(--plot);border-radius:7px;line-height:1.6;padding:10px 13px;overflow-wrap:anywhere;margin:9px 0;color:var(--a);font: .96rem/1.6 var(--mono)}.stephead{color:var(--text);font-size:1rem}.quiz{padding:19px}.quiz .over{color:var(--a);margin-bottom:7px}.quiz h2{font-size:1.14rem}.choices{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.choices label{cursor:pointer;background:var(--sub);border:1px solid var(--line);border-radius:8px;display:flex;align-items:center;padding:8px 12px;gap:8px;font-size:.91rem}.choices input{margin:0;flex-shrink:0;width:16px;height:16px}.choices label:has(:checked){background:var(--tint);border-color:var(--a)}.qbuttons{margin-top:15px}.answer,.notice{font-size:.925rem;line-height:1.5;padding:10px 13px;margin-top:13px;background:var(--sub);border-left:3px solid var(--b);border-radius:6px;overflow-wrap:anywhere}.answer.ok,.notice{border-left-color:var(--a);background:var(--tint)}.answer:empty,.notice:empty{display:none}.notice{margin:0 0 15px}.notice button{padding:6px 10px;font-size:.82rem}.notice .opts{margin-top:9px}.navfoot{margin:22px 0}.navfoot a{font-size:.91rem;font-weight:600;text-decoration:none}.navfoot a.primary{padding:10px 15px;border-radius:8px}footer{font-size:.8rem;color:var(--muted);padding:0 0 29px;line-height:1.7}footer p{max-width:800px}
+table{width:100%;font-size:.87rem;border-spacing:0;border-collapse:collapse;font-variant-numeric:tabular-nums}th,td{border-bottom:1px solid var(--line);padding:8px;text-align:right;font-weight:480}th:first-child,td:first-child{text-align:left}thead th{color:var(--muted);font-size:.79rem}tbody tr.selected{background:var(--tint);color:var(--a)}tbody th{font-weight:630}.formula{font-family:var(--mono);overflow-wrap:anywhere}.guide{font-size:.85rem;color:var(--muted)}.guide label{display:flex;gap:6px;align-items:center}.guide input{width:16px;height:16px}.goal{display:grid;gap:10px;grid-template-columns:repeat(3,1fr);margin-top:12px}.goal div{padding:10px 12px;background:var(--sub);border-radius:8px;font-size:.87rem;border-left:3px solid var(--b)}.goal .met{color:var(--a);border-color:var(--a)}.goal b{display:block;font-size:1rem}.sr{position:absolute;left:-9999px;overflow:hidden;height:1px;width:1px}
+@media(max-width:1150px){:root{--rail:217px}.rail{padding-inline:12px}.frame{padding-inline:20px}.figures{grid-template-columns:270px minmax(0,1fr)}.body{padding:15px}.controls{gap:12px}.action button{padding-inline:9px}.navitem{font-size:.83rem}.metric{padding-inline:10px}}
+@media(max-width:1010px){:root{--rail:0px}.rail{visibility:hidden;width:min(85vw,285px);padding:21px;box-shadow:0 0 0 100vmax #0000}.rail.open{visibility:visible}.rail.open+#cover{display:block;position:fixed;inset:0;background:#06100fc4;z-index:9}#openMenu,#closeMenu{display:block}.frame{padding-inline:19px}.top .frame{height:59px}.crumb .long{display:none}.short{display:inline}.navitem{padding:11px}.main{min-width:0}}
+@media(max-width:760px){.figures,.explain{grid-template-columns:minmax(0,1fr)}.frame{padding-inline:14px}.body{padding:13px}.prompt{padding:12px 14px}.topic{padding:19px 1px 15px}.intro{font-size:.96rem}.controls{gap:12px 15px}.tuner{flex:1 1 175px}.action{margin-left:0}.graph{min-height:220px;height:245px}#map{min-height:194px;height:202px}.boxhead{padding:11px 12px 4px}.mapfoot{font-size:.84rem;margin-bottom:7px}.top .tools button{padding:7px 9px}.tools .long{display:none}.crumb{font-size:.8rem}.figures{gap:10px}.metrics{grid-template-columns:repeat(2,1fr);gap:12px}.metric,.metric:first-child{padding:0;border:none}.metric strong{font-size:1.16rem}.scroll{gap:9px;padding-inline:10px}.scroll output{font-size:.77rem}.scroll button{min-width:69px;padding:6px}.goal{grid-template-columns:1fr;gap:6px}.goal div{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;padding:8px 10px}.navfoot{gap:18px}.navfoot a:last-child{text-align:right}.quiz{padding:15px}.explain{padding:14px}.choices{display:grid;grid-template-columns:1fr}table{font-size:.8rem}td,th{padding:7px 4px}thead th{font-size:.76rem}.qbuttons button{font-size:.84rem}.name{margin:18px 3px}.legend{font-size:.75rem}}
+@media(max-width:420px){.frame{padding-inline:10px}.tools{gap:5px}.tools button{font-size:.81rem}.body{padding:11px}.scroll{grid-template-columns:auto 1fr}.scroll output{grid-column:1/-1;text-align:center}.scroll button{min-width:77px}.navfoot a{font-size:.82rem}th,td{padding:6px 3px}.top .frame{gap:6px}.boxhead{gap:5px}.metric span{font-size:.76rem}.extra button{padding:7px 9px}}
+@media print{.rail,.top,.scroll,.navfoot,.action,.qbuttons{display:none!important}.main{margin:0}.frame{padding:0}.lab,.quiz,details{break-inside:avoid}.topic{padding:10px 0}}
+svg.graph{contain:size;flex:1 0 clamp(226px,16.8vw,285px)}
+h1:focus{outline:none}
+@media(max-width:760px){
+ svg.graph{flex:0 0 235px;height:235px}
+ svg#map{flex:0 0 186px;height:186px;min-height:186px}
+ .boxhead{padding-top:10px}.topic .over{letter-spacing:.09em}
+}
+@media(max-width:480px){
+ .tuner{font-size:.84rem}.controls{margin-bottom:12px;gap:8px 12px}
+ .topic{padding-top:14px}.prompt{font-size:.91rem}.tuner input[type=range]{margin-top:0}
+}
+.controls{margin-bottom:12px;gap:10px 22px;align-items:end}
+.controlgroup{border:0;margin:0;padding:0;min-width:0}.controlgroup legend,.control-label{font-size:.8rem;font-weight:570;color:var(--muted);margin-bottom:4px;padding:0}
+.segments{display:flex;flex-wrap:wrap;gap:5px;align-items:center}.segments button,.timebar button{font-size:.84rem;padding:6px 11px}
+.gainlabel{min-width:min(215px,100%);max-width:350px;flex:1}.gainlabel>span{display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:560;font-size:.85rem}
+.gainlabel output{font: .88rem var(--mono);color:var(--a)}.gainlabel input{height:22px}
+.scene{border:1px solid var(--line);border-radius:10px;background:var(--plot);padding:11px 14px;margin-bottom:13px}
+.scene h2{font-size:1rem;letter-spacing:-.012em}.scene p{font-size:.89rem;line-height:1.43;margin:4px 0 0;color:var(--muted)}.scene strong{color:var(--text)}
+.scenehead,.scene-line{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:3px 12px}.scenehead small,.scene-line small{font-size:.8rem}
+.rulerview{display:block;width:100%;height:81px}.rulerview text,.diagram text,.plot text{font:12px system-ui,"Segoe UI",sans-serif;fill:var(--muted)}
+.scene-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.scene-grid>div{border-left:2px solid var(--line);padding:0 11px}.scene-grid>div:first-child{border-color:var(--a)}.scene-grid strong,.scene-grid small{display:block}.scene-grid strong{font-size:1.03rem}.scene-grid small{font-size:.77rem}
+.ruleline{margin-top:8px;font: .89rem/1.45 var(--mono);overflow-wrap:anywhere}
+.scopes{display:grid;grid-template-columns:1.18fr 1fr;gap:12px}
+.scope{margin:0;border:1px solid var(--line);border-radius:11px;background:var(--plot);min-width:0;padding:10px 10px 4px}
+.scope figcaption{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 12px;padding:0 3px;min-height:27px}
+.scope h2{font-size:1rem;letter-spacing:-.01em}.scope .legend{gap:7px 11px;font-size:.77rem;min-height:16px}
+.swatch{display:inline-block;width:19px;border-top:2.5px solid var(--sw);vertical-align:middle;margin:0 5px 1px 0}.swatch.dashed{border-top-style:dashed}.swatch.dotted{border-top-style:dotted}
+.plot{width:100%;display:block;height:clamp(170px,14.5vw,226px);overflow:hidden;cursor:crosshair;font-variant-numeric:tabular-nums}
+.plot text{font-size:11px}.plot .axislabel{font-weight:600}
+.timebar{display:flex;flex-wrap:wrap;align-items:center;gap:7px 11px;margin:12px 0 10px;font-size:.83rem;color:var(--muted)}
+.timebar input{flex:1;min-width:55px;max-width:none;width:auto;margin:0}.timebar output{font:.86rem var(--mono);min-width:59px;color:var(--c)}
+.timeactions{display:flex;flex-wrap:wrap;gap:5px}#play{min-width:72px}
+.readings{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:9px 0 2px;background:transparent;gap:8px}
+.readings>div{border-left:2px solid var(--line);padding:0 10px;min-width:0}.readings>div:nth-child(1){border-color:var(--b)}.readings>div:nth-child(2){border-color:var(--a)}.readings>div:nth-child(3){border-color:var(--c)}
+.readings span{display:block;font-size:.78rem;color:var(--muted)}.readings strong{font-size:clamp(1.02rem,1.5vw,1.35rem);line-height:1.3;font-variant-numeric:tabular-nums}
+.matrix{width:100%;max-width:730px;margin:5px 0 7px;border-spacing:3px;border-collapse:separate;table-layout:fixed}.matrix th,.matrix td{border:none;text-align:center;padding:0}.matrix th{font-size:.78rem;font-weight:580;color:var(--muted)}.matrix th:first-child{width:18%;text-align:left}.matrix th small{display:block;font-size:.7rem;font-weight:450}
+.matrix button{width:100%;padding:4px 6px;font-size:.83rem;font-weight:540;line-height:1.34}.matrix button[aria-pressed=true]{font-weight:730}.matrix button[aria-pressed=true]:before{content:'✓ ';font-size:.8em}
+.calcstrip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:7px 0 0}.calcstrip div{background:var(--sub);border-radius:7px;padding:7px 10px;overflow-wrap:anywhere}.calcstrip small{font-size:.74rem;display:block}.calcstrip b{font-family:var(--mono);color:var(--a);font-size:.92rem}
+.satlayout{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(190px,.8fr);align-items:center;gap:14px}.diagram{display:block;width:100%;max-width:600px;min-width:0}.diagram text{fill:var(--text);font-size:13px}.diagram .modesmall{font-size:11px;fill:var(--muted)}
+.practice-fields{display:flex;flex-wrap:wrap;align-items:end;gap:8px 15px;width:100%}.practice-fields label{background:transparent;border:0;padding:0;display:grid;align-items:start;gap:3px;font-size:.87rem}.practice-fields input{color:var(--text);background:var(--plot);border:1px solid var(--line);border-radius:6px;padding:6px 8px;width:150px;height:35px;flex:auto;font: .95rem var(--mono)}.practice-fields .qstatus{font-size:.86rem;color:var(--muted);padding-bottom:7px}
+#answer a{color:inherit}.question-progress{font-weight:550;color:var(--a)}
+@media(max-width:900px){.scopes{grid-template-columns:1.05fr 1fr}.satlayout{grid-template-columns:minmax(0,1.12fr) minmax(155px,.7fr)}}
+@media(max-width:695px){.scopes{grid-template-columns:minmax(0,1fr);gap:9px}.plot{height:170px}.scene{padding:9px 10px}.scope{padding:8px 6px 2px}.scope h2{font-size:.93rem}.satlayout{grid-template-columns:1fr;gap:5px}.diagram{max-width:470px}.rulerview{height:76px}.readings>div{padding:0 6px}.timeactions{flex-basis:100%}.scene-grid>div{padding:0 5px}.calcstrip{gap:4px}.calcstrip div{padding:6px}.calcstrip b{font-size:.8rem}.timebar{gap:6px}.timebar input{min-width:60px}.practice-fields label{width:auto}.scene-grid strong{font-size:.9rem}.controls{gap:8px 15px}.readings strong{font-size:1rem}}
+@media(max-width:410px){.scene-grid{gap:3px}.scene-grid small,.matrix th,.readings span{font-size:.72rem}.scene p{font-size:.84rem}.matrix{border-spacing:2px}.matrix button{font-size:.78rem}.scene .ruleline{font-size:.78rem}.scope .legend{font-size:.72rem}.segments button,.timebar button{padding:5px 8px}.gainlabel{min-width:150px}.calcstrip small{font-size:.7rem}}
+@media print{.timebar{display:none}.scope,.scene{break-inside:avoid}}
+
+.lab .plot{height:clamp(190px,16.4vw,250px)}.scopes{grid-template-columns:1.14fr 1fr}
+#scene:empty{display:none}.scenehead{align-items:center}.callout{font-size:.82rem;color:var(--muted);margin:3px 0 0}
+.controls{align-items:flex-end}.gainlabel{min-width:min(170px,100%);max-width:265px}.gainlabel input{margin:4px 0 0}
+.pid-strip{display:grid;grid-template-columns:minmax(235px,1.2fr) minmax(175px,.8fr);gap:15px;align-items:center}
+.pid-strip svg{display:block;width:100%;max-height:112px}.pid-strip svg text{font:13px system-ui,sans-serif;fill:var(--text)}.pid-strip svg .micro{font-size:11px;fill:var(--muted)}
+.rulecard{display:grid;grid-template-columns:minmax(220px,1.1fr) minmax(190px,1fr);gap:15px;align-items:center}
+.rulecard table{width:100%;border-spacing:0;border-collapse:collapse;text-align:left;font-size:.84rem}.rulecard td,.rulecard th{padding:4px 7px;border-bottom:1px solid var(--line);text-align:left}
+.rulecard tr.active{background:var(--tint);color:var(--a)}.rulecard td:first-child{font-weight:650}
+.formula{font:.88rem/1.55 var(--mono);color:var(--a);overflow-wrap:anywhere}.scene .formula{color:var(--a)}.scene .small{font-size:.8rem}.compact{border:0;margin:3px 0;padding:0;line-height:1.3}
+.readings strong{white-space:normal}.actions-inline{display:flex;gap:7px;flex-wrap:wrap;align-items:center}.actions-inline button{font-size:.82rem;padding:5px 9px}
+#transfer{color:var(--a);font-size:.84rem}#transfer:not(:empty){margin:0 0 11px}.plot text.markerlabel{font-size:11px;font-weight:650;paint-order:stroke;stroke:var(--plot);stroke-width:3;stroke-linejoin:round;fill:var(--text)}
+#compareStats:empty{display:none}#compareStats{margin-top:9px}#compareStats table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:.84rem}
+#compareStats th,#compareStats td{padding:5px 8px;text-align:right;border-bottom:1px solid var(--line)}#compareStats th:first-child,#compareStats td:first-child{text-align:left}
+#compareStats caption{text-align:left;font-size:.82rem;color:var(--muted);margin-bottom:3px}.statusline{font-size:.82rem;color:var(--a)}
+.numericwrap{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.numericwrap label{background:transparent;border:0;cursor:text;padding:0;font-size:.9rem}
+.numericwrap input{width:140px;height:36px;border:1px solid var(--line);background:var(--plot);color:var(--text);border-radius:6px;padding:5px 8px;font: .95rem var(--mono)}
+@media(max-width:730px){.scopes{grid-template-columns:1fr}.lab .plot{height:185px}.rulecard{grid-template-columns:minmax(0,1fr);gap:8px}.pid-strip{grid-template-columns:1fr;gap:4px}.pid-strip svg{max-height:94px}.gainlabel{flex:1 1 135px;min-width:120px;max-width:none}.rulecard td,.rulecard th{padding:4px 4px}}
+@media(max-width:450px){#compareStats th,#compareStats td{font-size:.76rem;padding:4px 3px}.gainlabel{font-size:.83rem}.scene .small{font-size:.76rem}.lab .plot{height:177px}}
+
+</style>
+</head>
+<body>
+<a class="skip" href="#lesson">Skip to experiment</a>
+<aside class="rail" id="sidebar" aria-label="Module navigation">
+ <div class="railhead"><a href="#pid-actions" class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M2 18h7l4-11 6 19 4-12h7" stroke="currentColor" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Control <b class="accent">Lab</b><small>ECEN 470</small></span></a><button id="closeMenu" aria-label="Close lessons">✕</button></div>
+ <div class="name"><span class="over">Module 07</span>PID Control<br>and Tuning</div>
+ <div class="progress"><div class="between"><span>Checks passed</span><span id="count">0 / 8</span></div><progress id="prog" value="0" max="8" aria-label="Checks passed"></progress></div>
+ <nav id="links" aria-label="Lessons"></nav>
+ <div class="bottom"><p id="localMsg">Progress stays in this browser.</p><button id="clear">Clear progress</button></div>
+</aside>
+<div id="cover"></div>
+<div class="main" id="main">
+<header class="top"><div class="frame between">
+ <div class="tools"><button id="openMenu" aria-controls="sidebar" aria-expanded="false" aria-label="Show lessons">☰ <span class="long">Lessons</span></button><div class="crumb"><b>Module 07</b><span class="long"> &nbsp; / &nbsp; PID Control and Tuning</span></div></div>
+ <div class="tools"><button id="theme" title="Switch light or dark theme" aria-label="Switch light or dark theme"></button><button id="save" title="Download a fresh offline copy" aria-label="Download HTML"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2v11m-4-4 4 4 4-4M3 13v4h14v-4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Save HTML</span></button></div>
+</div></header>
+<main class="frame" id="lesson" tabindex="-1">
+ <noscript>Please open this file in a browser with JavaScript enabled to use the interactive plots.</noscript>
+ <section class="topic"><div class="over" id="eyebrow"></div><h1 id="title" tabindex="-1"></h1><p class="intro" id="intro"></p></section>
+ <section class="lab" aria-label="Interactive experiment">
+ <div id="prompt" class="prompt"></div>
+  <div class="body">
+  <div id="controls" class="controls"></div>
+  <div id="transfer" role="status"></div>
+    <div id="scene" class="scene"></div>
+  <div class="scopes" id="scopes">
+   <figure class="scope"><figcaption><h2 id="posTitle">Output</h2><div id="posLegend" class="legend"></div></figcaption><svg id="position" class="plot" role="img" aria-label="Reference and output against time"></svg></figure>
+   <figure class="scope"><figcaption><h2 id="errTitle">Controller output</h2><div id="errLegend" class="legend"></div></figcaption><svg id="errorPlot" class="plot" role="img" aria-label="Signed error against time"></svg></figure>
+  </div>
+  <div class="timebar"><button id="play" type="button" aria-label="Play time cursor">▶ Play</button><label for="scrub">Time</label><input id="scrub" type="range" min="0" max="1000" value="0" step="1" aria-label="Shared time cursor"><output id="clock" for="scrub"></output><div class="timeactions"><button id="start">At 0⁺</button><button id="end">At end</button><button id="jump">At event</button></div></div>
+  <div class="readings" id="readings"><div><span id="rLabel">Reference r</span><strong id="rRead"></strong></div><div><span id="yLabel">Output y</span><strong id="yRead"></strong></div><div><span id="eLabel">Error e = r − y</span><strong id="eRead"></strong></div></div>
+  <div id="caption" class="caption"></div>
+  <div id="compareStats"></div>
+
+ </div>
+ </section>
+ <details id="math"><summary>Show the math</summary><div class="explain" id="work"></div></details>
+ <section class="quiz" aria-labelledby="question"><div class="over" id="checklabel">Quick check</div><h2 id="question"></h2><div id="choices" class="choices" role="group" aria-labelledby="question"></div><div class="qbuttons" id="qbuttons"></div><div class="answer" id="answer" role="status"></div></section>
+ <nav class="navfoot between" id="navfoot" aria-label="Previous and next lesson"></nav>
+ <footer><p id="source"></p><p>ECEN 470 · Control Lab M07 · All calculations run offline. Save HTML gives you a clean copy.</p></footer>
+</main>
+</div>
+
+
+
+<script>
+
+'use strict';
+
+const original='<!doctype html>\n'+document.documentElement.outerHTML;
+const filename='ControlLab-M07-PID-Control-and-Tuning.html';
+const lessons=[
+  {
+    id:'pid-actions',name:'Try the three actions',group:'Build the controller',title:'What makes the drive change?',
+    intro:'A controller compares the target with the output. Proportional action responds to the error now. Integral action accumulates error over time. Derivative action responds to how fast the error changes.',
+    prompt:'Try P, then PI. A load enters at 2 s. Which part of the drive can stay on after the error returns to zero?',
+    source:'W05-1, p. 6, parallel PID paths, and the load experiment from Module 06',
+    math:[
+      ['One error, three contributions','For unity negative feedback, e = r − y. The parallel controller adds u = P + I + D. Here P = Kₚe, I = Kᵢ∫e dt, and D is a filtered estimate of K𝒹 de/dt. At the cursor, the three contributions add to the drive u.'],
+      ['Why the load leaves an offset with P','The process has unit DC gain. A constant load w adds to the drive before the process. At steady state y = u + w. With r = 1, w = −0.35 and only proportional action, the error is 1.35/(1 + Kₚ). A stable PI loop can hold u = 1.35 at e = 0.'],
+      ['The derivative filter','The derivative path is K𝒹s/(1 + T𝒻s), acting on error as in the lecture code. A target step produces a brief drive pulse. The manual bench uses T𝒻 = 0.020 s. The two tuning methods below use the filter times from the lecture examples.'],
+      ['The process used throughout','G(s) = e<sup>−0.10s</sup>/(0.25s + 1). The drive takes 0.10 s to reach the process, and its time constant is 0.25 s. Both input and output use normalized units. The model starts from rest and has no actuator limits.']
+    ],
+    question:'Once the PI loop settles after the load change, which contribution supplies the extra steady drive?',
+    options:['Proportional','Integral','Derivative'],right:1,
+    hint:'At zero tracking error P is zero. At constant output the derivative contribution also decays to zero.',
+    solution:'The integral retains the accumulated drive. After this load the settled integral contribution is 1.35 drive units.'
+  },
+  {
+    id:'reaction-curve',name:'Measure lag and slope',group:'Method 1 · Open-loop step',title:'Fit a line to the first rise',
+    intro:'Open the feedback loop and apply one unit of drive. Watch for the delay before the output moves. A line through the steep early rise gives two readings for tuning.',
+    prompt:'Use points A and B to find the slope R. Move the fitted line until it matches the early rise. Read L where the line crosses zero output.',
+    source:'W05-2, pp. 1–3, process reaction curve and plotted readings',
+    math:[
+      ['1 · Apply the step in open loop','Hold the process at equilibrium, then change its input by one unit. Plot its output against time. The full trace shows the output approaching 1. The enlarged view lets you read the small early change.'],
+      ['2 · Read the slope','The lecture graph gives A ≈ (0.103 s, 0.013) and B ≈ (0.143 s, 0.157). The rise is 0.144 and the run is 0.040 s, so R ≈ 3.6 output units/s for a unit drive step. For a different step size, divide the output slope by the input change before using this table.'],
+      ['3 · Find the lag','Extend the steep line to the starting output. Its time-axis intercept is L. These rounded points give 0.103 − 0.013/3.6 ≈ 0.0994 s. The notes use L = 0.10 s.'],
+      ['Why the cursor reading is approximate','On a smooth S-shaped reaction curve, use the tangent at the inflection point. This example has an explicit delay followed by an exponential rise. Its steepest slope occurs just after 0.10 s and equals 4 s⁻¹. The notes estimate 3.6 s⁻¹ across a finite segment. The method needs a meaningful lag and a settling open-loop response.']
+    ],
+    question:'Fit the two lecture readings using the lag and slope controls, then check your line.',
+    hint:'Try (0.157 − 0.013)/(0.143 − 0.103) for R. The baseline intercept is about one tenth of a second.',
+    solution:'The lecture fit is L ≈ 0.10 s and R ≈ 3.6 s⁻¹. Use the button above the graph to carry these readings into the gain table.'
+  },
+  {
+    id:'reaction-tuning',name:'Turn the fit into gains',title:'Turn two readings into a controller',
+    intro:'Choose a row of the reaction-curve table. The table gives a gain and time settings. Convert the times to the parallel gains used by the three controller paths.',
+    prompt:'Select PI. Follow L and R through the table to Kₚ, then divide by Tᵢ to get Kᵢ. Try the PID row to see the derivative time.',
+    source:'W05-2, pp. 2–3, Table 4.2 and the controller calculations',
+    math:[
+      ['1 · Read the controller row','Write the ideal form as C(s) = Kₚ[1 + 1/(Tᵢs) + T𝒹s]. For P alone, Kₚ = 1/(RL). For PI, Kₚ = 0.9/(RL) and Tᵢ = L/0.3. For PID, Kₚ = 1.2/(RL), Tᵢ = 2L, and T𝒹 = L/2.'],
+      ['2 · Convert seconds to gains','Multiplying out gives C(s) = Kₚ + Kᵢ/s + K𝒹s. Thus Kᵢ = Kₚ/Tᵢ and K𝒹 = KₚT𝒹. An unused I or D path has zero gain. A dash in the Tᵢ column means integral action is off.'],
+      ['3 · Work the lecture PI example','R = 3.6 s⁻¹ and L = 0.10 s give RL = 0.36. For PI, Kₚ = 0.9/0.36 = 2.5 and Tᵢ = 0.10/0.3 ≈ 0.333 s. The parallel gain is Kᵢ = 2.5/0.333… = 7.5 s⁻¹.'],
+      ['4 · Close the loop and retest','The lecture PID row gives Kₚ = 3.333…, Kᵢ = 16.667 s⁻¹ and K𝒹 = 0.1667 s. The lecture uses derivative-on-error filtering with T𝒻 = T𝒹/10 here. The plots use that same filter.']
+    ]
+  },
+  {
+    id:'quarter-decay',name:'Read quarter decay',title:'How tall is the second peak?',
+    intro:'Ziegler and Nichols aimed for a response whose next same-side peak is about one quarter as tall. The height of each excursion is measured from the settled output.',
+    prompt:'Compare the settled-output baseline with the target line. Which one puts both marked peaks above the baseline?',
+    source:'W05-2, pp. 1–3, quarter decay and the proportional response',
+    math:[
+      ['1 · Find where the output settles','The lecture uses the reaction-curve P gain 1/0.36 ≈ 2.778. Unity feedback around a plant with DC gain 1 gives y∞ = Kₚ/(1 + Kₚ) ≈ 0.735. A unit command therefore leaves a steady tracking error.'],
+      ['2 · Measure two same-side excursions','The annotated peaks are approximately 1.120 and 0.829. Their heights above 0.735 are 0.385 and 0.094. Use consecutive positive peaks, with one complete oscillation between them.'],
+      ['3 · Divide heights','Decay ratio = A₂/A₁ = 0.094/0.385 ≈ 0.244. The original peak labels were rounded. A value near 0.25 is the design target. The first peak’s percent overshoot is a separate measurement.']
+    ]
+  },
+  {
+    id:'ultimate-gain',name:'Find sustained oscillation',group:'Method 2 · Closed-loop test',title:'Which proportional gain keeps the peaks repeating?',
+    intro:'Close the loop and turn off integral and derivative action. Increase only Kₚ. Below the stability boundary the peaks shrink. Above it they grow. The boundary gain is the ultimate gain Kᵤ.',
+    prompt:'Start at 4.10 and raise the gain. Compare several peak heights in the long window before recording Kᵤ.',
+    source:'W05-2, pp. 3–5, ultimate sensitivity method',
+    math:[
+      ['1 · Run a P-only step test','Use unity negative feedback, set Kᵢ = K𝒹 = 0 and apply a unit reference step. Keeping I or D active changes the stability boundary of this test.'],
+      ['2 · Follow the peak envelope','Subtract the proportional-loop equilibrium Kₚ/(1 + Kₚ) from each positive peak. Successive heights that nearly repeat indicate a gain near Kᵤ. The lab’s capture tolerance is a 2% change per cycle. A longer window exposes slow growth or decay.'],
+      ['3 · Relate the estimate to the model','The notes read Kᵤ ≈ 4.57. For the specified delayed process the exact boundary satisfies 0.10ω + atan(0.25ω) = π. This gives ω ≈ 17.906 rad/s and Kᵤ = √[1 + (0.25ω)²] ≈ 4.587. At 4.57 the simulated oscillations decay slowly.'],
+      ['What to carry forward','Kᵤ is the test gain at the boundary. The P, PI, and PID settings used in normal operation are fractions of this test gain.']
+    ],
+    question:'Use the P-only gain control to produce a nearly repeating oscillation. Check your setting.',
+    hint:'Compare the peak-height ratio with 1. A value below 1 means the peaks are shrinking. Try a small increase in gain.',
+    solution:'Near Kₚ = 4.57–4.59, adjacent peak heights are close to equal. The lecture records 4.57. Use Record test gain to carry your setting to the period measurement.'
+  },
+  {
+    id:'ultimate-period',name:'Measure a full period',title:'Time the peaks several cycles apart',
+    intro:'The ultimate period Pᵤ is the time from one positive peak to the next. Timing several cycles reduces the influence of a small error in either reading.',
+    prompt:'Move marker A to a positive peak. Compare a one-cycle span with a 24-cycle span. Divide elapsed time by the number of intervals.',
+    source:'W05-2, pp. 4–5, measured peak times and ultimate period',
+    math:[
+      ['1 · Mark peaks on the same side','Select a positive peak A and a later positive peak B. The markers in this lab snap to peaks of the simulated response at the recorded test gain. Peak to trough spans half a period.'],
+      ['2 · Count intervals','If the first selected peak is number 5 and the last is number 29, the time span covers 29 − 5 = 24 complete cycles. Counting both end peaks gives 25 peaks.'],
+      ['3 · Compare with the lecture reading','On the lecture plot, 10.30 − 1.81 = 8.49 s over 24 cycles. Pᵤ ≈ 8.49/24 = 0.35375 s, shown as 0.3538 s in the notes. The exact model at its boundary has a period near 0.3509 s. The simulated markers use this model’s trace and can give a slightly different reading.']
+    ]
+  },
+  {
+    id:'ultimate-tuning',name:'Use the ultimate-gain table',title:'Back off the test gain and add I or D',
+    intro:'Use the recorded gain Kᵤ and period Pᵤ to choose operating gains. Kᵤ sets the proportional scale. Pᵤ sets the integration and derivative times.',
+    prompt:'Switch from P to PI to PID. On the PID row, follow the 0.60 factor from Kᵤ to Kₚ, then convert T𝒹 into K𝒹.',
+    source:'W05-2, pp. 4–5, corrected Table 4.3 and the verification example',
+    math:[
+      ['1 · Select the row','P uses Kₚ = 0.5Kᵤ. PI uses Kₚ = 0.45Kᵤ and Tᵢ = Pᵤ/1.2. PID uses Kₚ = 0.60Kᵤ, Tᵢ = Pᵤ/2, and T𝒹 = Pᵤ/8. The PID multiplier here follows the handwritten correction and the lecture code.'],
+      ['2 · Convert to the parallel controller','Use Kᵢ = Kₚ/Tᵢ and K𝒹 = KₚT𝒹. With Kᵤ = 4.57 and Pᵤ ≈ 0.3538 s, the PI row gives Kₚ = 2.0565, Tᵢ ≈ 0.2948 s and Kᵢ ≈ 6.98 s⁻¹.'],
+      ['3 · Check the lecture PID values','Kₚ = 0.6 × 4.57 = 2.742, Tᵢ ≈ 0.1769 s, T𝒹 ≈ 0.0442 s. Then Kᵢ ≈ 15.50 s⁻¹ and K𝒹 ≈ 0.1213 s. The lecture uses T𝒻 = T𝒹/5 for this method’s derivative filter.']
+    ]
+  },
+  {
+    id:'retest',name:'Compare and refine',group:'Retest the design',title:'Which tuning would you keep?',
+    intro:'Give every controller the same process and reference. Add the same load to compare recovery. Read output and drive together so a quicker response can be weighed against the command it takes.',
+    prompt:'Compare P, PI, and PID. Then choose Refine PID and reduce its gain scale. Can you lower both the first overshoot and the peak drive?',
+    source:'W05-2, pp. 2–5, P, PI and PID step tests, extended with a matched load trial',
+    math:[
+      ['Fair comparison','Every curve starts from rest with r = 1 and the same delay and time constant. With the load enabled, w changes from 0 to −0.35 at 2 s and reaches the process at 2.10 s. The reference stays at 1.'],
+      ['Read each metric','Overshoot is 100 × max(0, peak output − 1) for the unit command. With a load, this peak is taken before the load step. Peak drive is max |u(t)| over the whole trial. The last column reports signed error at 5 s, a finite-time sample.'],
+      ['Refine one setting','Scale Kₚ, Kᵢ and K𝒹 together. This keeps Tᵢ, T𝒹 and the derivative filter time fixed while changing loop strength. The exercise compares your scaled PID with its own recipe at 100%. Integral action can remove the steady load error when the loop is stable.'],
+      ['Why the drive spikes','Both lecture designs differentiate the filtered error. A sharp command step can produce a tall, short drive pulse. Here the filter divisions differ between the two PID recipes, exactly as in the notes. Output shape and actuator effort both matter when choosing a starting tune.']
+    ],
+    question:'In Refine PID, find a setting with less unit-step overshoot and lower peak drive than its 100% baseline.',
+    hint:'Choose Refine PID. Reduce overall gain and compare the two rows of measurements for the same test.',
+    solution:'For the lecture readings, 80% is one solution. It keeps integral action, reduces the first overshoot, and requires a smaller peak drive. The exact measurements depend on the recipe and readings you used.'
+  }
+];
+
+const DT = 0.0001;
+const TAU = 0.25;
+const DEAD = 0.10;
+const LOAD_TIME = 2;
+const LOAD = -0.35;
+const lecture = {
+  reaction:{lag:.10,rate:3.6},
+  ultimate:{ku:4.57,period:(10.30-1.81)/24}
+};
+const kinds = ['P','PI','PID'];
+
+function tune(method, kind, readings) {
+  let kp, ti=null, td=0;
+  if(method==='reaction') {
+    const {lag,rate}=readings;
+    kp=({P:1,PI:.9,PID:1.2})[kind]/(rate*lag);
+    if(kind==='PI') ti=lag/.3;
+    if(kind==='PID') {ti=2*lag;td=lag/2;}
+  } else {
+    const {ku,period}=readings;
+    kp=({P:.5,PI:.45,PID:.6})[kind]*ku;
+    if(kind==='PI') ti=period/1.2;
+    if(kind==='PID') {ti=period/2;td=period/8;}
+  }
+  return {kp,ti,td,ki:ti===null?0:kp/ti,kd:kp*td,tf:td/(method==='reaction'?10:5)};
+}
+function openResponse(t) {
+  return t<=DEAD ? 0 : -Math.expm1(-(t-DEAD)/TAU);
+}
+function simulate(g,end=3,withLoad=false,dt=DT) {
+  // Each delayed plant step uses two already computed drive samples. The exact lag
+  // update for their linear interpolation also keeps a step at a delay boundary sharp.
+  const n=Math.round(end/dt), delaySteps=Math.round(DEAD/dt), loadStep=Math.round(LOAD_TIME/dt);
+  const p=new Float64Array(n+1), integral=new Float64Array(n+1), d=new Float64Array(n+1);
+  const u=new Float64Array(n+1), y=new Float64Array(n+1);
+  const plantWeight=-Math.expm1(-dt/TAU), plantRamp=1-TAU*plantWeight/dt;
+  const filtered=g.kd!==0 && g.tf>0;
+  const filterWeight=filtered?-Math.expm1(-dt/g.tf):0;
+  const filterRamp=filtered?1-g.tf*filterWeight/dt:0;
+  let filteredError=0, area=0;
+  for(let i=0;i<=n;i++) {
+    const error=1-y[i];
+    p[i]=g.kp*error;
+    integral[i]=g.ki*area;
+    d[i]=filtered?g.kd*(error-filteredError)/g.tf:0;
+    u[i]=p[i]+integral[i]+d[i];
+    if(i===n) break;
+    const past=i-delaySteps;
+    const load=withLoad && past>=loadStep ? LOAD : 0;
+    const first=past<0?0:u[past]+load, last=past<0?0:u[past+1]+load;
+    y[i+1]=y[i]+plantWeight*(first-y[i])+plantRamp*(last-first);
+    const nextError=1-y[i+1];
+    area+=dt*(error+nextError)/2;
+    if(filtered) filteredError+=filterWeight*(error-filteredError)+filterRamp*(nextError-error);
+  }
+  return {y,u,p,integral,d,end,dt,g,withLoad};
+}
+function sample(values,t,dt) {
+  if(t<0) return 0;
+  const k=Math.min(values.length-1,t/dt), i=Math.floor(k);
+  return values[i]+(k-i)*((values[i+1]??values[i])-values[i]);
+}
+function peaks(run) {
+  const points=[], a=run.y;
+  for(let i=1;i<a.length-1;i++) {
+    if(a[i]<=a[i-1] || a[i]<a[i+1]) continue;
+    const den=a[i-1]-2*a[i]+a[i+1];
+    const shift=den===0?0:.5*(a[i-1]-a[i+1])/den;
+    points.push({t:(i+shift)*run.dt,y:a[i]-.25*(a[i-1]-a[i+1])*shift});
+  }
+  return points;
+}
+function gainTrial(k,end) {
+  const run=simulate({kp:k,ki:0,kd:0,tf:0},end);
+  const center=k/(1+k), tops=peaks(run), clean=tops.filter(p=>p.t>.7 && p.y>center);
+  const ratio=clean.length<2?NaN:((clean.at(-1).y-center)/(clean[0].y-center))**(1/(clean.length-1));
+  return {run,tops,center,ratio};
+}
+function stats(run) {
+  let peak=0,drive=0;
+  const until=run.withLoad?Math.round(LOAD_TIME/run.dt):run.y.length;
+  for(let i=0;i<run.y.length;i++) {
+    if(i<until) peak=Math.max(peak,run.y[i]);
+    drive=Math.max(drive,Math.abs(run.u[i]));
+  }
+  return {over:100*Math.max(0,peak-1),drive,error:1-run.y.at(-1)};
+}
+
+const $=id=>document.getElementById(id);
+const typeMath=text=>String(text).replaceAll('K𝒹','K<sub>d</sub>').replaceAll('T𝒹','T<sub>d</sub>').replaceAll('T𝒻','T<sub>f</sub>');
+const html=(id,markup)=>{$(id).innerHTML=typeMath(markup);};
+const putText=(id,value)=>{$(id).textContent=value;};
+const bind=(id,event,fn)=>$(id).addEventListener(event,fn);
+const onClick=(id,fn)=>bind(id,'click',fn);
+function fmt(n,digits=3) {return Number(n.toFixed(digits)).toString().replace('-','−');}
+function readValue(key,otherwise) {
+  try{return localStorage.getItem('controlLab.m07.'+key)??otherwise;} catch{return otherwise;}
+}
+function saveValue(key,value) {
+  try{localStorage.setItem('controlLab.m07.'+key,value);}
+  catch{putText('localMsg','Checks and readings stay available while this file is open.');}
+}
+function numberWithin(n,min,max) {return Number.isFinite(n) && n>=min && n<=max;}
+function restoreReadings() {
+  let data={};
+  try{data=JSON.parse(readValue('readings','{}'))||{};}catch{}
+  const r=data.reaction, u=data.ultimate;
+  return {
+    reaction:r && numberWithin(r.lag,.08,.12) && numberWithin(r.rate,3,4.4)?
+      {lag:r.lag,rate:r.rate,custom:r.custom===true}:{...lecture.reaction,custom:false},
+    ultimate:u && numberWithin(u.ku,4.4,4.8) && numberWithin(u.period,.32,.39)?
+      {ku:u.ku,period:u.period,custom:u.custom===true}:{...lecture.ultimate,custom:false},
+    trial:numberWithin(data.trial,4.4,4.8)?data.trial:lecture.ultimate.ku
+  };
+}
+const book=restoreReadings();
+const passed=new Set(readValue('passed','').split(',').filter(id=>lessons.some(l=>l.id===id)));
+let index=0, view={}, study=null, fraction=0, playing=0;
+const geometry=new Map();
+const colors={a:'var(--a)',b:'var(--b)',c:'var(--c)',d:'var(--d)',m:'var(--muted)'};
+function trace(name,color,style,at) {return {name,color:colors[color],style,at};}
+function sampled(run,key,title,color='a',style='solid') {return trace(title,color,style,t=>sample(run[key],t,run.dt));}
+function reference() {return trace('Target 1','b','dashed',t=>t<0?0:1);}
+function level(name,val,color='m') {return trace(name,color,'dotted',()=>val);}
+function scoped(title,unit,lo,hi,lines,extra={}) {return {title,unit,lo,hi,lines,...extra};}
+function writeBook(){saveValue('readings',JSON.stringify(book));}
+function controlsFor(i) {
+  const manual='<div class="segments" aria-label="Controller presets"><button data-set="p">P</button><button data-set="pi">PI</button><button data-set="pid">PID</button></div>';
+  const types=()=>group('kind','Controller row',kinds.map(k=>[k,k]));
+  const method=()=>group('method','Tuning readings',[['reaction','Reaction curve'],['ultimate','Ultimate gain']]);
+  const options=[
+    ()=>manual+slider('kp','Proportional Kₚ',.25,3,.25)+slider('ki','Integral Kᵢ',0,8,.5)+slider('kd','Derivative K𝒹',0,.12,.01)+group('load','External load',[[0,'Off'],[1,'At 2 s']]),
+    ()=>slider('lag','Lag intercept L (s)',.08,.12,.001)+slider('rate','Fitted slope R (s⁻¹)',3,4.4,.1)+actions([['fit','Use lecture fit'],['record','Use my fit in table']]),
+    ()=>types()+actions([['published','Use lecture readings']]),
+    ()=>group('base','Measure heights from',[['settled','Settled output'],['target','Target 1']]),
+    ()=>slider('gain','P-only gain Kₚ',4,4.9,.01)+actions([['lower','4.10'],['lectureGain','4.57'],['higher','4.85'],['record','Record test gain']])+group('span','Time window',[[3,'3 s'],[12,'12 s']]),
+    ()=>slider('peak','First peak number',1,7,1)+group('cycles','Separation',[[1,'1 cycle'],[5,'5 cycles'],[24,'24 cycles']])+actions([['record','Use measured Kᵤ and Pᵤ']]),
+    ()=>types()+actions([['published','Use lecture readings']]),
+    ()=>group('mode','Compare',[['types','P / PI / PID'],['methods','Two PID recipes'],['refine','Refine PID']])+method()+slider('scale','PID gain scale (%)',65,115,5)+group('load','Test input',[[0,'Step'],[1,'Step + load']])
+  ];
+  return options[i]();
+}
+function slider(key,title,min,max,step) {
+  return `<label class="gainlabel" data-wrap="${key}" for="slider-${key}"><span><span>${title}</span><output id="out-${key}" for="slider-${key}"></output></span><input id="slider-${key}" data-key="${key}" type="range" min="${min}" max="${max}" step="${step}"></label>`;
+}
+function group(key,title,items) {
+  return `<fieldset class="controlgroup" data-wrap="${key}"><legend>${title}</legend><div class="segments">${items.map(([v,label])=>`<button data-key="${key}" data-value="${v}">${label}</button>`).join('')}</div></fieldset>`;
+}
+function actions(items){return `<div class="actions-inline">${items.map(([key,t])=>`<button data-set="${key}">${t}</button>`).join('')}</div>`;}
+function defaults() {
+  const entries=[
+    {kp:1.5,ki:0,kd:0,load:1},
+    {lag:book.reaction.custom?book.reaction.lag:.085,rate:book.reaction.custom?book.reaction.rate:3},
+    {kind:'PI'}, {base:'settled'}, {gain:4.10,span:3},
+    {peak:5,cycles:24}, {kind:'PID'}, {mode:'types',method:'reaction',scale:100,load:0}
+  ];
+  return entries[index];
+}
+function syncControls() {
+  $('controls').querySelectorAll('input[data-key]').forEach(el=>{
+    const k=el.dataset.key;el.value=view[k];putText('out-'+k,fmt(view[k],k==='lag'?3:2));
+  });
+  $('controls').querySelectorAll('button[data-key]').forEach(el=>{
+    el.setAttribute('aria-pressed',String(String(view[el.dataset.key])===el.dataset.value));
+  });
+  if(index===0) {
+    const preset=view.kp===1.5?(view.ki===0&&view.kd===0?'p':view.ki===4&&view.kd===0?'pi':view.ki===4&&view.kd===.05?'pid':''):'';
+    $('controls').querySelectorAll('[data-set]').forEach(el=>el.setAttribute('aria-pressed',String(preset===el.dataset.set)));
+  }
+  if(index===7) {
+    $('controls').querySelector('[data-wrap="scale"]').hidden=view.mode!=='refine';
+    $('controls').querySelector('[data-wrap="method"]').hidden=view.mode==='methods';
+  }
+}
+function userControl(key,raw) {
+  view[key]=typeof view[key]==='number'?Number(raw):raw;
+  putText('transfer','');
+  if([1,4,7].includes(index)) feedback('');
+  refresh();
+}
+function sendReading(action) {
+  let msg='';
+  if(index===0) {
+    view.kp=1.5;view.ki=action==='p'?0:4;view.kd=action==='pid' ? .05 : 0;
+  } else if(index===1) {
+    if(action==='fit'){view.lag=lecture.reaction.lag;view.rate=lecture.reaction.rate;}
+    if(action==='record'){
+      book.reaction={lag:view.lag,rate:view.rate,custom:true};writeBook();
+      msg=`The reaction-curve table will use L = ${fmt(view.lag)} s and R = ${fmt(view.rate)} s⁻¹.`;
+    }
+  } else if(index===2 || index===6) {
+    const method=index===2?'reaction':'ultimate';
+    book[method]={...lecture[method],custom:false};writeBook();checkpoint();
+    msg='The table and comparison now use the lecture readings for this method.';
+  } else if(index===4) {
+    if(action==='lower')view.gain=4.10;
+    if(action==='lectureGain')view.gain=4.57;
+    if(action==='higher')view.gain=4.85;
+    if(action==='record') {
+      if(Math.abs(study.trial.ratio-1)>.02) msg='The peak heights change by more than 2% per cycle. Adjust the gain toward repeating peaks.';
+      else{book.trial=view.gain;writeBook();msg=`Recorded Kᵤ = ${fmt(view.gain)} for the period experiment.`;}
+    }
+  } else if(index===5) {
+    book.ultimate={ku:book.trial,period:study.period,custom:true};writeBook();
+    msg=`The ultimate-gain table will use Kᵤ = ${fmt(book.trial)} and Pᵤ = ${fmt(study.period,5)} s.`;
+  }
+  if(index===1 || index===4) feedback('');
+  refresh();putText('transfer',msg);
+}
+function setupControls() {
+  html('controls',controlsFor(index));
+  $('controls').querySelectorAll('input[data-key]').forEach(el=>el.oninput=()=>userControl(el.dataset.key,el.value));
+  $('controls').querySelectorAll('button[data-key]').forEach(el=>el.onclick=()=>userControl(el.dataset.key,el.dataset.value));
+  $('controls').querySelectorAll('[data-set]').forEach(el=>el.onclick=()=>sendReading(el.dataset.set));
+}
+
+const point=(t,val,text,color='a',dx=7,dy=-9)=>({type:'point',t,val,text,color,dx,dy});
+const vertical=(t,text,color='m')=>({type:'vertical',t,text,color});
+const segment=(t1,y1,t2,y2,color='c',dash='')=>({type:'segment',t1,y1,t2,y2,color,dash});
+const gate=t=>t<0?0:1;
+function eventMarks(load) {return load?[vertical(LOAD_TIME,'Load','b')]:[];}
+function outputScope(run,extra={}) {
+  return scoped('Process output','Output (units)',0,run.end,[reference(),sampled(run,'y','Output y')],{marks:eventMarks(run.withLoad),...extra});
+}
+function driveScope(run) {
+  return scoped('Controller drive','Drive (units)',0,run.end,[sampled(run,'u','Total drive u','c')],{marks:eventMarks(run.withLoad)});
+}
+function signalRead(run,t) {
+  return [['Time sample · error e',fmt(1-sample(run.y,t,run.dt))],
+    ['Process output y',fmt(sample(run.y,t,run.dt))],['Controller drive u',fmt(sample(run.u,t,run.dt))]];
+}
+function pidDiagram() {
+  return `<svg viewBox="0 0 530 122" role="img" aria-label="Target minus output gives error. Three parallel P, I, D paths add to the drive. The process output feeds back to the subtraction.">
+   <defs><marker id="wireTip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5 0 10z" fill="var(--axis)"/></marker></defs>
+   <g stroke="var(--axis)" stroke-width="1.5" fill="none" marker-end="url(#wireTip)">
+    <path d="M24 57h27"/><path d="M77 57h27"/><path d="M105 57V20h31"/><path d="M105 57h31"/><path d="M105 57v37h31"/>
+    <path d="M222 20h48v31l18 6"/><path d="M222 57h66"/><path d="M222 94h48V63l18-6"/><path d="M313 57h41"/><path d="M456 57h47"/>
+    <path d="M480 57v55H65V70"/></g>
+   <g fill="var(--sub)" stroke-width="1.5"><circle cx="65" cy="57" r="12" stroke="var(--axis)"/><circle cx="301" cy="57" r="12" stroke="var(--axis)"/><rect x="138" y="6" width="84" height="27" rx="5" stroke="var(--a)"/><rect x="138" y="44" width="84" height="26" rx="5" stroke="var(--b)"/><rect x="138" y="81" width="84" height="26" rx="5" stroke="var(--c)"/><rect x="356" y="42" width="100" height="30" rx="5" stroke="var(--line)"/></g>
+   <g text-anchor="middle"><text x="14" y="61">r</text><text x="65" y="61">Σ</text><text x="48" y="47">+</text><text x="54" y="81">−</text><text x="93" y="48">e</text><text x="180" y="24">P · error</text><text x="180" y="61">I · area</text><text x="180" y="99">D · slope</text><text x="301" y="61">Σ</text><text x="335" y="49">u</text><text x="406" y="61">Process G</text><text x="518" y="61">y</text></g>
+   <g fill="var(--axis)"><circle cx="105" cy="57" r="2.8"/><circle cx="480" cy="57" r="2.8"/></g></svg>`;
+}
+function manualLab() {
+  const g={kp:view.kp,ki:view.ki,kd:view.kd,tf:.020};
+  const run=simulate(g,5,Boolean(view.load));
+  return {end:5,jump:view.load?2.22:.22, jumpName:view.load?'After load':'First rise',
+    charts:[outputScope(run),scoped('Three parts of the drive','Drive (units)',0,5,
+      [sampled(run,'p','P','a'),sampled(run,'integral','I','b','dashed'),sampled(run,'d','D','c','dotted')],{marks:eventMarks(run.withLoad)})],
+    scene:`<div class="pid-strip">${pidDiagram()}<div><h2>One error drives three paths</h2><p>Follow each contribution at the shared time cursor.</p><p id="sumline" class="formula"></p></div></div>`,
+    live:t=>signalRead(run,t), onTime:t=>{
+      putText('sumline',`P ${fmt(sample(run.p,t,run.dt))} + I ${fmt(sample(run.integral,t,run.dt))} + D ${fmt(sample(run.d,t,run.dt))} = u ${fmt(sample(run.u,t,run.dt))}`);
+    },
+    caption:view.ki>0
+      ? '<b>Integral action can hold a steady drive.</b> '+(view.load?'Scrub past the load and watch I supply the drive as P and D fade.':'At a steady unit output, I supplies one drive unit. Add the load to see how much more drive is needed.')
+      : '<b>P needs an error to keep pushing.</b> '+(view.load?'Try the PI preset and watch the integral contribution after the load enters.':'Try PI on the same step and compare the remaining tracking error.')};
+}
+function reactionLab() {
+  const y=trace('Open-loop output','a','solid',openResponse);
+  const fit=trace('Fitted line','c','dashed',t=>view.rate*(t-view.lag));
+  const a={t:.103,y:.013}, b={t:.143,y:.157};
+  const geometryMarks=[vertical(view.lag,'L','c'),segment(a.t,a.y,b.t,a.y,'b','3 2'),segment(b.t,a.y,b.t,b.y,'b','3 2'),
+    point(a.t,a.y,'A','b',-14,-8),point(b.t,b.y,'B','b',8,-8)];
+  return {end:1.4,jump:.143,jumpName:'At B',
+    charts:[scoped('Open-loop unit step','Input / output (units)',0,1.4,[trace('Applied drive','b','dashed',gate),y],{marks:[vertical(DEAD,'Delay','c')]}),
+      scoped('Enlarged early rise','Output (units)',.072,.182,[y,fit],{bounds:[-.11,.35],marks:geometryMarks})],
+    scene:`<div class="scenehead"><h2>Two readings from the lecture plot</h2><span class="formula">Fitted line y = R(t − L)</span></div><div class="calcstrip"><div><small>Point A · (time, output)</small><b>(0.103 s, 0.013)</b></div><div><small>Point B · (time, output)</small><b>(0.143 s, 0.157)</b></div><div><small>Rise / run</small><b>0.144 / 0.040 s</b></div></div>`,
+    live:t=>[['Selected lag L',fmt(view.lag)+' s'],['Selected slope R',fmt(view.rate)+' s⁻¹'],['Output at cursor',fmt(openResponse(t))]],
+    caption:'<b>The intercept measures lag.</b> The two rounded dots come from the lecture figure. The solid curve uses its stated process model. Choose <b>Use my fit in table</b> to carry your pair into the next experiment.'};
+}
+const rules={
+  reaction:{P:['1/(RL)','—','—'],PI:['0.9/(RL)','L/0.3','—'],PID:['1.2/(RL)','2L','L/2']},
+  ultimate:{P:['0.50Kᵤ','—','—'],PI:['0.45Kᵤ','Pᵤ/1.2','—'],PID:['0.60Kᵤ','Pᵤ/2','Pᵤ/8']}
+};
+function gainTable(method,kind) {
+  return `<table><caption class="sr">${method==='reaction'?'Reaction-curve':'Ultimate-gain'} tuning rules</caption><thead><tr><th scope="col">Mode</th><th scope="col">Kₚ</th><th scope="col">Tᵢ</th><th scope="col">T𝒹</th></tr></thead><tbody>${kinds.map(k=>`<tr class="${k===kind?'active':''}"><th scope="row">${k}</th>${rules[method][k].map(v=>`<td>${v}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+}
+function recipeLab(method) {
+  const rd=book[method], kind=view.kind, g=tune(method,kind,rd), run=simulate(g,2.5);
+  const source=rd.custom?'Your recorded readings':'Lecture readings';
+  const values=method==='reaction'?`L = ${fmt(rd.lag)} s · R = ${fmt(rd.rate)} s⁻¹`:`Kᵤ = ${fmt(rd.ku)} · Pᵤ = ${fmt(rd.period,5)} s`;
+  const factor=method==='reaction'?{P:'1',PI:'0.9',PID:'1.2'}[kind]:{P:'0.50',PI:'0.45',PID:'0.60'}[kind];
+  const proportional=method==='reaction'?`${factor}/(${fmt(rd.rate)} × ${fmt(rd.lag)})`:`${factor} × ${fmt(rd.ku)}`;
+  const times=[g.ti===null?'':'Tᵢ ≈ '+fmt(g.ti,5)+' s',g.td===0?'':'T𝒹 ≈ '+fmt(g.td,5)+' s'].filter(Boolean).join(' · ');
+  const integral=g.ti===null?'Kᵢ = 0 (off)':`Kᵢ = ${fmt(g.kp)} / ${fmt(g.ti,4)} ≈ ${fmt(g.ki)} s⁻¹`;
+  const derivative=g.td===0?'K𝒹 = 0 (off)':`K𝒹 = ${fmt(g.kp)} × ${fmt(g.td,5)} ≈ ${fmt(g.kd,4)} s`;
+  return {end:run.end,jump:.25,jumpName:'First rise',g,
+    charts:[outputScope(run),driveScope(run)],
+    scene:`<div class="rulecard"><div><h2>${method==='reaction'?'Table 4.2 · Reaction curve':'Table 4.3 · Ultimate gain'}</h2>${gainTable(method,kind)}</div><div><h2>${source}</h2><p>${values}</p>${times?`<p class="small">${times}</p>`:''}<p class="formula">Kₚ = ${proportional} ≈ ${fmt(g.kp,4)}<br>${integral}<br>${derivative}</p></div></div>`,
+    live:t=>signalRead(run,t),
+    caption:`<b>${kind} step test.</b> ${kind==='P'?'The output settles short of the unit target.':kind==='PI'?'The integration time sets how fast the integral drive builds.':'The filtered derivative gives the drive a pulse as the command changes.'} ${g.tf>0?`This row uses T𝒻 = ${fmt(g.tf,5)} s.`:'The second plot shows the command sent to the process.'}`};
+}
+function decayLab() {
+  const g=tune('reaction','P',lecture.reaction), run=simulate(g,1.55);
+  const [p1,p2]=peaks(run), settled=g.kp/(1+g.kp), correct=view.base==='settled', base=correct?settled:1;
+  const a1=p1.y-base, a2=p2.y-base;
+  const marks=[segment(p1.t,base,p1.t,p1.y,'b'),segment(p2.t,base,p2.t,p2.y,'b'),
+    point(p1.t,p1.y,'Peak 1','b'),point(p2.t,p2.y,'Peak 2','b')];
+  return {end:run.end,jump:p2.t,jumpName:'Second peak',
+    charts:[scoped('Same-side peaks','Output (units)',0,run.end,[sampled(run,'y','P output'),level(correct?'Settled output':'Target',base,'b')],{marks}),
+      scoped('Excursions from the selected baseline','Output minus baseline',.15,1.22,[trace('Excursion','c','solid',t=>sample(run.y,t,run.dt)-base),level('Zero',0)],{
+        marks:[segment(p1.t,0,p1.t,a1,'b'),segment(p2.t,0,p2.t,a2,'b'),point(p1.t,a1,'A₁','b'),point(p2.t,a2,'A₂','b',7,correct?-9:17)]
+      })],
+    scene:`<div class="scenehead"><h2>Lecture P controller · Kₚ ≈ 2.778</h2><span>Step target = 1 · settled output ≈ 0.735</span></div><p>${correct?'Both positive peaks are measured from the level the motion returns to.':'The second positive peak lies below the target. The target is the wrong baseline for a decay ratio here.'}</p>`,
+    live:t=>[['First excursion A₁',fmt(a1)],['Second excursion A₂',fmt(a2)],['A₂ / A₁',correct?fmt(a2/a1):'Use settled level']],
+    caption:'<b>Check against the printed plot.</b> From its rounded labels, (0.829 − 0.735)/(1.120 − 0.735) ≈ 0.244. The simulated peaks give a nearby estimate.'};
+}
+
+function gainLab() {
+  const tr=gainTrial(view.gain,view.span);
+  const sign=tr.ratio<.998?'shrinking':tr.ratio>1.002?'growing':'nearly level';
+  const amp=tr.tops.map(p=>({t:p.t,y:p.y-tr.center}));
+  const envelope=trace('Peak height','c','solid',t=>{
+    if(t<amp[0].t || t>amp.at(-1).t) return NaN;
+    let low=0,high=amp.length-1;
+    while(high-low>1) {
+      const mid=(low+high)>>1;
+      if(amp[mid].t<t) low=mid; else high=mid;
+    }
+    const a=amp[low],b=amp[high];
+    return a.y+(b.y-a.y)*(t-a.t)/(b.t-a.t);
+  });
+  return {end:view.span,jump:tr.tops[2].t,jumpName:'Third peak',trial:tr,
+    charts:[scoped('P-only closed loop','Output (units)',0,view.span,[sampled(tr.run,'y','Output y'),level('Equilibrium',tr.center,'b')]),
+      scoped('Height of each positive peak','Height above equilibrium',0,view.span,[envelope],{marks:amp.map(p=>point(p.t,p.y,'','c'))})],
+    scene:`<div class="scenehead"><h2>P-only test · Kᵢ = K𝒹 = 0</h2><span class="formula">Consecutive peak-height ratio ≈ ${fmt(tr.ratio,4)}</span></div><p>The peak heights are ${sign}. A ratio close to 1 means that the oscillation changes little from one cycle to the next.</p>`,
+    live:t=>[['Test gain Kₚ',fmt(view.gain)],['Peak-height ratio',fmt(tr.ratio,4)],['Output at cursor',fmt(sample(tr.run.y,t,tr.run.dt))]],
+    caption:'<b>Record a nearly repeating trial.</b> The notes read Kᵤ ≈ 4.57. On this model it decays slowly. Use the 12 s window to see the trend, then carry a gain to the period experiment.'};
+}
+function periodLab() {
+  const tr=gainTrial(book.trial,12);
+  const a=tr.tops[view.peak-1], b=tr.tops[view.peak-1+view.cycles], next=tr.tops[view.peak];
+  const span=b.t-a.t, period=span/view.cycles;
+  const marks=[vertical(a.t,'A','b'),vertical(b.t,'B','c'),point(a.t,a.y,'','b'),point(b.t,b.y,'','c')];
+  return {end:12,jump:a.t,jumpName:'At marker A',period,
+    charts:[scoped('Multi-cycle measurement','Output (units)',0,12,[sampled(tr.run,'y','Output y'),level('Equilibrium',tr.center,'m')],{marks}),
+      scoped('One full cycle at A','Output (units)',Math.max(0,a.t-period*.22),next.t+period*.22,[sampled(tr.run,'y','Output y'),level('Equilibrium',tr.center,'m')],{
+        marks:[point(a.t,a.y,'A','b'),point(next.t,next.y,'Next peak','c',-55,-8)]
+      })],
+    scene:`<div class="scenehead"><h2>Time between two positive peaks</h2><span class="formula">Test gain Kᵤ ≈ ${fmt(book.trial)}</span></div><div class="calcstrip"><div><small>A · peak ${view.peak}</small><b>${fmt(a.t,4)} s</b></div><div><small>B · peak ${view.peak+view.cycles}</small><b>${fmt(b.t,4)} s</b></div><div><small>Elapsed / complete cycles</small><b>${fmt(span,4)} s / ${view.cycles}</b></div></div>`,
+    live:t=>[['Selected intervals',String(view.cycles)],['Measured Pᵤ',fmt(period,5)+' s'],['Output at cursor',fmt(sample(tr.run.y,t,tr.run.dt))]],
+    caption:'<b>Compare with the lecture reading.</b> The notes timed 24 cycles from 1.81 s to 10.30 s. Use the recording button to send your simulated gain and period to Table 4.3.'};
+}
+function compareLab() {
+  const mode=view.mode, method=view.method, load=Boolean(view.load);
+  let items;
+  if(mode==='types') {
+    items=kinds.map((name,i)=>({name,g:tune(method,name,book[method]),color:['d','b','a'][i],style:['dotted','dashed','solid'][i]}));
+  } else if(mode==='methods') {
+    items=['reaction','ultimate'].map((name,i)=>({name:i?'Ultimate PID':'Reaction PID',g:tune(name,'PID',book[name]),color:i?'a':'c',style:i?'solid':'dashed'}));
+  } else {
+    const base=tune(method,'PID',book[method]), scale=view.scale/100;
+    const adjusted={...base,kp:base.kp*scale,ki:base.ki*scale,kd:base.kd*scale};
+    items=[{name:'Baseline 100%',g:base,color:'c',style:'dashed'},{name:`Trial ${view.scale}%`,g:adjusted,color:'a',style:'solid'}];
+  }
+  items.forEach(item=>{item.run=simulate(item.g,5,load);item.metrics=stats(item.run);});
+  const metricTable=`<table><caption>Same unit command${load?' · same −0.35 load at 2 s':''}</caption><thead><tr><th scope="col">Controller</th><th scope="col">Overshoot</th><th scope="col">Peak |u|</th><th scope="col">e at 5 s</th></tr></thead><tbody>${items.map(o=>`<tr><th scope="row">${o.name}</th><td>${fmt(o.metrics.over,1)}%</td><td>${fmt(o.metrics.drive)}</td><td>${fmt(o.metrics.error,4)}</td></tr>`).join('')}</tbody></table>`;
+  const readings=method==='reaction'?book.reaction:book.ultimate;
+  const blurb=mode==='methods'?'Two PID controllers use the same test. Each keeps its lecture filter time.':mode==='refine'?`The ${view.scale}% trial scales all three gains. Its integration and derivative times match its baseline.`:`All three rows use the ${method==='reaction'?'reaction-curve':'ultimate-gain'} ${readings.custom?'measurements you recorded':'readings from the lecture'}.`;
+  return {end:5,jump:load?2.25:.25,jumpName:load?'After load':'First rise',items,metricTable,
+    charts:[scoped('Matched output traces','Output (units)',0,5,[...items.map(o=>sampled(o.run,'y',o.name,o.color,o.style)),reference()],{marks:eventMarks(load)}),
+      scoped('Matched drive traces','Drive (units)',0,5,items.map(o=>sampled(o.run,'u',o.name,o.color,o.style)),{marks:eventMarks(load)})],
+    scene:`<div class="scenehead"><h2>${mode==='types'?'Compare controller structures':mode==='methods'?'Compare the two PID recipes':'Retest a scaled PID'}</h2><span>G(s) = e<sup>−0.10s</sup>/(0.25s + 1)</span></div><p>${blurb}</p>`,
+    live:t=>items.map(o=>[o.name+' · output',fmt(sample(o.run.y,t,o.run.dt))]),
+    caption:'<b>Read output and drive together.</b> Overshoot uses the first command response. The final column measures the signed error at the end of this five-second run.'};
+}
+function createStudy() {
+  switch(index) {
+    case 0:return manualLab();
+    case 1:return reactionLab();
+    case 2:return recipeLab('reaction');
+    case 3:return decayLab();
+    case 4:return gainLab();
+    case 5:return periodLab();
+    case 6:return recipeLab('ultimate');
+    case 7:return compareLab();
+  }
+}
+
+function line(x1,y1,x2,y2,color,width=1,dash='') {
+  return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${color}" stroke-width="${width}"${dash ? ` stroke-dasharray="${dash}"` : ''}/>`;
+}
+function label(x,y,text,anchor='middle',cls='') {
+  return `<text x="${x}" y="${y}" text-anchor="${anchor}" class="${cls}">${text}</text>`;
+}
+function niceStep(span, divisions) {
+  const rough = span / divisions;
+  const unit = 10 ** Math.floor(Math.log10(rough));
+  const ratio = rough / unit;
+  return (ratio <= 1 ? 1 : ratio <= 2 ? 2 : ratio <= 2.5 ? 2.5 : ratio <= 5 ? 5 : 10) * unit;
+}
+function ticks(low, high, step) {
+  const out = [];
+  for (let n = Math.ceil(low/step-1e-9); n <= Math.floor(high/step+1e-9); n++) out.push(n*step);
+  return out;
+}
+function plotSize(el) {
+  const rect = el.getBoundingClientRect();
+  const w = Math.max(225, Math.round(rect.width));
+  const h = Math.max(160, Math.round(rect.height));
+  el.setAttribute('viewBox', `0 0 ${w} ${h}`);
+  return [w,h];
+}
+
+
+const dashes={solid:'',dashed:'7 4',dotted:'2 4'};
+function drawChart(id,chart) {
+  const svg=$(id), [width,height]=plotSize(svg);
+  const left=43,right=width-12,top=23,bottom=height-34;
+  const start=chart.lo, stop=chart.hi, xmin=start===0?-(stop-start)*.035:start;
+  const sx=t=>left+(t-xmin)*(right-left)/(stop-xmin);
+  const n=Math.max(360,Math.ceil((right-left)*2));
+  const times=Array.from({length:n+1},(_,i)=>start+i*(stop-start)/n);
+  let lower=0,upper=0;
+  const curves=chart.lines.map(s=>{
+    const vals=times.map(t=>s.at(t));
+    for(const v of vals) if(Number.isFinite(v)){lower=Math.min(lower,v);upper=Math.max(upper,v);}
+    return {s,vals};
+  });
+  for(const m of chart.marks??[]) {
+    if(m.type==='point'){lower=Math.min(lower,m.val);upper=Math.max(upper,m.val);}
+  }
+  const span=Math.max(.02,upper-lower);
+  const step=niceStep(chart.bounds?chart.bounds[1]-chart.bounds[0]:span*1.12,Math.max(3,(bottom-top)/32));
+  const ymin=chart.bounds?chart.bounds[0]:Math.floor((lower-span*.055)/step)*step;
+  const ymax=chart.bounds?chart.bounds[1]:Math.ceil((upper+span*.055)/step)*step;
+  const sy=v=>bottom-(v-ymin)/(ymax-ymin)*(bottom-top);
+  let ink=`<defs><clipPath id="${id}-clip"><rect x="${left}" y="${top}" width="${right-left}" height="${bottom-top}"/></clipPath></defs>`;
+  ink+=label(left,13,chart.unit,'start','axislabel')+label(right,height-3,'Time (s)','end','axislabel');
+  ticks(ymin,ymax,step).forEach(v=>{
+    ink+=line(left,sy(v),right,sy(v),Math.abs(v)<1e-12?'var(--axis)':'var(--grid)')+label(left-5,sy(v)+4,fmt(v,3),'end');
+  });
+  const tstep=niceStep(stop-start,Math.max(3,Math.floor((right-left)/58)));
+  const xticks=ticks(start,stop,tstep);
+  if(xticks.length && stop-xticks.at(-1)>.7*tstep)xticks.push(stop);
+  for(const t of xticks) {
+    ink+=line(sx(t),top,sx(t),bottom,t===0?'var(--axis)':'var(--grid)')+label(sx(t),bottom+15,fmt(t,3));
+  }
+  ink+=`<g clip-path="url(#${id}-clip)">`;
+  for(const {s,vals} of curves) {
+    let path='',pen=false;
+    const firstVal=start===0?s.at(-.001):NaN;
+    if(Number.isFinite(firstVal)){
+      path=`M${left} ${sy(firstVal).toFixed(2)}H${sx(0).toFixed(2)}`;
+      pen=true;
+    }
+    for(let i=0;i<vals.length;i++) {
+      if(!Number.isFinite(vals[i])){pen=false;continue;}
+      path+=(pen?'L':'M')+sx(times[i]).toFixed(2)+' '+sy(vals[i]).toFixed(2);
+      pen=true;
+    }
+    ink+=`<path d="${path}" fill="none" stroke="${s.color}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="${dashes[s.style]}"/>`;
+  }
+  for(const m of chart.marks??[]) {
+    const col=colors[m.color];
+    if(m.type==='vertical'){
+      const at=sx(m.t), anchor=m.text==='A'?'end':'start',dx=anchor==='end'?-4:4;
+      ink+=line(at,top,at,bottom,col,1.3,'4 3')+label(at+dx,top+12,m.text,anchor,'markerlabel');
+    }else if(m.type==='point'){
+      const at=sx(m.t), val=sy(m.val);
+      ink+=`<circle cx="${at}" cy="${val}" r="${m.text?4.1:2.7}" stroke="var(--plot)" stroke-width="1.2" fill="${col}"/>`;
+      if(m.text) ink+=label(Math.min(right-28,Math.max(left+3,at+m.dx)),Math.max(top+12,Math.min(bottom-4,val+m.dy)),m.text,'start','markerlabel');
+    }else if(m.type==='segment'){
+      ink+=line(sx(m.t1),sy(m.y1),sx(m.t2),sy(m.y2),col,1.6,m.dash);
+    }
+  }
+  ink+=`<g class="cursorMark"><line y1="${top}" y2="${bottom}" stroke="var(--axis)" stroke-width="1.4" stroke-dasharray="2 4"/>`;
+  for(const s of chart.lines) ink+=`<circle r="3.6" fill="${s.color}" stroke="var(--plot)" stroke-width="1.2"/>`;
+  svg.innerHTML=ink+'</g></g>';
+  svg.setAttribute('aria-label',`${chart.title}, ${chart.unit}. ${chart.lines.map(s=>s.name).join(' and ')} plotted from ${fmt(start)} to ${fmt(stop)} seconds. Use the shared cursor for numerical readings.`);
+  geometry.set(id,{chart,sx,sy,left:sx(start),right});
+}
+function renderCharts() {
+  study.charts.forEach((chart,i)=>{
+    const id=i?'errorPlot':'position';
+    putText(i?'errTitle':'posTitle',chart.title);
+    html(i?'errLegend':'posLegend',chart.lines.map(s=>`<span><i class="swatch ${s.style}" style="--sw:${s.color}"></i>${s.name}</span>`).join(''));
+    drawChart(id,chart);
+  });
+}
+function moveTime(f) {
+  fraction=Math.max(0,Math.min(1,f));
+  const t=study.end*fraction;
+  $('scrub').value=Math.round(1000*fraction);putText('clock',fmt(t,3)+' s');
+  const values=study.live(t);
+  const names=['r','y','e'];
+  names.forEach((key,i)=>{
+    const el=$(key+'Read');
+    el.parentElement.hidden=i>=values.length;
+    if(i<values.length){putText(key+'Label',values[i][0]);el.textContent=values[i][1];}
+  });
+  $('scrub').setAttribute('aria-valuetext',`${fmt(t)} seconds. ${values.map(([n,v])=>n+' '+v).join('. ')}`);
+  geometry.forEach(({chart,sx,sy},id)=>{
+    const group=$(id).querySelector('.cursorMark'), inside=t>=chart.lo-1e-8 && t<=chart.hi+1e-8;
+    group.setAttribute('visibility',inside?'visible':'hidden');
+    if(!inside) return;
+    const px=sx(t),l=group.firstElementChild;
+    l.setAttribute('x1',px);l.setAttribute('x2',px);
+    chart.lines.forEach((series,i)=>{
+      const dot=group.children[i+1],val=series.at(t);
+      dot.setAttribute('visibility',Number.isFinite(val)?'visible':'hidden');
+      if(Number.isFinite(val)){dot.setAttribute('cx',px);dot.setAttribute('cy',sy(val));}
+    });
+  });
+  if(study.onTime)study.onTime(t);
+}
+function pause() {
+  if(playing)cancelAnimationFrame(playing);
+  playing=0;putText('play','▶ Play');$('play').setAttribute('aria-label','Play time cursor');
+}
+function play() {
+  if(playing){pause();return;}
+  if(fraction>=1)moveTime(0);
+  const start=performance.now()-1000*study.end*fraction;
+  putText('play','Ⅱ Pause');$('play').setAttribute('aria-label','Pause time cursor');
+  function frame(now){
+    moveTime((now-start)/(1000*study.end));
+    if(fraction>=1)pause();else playing=requestAnimationFrame(frame);
+  }
+  playing=requestAnimationFrame(frame);
+}
+function refresh(initial=false) {
+  pause();syncControls();study=createStudy();
+  if(initial) fraction=([1,3,5].includes(index)?study.jump:0)/study.end;
+  html('scene',study.scene);html('caption',study.caption);html('compareStats',study.metricTable??'');
+  putText('jump',study.jumpName);
+  renderCharts();moveTime(fraction);
+}
+
+function progress() {
+  $('count').textContent = `${passed.size} / ${lessons.length}`;
+  $('prog').value = passed.size;
+  for (const [i,l] of lessons.entries()) {
+    const link = $('nav'+i);
+    link.classList.toggle('done',passed.has(l.id));
+    if (i===index) link.setAttribute('aria-current','page');
+    else link.removeAttribute('aria-current');
+    link.setAttribute('aria-label',l.name+(passed.has(l.id)?', check passed':''));
+  }
+}
+function feedback(text, ok = false) {
+  const el = $('answer');
+  el.classList.toggle('ok',ok);
+  el.innerHTML=text;
+}
+function menu(open, focus=true) {
+  const sidebar=$('sidebar');
+  sidebar.classList.toggle('open',open);
+  $('openMenu').setAttribute('aria-expanded',String(open));
+  $('main').inert=open;
+  if(focus) (open ? $('closeMenu') : $('openMenu')).focus();
+}
+
+
+function numberTask() {
+  if(index===2) {
+    const g=tune('reaction','PI',book.reaction);
+    return {ask:'Using the current reaction-curve readings, what parallel integral gain Kᵢ does the PI row require?',unit:'s⁻¹',value:g.ki,tolerance:Math.max(.02,.008*g.ki),
+      hint:'Select PI. First find Kₚ = 0.9/(RL), then Tᵢ = L/0.3. Divide the gain by the time.',
+      answer:`Kᵢ = ${fmt(g.kp)} / ${fmt(g.ti,4)} ≈ ${fmt(g.ki)} s⁻¹.`};
+  }
+  if(index===3) {
+    return {ask:'Using the printed heights (1.120, 0.829) and settled value 0.735, enter the decay ratio as a decimal.',unit:'ratio',value:(.829-.735)/(1.120-.735),tolerance:.007,
+      hint:'Subtract 0.735 from each peak, then divide the second excursion by the first.',
+      answer:'A₂/A₁ = 0.094/0.385 ≈ 0.244. This is close to quarter decay.'};
+  }
+  if(index===5) {
+    return {ask:'The lecture marks 25 positive peaks from 1.81 to 10.30 s. Enter the average period in seconds.',unit:'s',value:lecture.ultimate.period,tolerance:.002,
+      hint:'Count the intervals between the 25 marked peaks. Divide the elapsed 8.49 s by that count.',
+      answer:'25 peaks enclose 24 full intervals. Pᵤ = (10.30 − 1.81)/24 = 0.35375 s.'};
+  }
+  if(index===6) {
+    const g=tune('ultimate','PID',book.ultimate);
+    return {ask:'For the current ultimate-gain readings, enter the parallel derivative gain K𝒹 for PID.',unit:'s',value:g.kd,tolerance:.0015,
+      hint:'Select PID. Use Kₚ = 0.60Kᵤ and T𝒹 = Pᵤ/8, then multiply Kₚ by T𝒹.',
+      answer:`K𝒹 = ${fmt(g.kp)} × ${fmt(g.td,5)} ≈ ${fmt(g.kd,5)} s.`};
+  }
+  return null;
+}
+function parseNumber(value) {
+  const clean=value.trim().replaceAll('−','-').replace(',','.');
+  if(!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:\s*\/\s*(?:\d+(?:\.\d*)?|\.\d+))?$/.test(clean))return NaN;
+  const [a,b]=clean.split('/').map(Number);return b===undefined?a:a/b;
+}
+function checkpoint() {
+  const l=lessons[index],num=numberTask(),radio=Array.isArray(l.options);
+  html('question',num?num.ask:l.question);
+  putText('checklabel',passed.has(l.id)?'Quick check · passed':'Quick check');
+  $('choices').setAttribute('role',radio?'radiogroup':'group');
+  if(num) {
+    html('choices',`<div class="numericwrap"><label for="entry">Answer (${num.unit})</label><input id="entry" type="text" inputmode="decimal" autocomplete="off" spellcheck="false"></div>`);
+  } else if(radio) {
+    html('choices',l.options.map((name,i)=>`<label><input type="radio" name="pid-answer" value="${i}"><span>${name}</span></label>`).join(''));
+  } else html('choices','<p class="note">Use the experiment controls above, then check your settings.</p>');
+  html('qbuttons',`<button class="primary" id="check">${num||radio?'Check answer':'Check settings'}</button><button id="hint">Hint</button><button id="solve">Worked answer</button><button class="ghost" id="retry">Try again</button>`);
+  feedback('');
+  function success(message) {
+    passed.add(l.id);saveValue('passed',[...passed].join(','));progress();
+    putText('checklabel','Quick check · passed');feedback('<b>Correct.</b> '+typeMath(message),true);
+  }
+  onClick('check',()=>{
+    if(num) {
+      const ans=parseNumber($('entry').value);
+      if(!Number.isFinite(ans)){feedback('Enter a number, such as a decimal or a fraction.');return;}
+      if(Math.abs(ans-num.value)>num.tolerance){feedback('<b>Try again.</b> '+typeMath(num.hint));return;}
+      success(num.answer);return;
+    }
+    if(radio) {
+      const input=$('choices').querySelector('input:checked');
+      if(!input){feedback('Choose an answer first.');return;}
+      if(+input.value!==l.right){feedback('<b>Try again.</b> '+l.hint);return;}
+      success(l.solution);return;
+    }
+    if(index===1) {
+      if(Math.abs(view.lag-.10)>.003001){feedback('Move the time intercept closer to 0.10 s. Read the crossing of the fitted line with zero output.');return;}
+      if(Math.abs(view.rate-3.6)>.101){feedback('Check the rise over run. The two readings are 0.040 s apart and differ by 0.144 output units.');return;}
+      success(`Your L = ${fmt(view.lag)} s and R = ${fmt(view.rate)} s⁻¹ match the lecture plot within reading precision.`);return;
+    }
+    if(index===4) {
+      const ratio=study.trial.ratio;
+      if(Math.abs(ratio-1)>.02){feedback(`<b>The peaks are ${ratio<1?'shrinking':'growing'}.</b> ${ratio<1?'Raise':'Lower'} proportional gain until their heights change by at most 2% per cycle.`);return;}
+      success(`At Kₚ = ${fmt(view.gain)}, the successive peak-height ratio is ${fmt(ratio,4)}. This is a useful experimental estimate of Kᵤ.`);return;
+    }
+    if(view.mode!=='refine'){feedback('Choose Refine PID so you can compare the trial with its own 100% baseline.');return;}
+    const [baseline,trial]=study.items.map(o=>o.metrics);
+    if(trial.over>=baseline.over-.01 || trial.drive>=baseline.drive-.01) {
+      feedback('Reduce the gain scale and read both table columns. The trial must lower overshoot and peak drive.');return;
+    }
+    success(`At ${view.scale}%, overshoot falls from ${fmt(baseline.over,1)}% to ${fmt(trial.over,1)}% and peak drive falls from ${fmt(baseline.drive)} to ${fmt(trial.drive)}.`);
+  });
+  onClick('hint',()=>feedback(typeMath(num?num.hint:l.hint)));
+  onClick('solve',()=>feedback('<b>Worked answer.</b> '+typeMath(num?num.answer:l.solution)));
+  onClick('retry',()=>{
+    feedback('');
+    if(num){$('entry').value='';$('entry').focus();}
+    else if(radio){$('choices').querySelectorAll('input').forEach(el=>{el.checked=false;});$('choices').querySelector('input').focus();}
+    else {const focusable=$('controls').querySelector('input:not([hidden]),button');focusable.focus();focusable.scrollIntoView({block:'center'});}
+  });
+  if(num)$('entry').onkeydown=ev=>{if(ev.key==='Enter')$('check').click();};
+}
+const recentViews=new Map();
+function go(first=false) {
+  const loc=lessons.findIndex(l=>l.id===location.hash.slice(1));
+  if(!first && loc<0 && location.hash==='#lesson')return;
+  if(!first) recentViews.set(index,{...view});
+  index=Math.max(0,loc);pause();geometry.clear();
+  menu(false,false);
+  view=recentViews.get(index)??defaults();
+  const l=lessons[index];
+  putText('eyebrow',`Experiment ${String(index+1).padStart(2,'0')} / 08 · ${l.name}`);
+  putText('title',l.title);html('intro',l.intro);html('prompt','<b>Predict</b> '+l.prompt);
+  html('work',l.math.map(([title,body])=>`<div><h3>${title}</h3><p>${body}</p></div>`).join(''));
+  $('math').open=false;
+  putText('source','Based on '+l.source+'.');
+  putText('transfer','');
+  setupControls();refresh(true);checkpoint();progress();
+  const prev=lessons[index-1],next=lessons[index+1];
+  html('navfoot',`<span>${prev?`<a href="#${prev.id}">← ${prev.name}</a>`:''}</span><a class="primary" href="#${next?next.id:lessons[0].id}">${next?'Next · '+next.name+' →':'Return to the start ↺'}</a>`);
+  if(!first)$('title').focus({preventScroll:true});
+  window.scrollTo(0,0);
+}
+onClick('play',play);
+onClick('start',()=>{pause();moveTime(0);});
+onClick('end',()=>{pause();moveTime(1);});
+onClick('jump',()=>{pause();moveTime(study.jump/study.end);});
+$('scrub').oninput=ev=>{pause();moveTime(+ev.target.value/1000);};
+['position','errorPlot'].forEach(id=>onClick(id,ev=>{
+  const gr=geometry.get(id),rect=$(id).getBoundingClientRect(),px=ev.clientX-rect.left;
+  const ratio=Math.min(1,Math.max(0,(px-gr.left)/(gr.right-gr.left)));
+  const t=gr.chart.lo+ratio*(gr.chart.hi-gr.chart.lo);
+  pause();moveTime(t/study.end);
+}));
+
+function theme(value) {
+  document.documentElement.dataset.theme=value;
+  saveValue('theme',value);
+  html('theme', value==='dark'?'☼ <span class="long">Light</span>':'☾ <span class="long">Dark</span>');
+}
+html('links',lessons.map((l,i)=>(l.group?`<div class="group">${l.group}</div>`:'')+`<a id="nav${i}" class="navitem" href="#${l.id}"><i>${String(i+1).padStart(2,'0')}</i>${l.name}</a>`).join(''));
+bind('sidebar','click',e=>{
+  const a=e.target.closest('a'); if(!a)return;
+  menu(false,false);
+  if(a.hash===location.hash){e.preventDefault();window.scrollTo(0,0);$('title').focus({preventScroll:true});}
+});
+document.querySelector('.skip').onclick=e=>{
+  e.preventDefault();$('lesson').focus();$('lesson').scrollIntoView();
+};
+onClick('openMenu',()=>menu(true));onClick('closeMenu',()=>menu(false));onClick('cover',()=>menu(false));
+window.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('sidebar').classList.contains('open'))menu(false);});
+onClick('clear',()=>{
+  if(confirm('Clear your eight check marks in this module?')){
+    passed.clear();saveValue('passed','');progress();checkpoint();
+  }
+});
+onClick('theme',()=>theme(document.documentElement.dataset.theme==='dark'?'light':'dark'));
+onClick('save',()=>{
+  const blob=new Blob([original],{type:'text/html;charset=utf-8'});
+  const url=URL.createObjectURL(blob), link=document.createElement('a');
+  link.href=url; link.download=filename;
+  document.body.appendChild(link); link.click(); link.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),3000);
+});
+window.addEventListener('hashchange',()=>go());
+window.addEventListener('resize',()=>{if(innerWidth>1010 && $('main').inert)menu(false,false);});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();});
+theme(readValue('theme','dark')==='light'?'light':'dark');
+go(true);
+
+
+let widthBefore=0;
+new ResizeObserver(([entry])=>{
+  if(Math.abs(entry.contentRect.width-widthBefore)<1)return;
+  widthBefore=entry.contentRect.width;renderCharts();moveTime(fraction);
+}).observe($('scopes'));
+</script>
+</body>
+</html>

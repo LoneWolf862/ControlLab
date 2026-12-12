@@ -1,0 +1,781 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Move poles, measure a step response, and see how a zero changes the motion. Nine hands-on experiments from ECEN 470, W02-2 and W03-2.">
+<title>Control Lab | Module 04 | Poles, Zeros, and Step Response</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23101719'/%3E%3Cpath d='M12 39h12l8-21 9 30 7-19h5' fill='none' stroke='%237de2c4' stroke-width='5' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+:root{color-scheme:dark;--bg:#101719;--side:#0b1113;--panel:#182225;--sub:#1e2b2f;--plot:#111b1e;--text:#edf5f2;--muted:#b1c4c1;--line:#34474b;--grid:#2a3b3f;--axis:#779290;--a:#7de2c4;--b:#ffc188;--c:#c6b5ff;--d:#95cbff;--bad:#ff9aab;--tint:#1b3832;--on:#0b2921;--rail:242px;--mono:ui-monospace,Consolas,"Liberation Mono",monospace}
+:root[data-theme=light]{color-scheme:light;--bg:#f1f5f4;--side:#e3ede9;--panel:#fff;--sub:#eaf1ef;--plot:#f8fbfa;--text:#132a2b;--muted:#49645f;--line:#c5d5d0;--grid:#dfe9e6;--axis:#738986;--a:#006c53;--b:#99500f;--c:#6743b2;--d:#125f9e;--bad:#a82c47;--tint:#d3f0e6;--on:#fff}
+*{box-sizing:border-box}html{scroll-padding-top:14px}body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.5}button,select,input,summary{font:inherit}button,select,summary,a,input{touch-action:manipulation}button,select,a,summary{cursor:pointer}button,select{color:inherit;background:var(--sub);border:1px solid var(--line);border-radius:8px;padding:8px 13px;font-size:.88rem;line-height:1.38;font-weight:550}button:hover,select:hover,.choices label:hover{border-color:var(--a)}button:disabled{opacity:.5;cursor:default}a{color:var(--a);text-underline-offset:3px}button[aria-pressed=true]{color:var(--a);border-color:var(--a);background:var(--tint)}.primary{background:var(--a);color:var(--on);border-color:transparent;font-weight:660}.primary:hover{filter:brightness(1.09)}.ghost{background:transparent;color:var(--muted)}:focus-visible{outline:3px solid var(--b);outline-offset:3px}h1,h2,h3,p{margin:0}h1,h2,h3{font-weight:640;line-height:1.2}h1{font-size:clamp(1.88rem,3.25vw,2.75rem);letter-spacing:-.046em;line-height:1.15}h2{font-size:1.24rem;letter-spacing:-.024em}h3{font-size:1.02rem}strong,b{font-weight:650}small,.muted{color:var(--muted)}.accent{color:var(--a)}.warn{color:var(--b)}.conf{color:var(--c)}.danger{color:var(--bad)}[hidden]{display:none!important}.skip{position:absolute;top:-100px;background:var(--a);color:var(--on);padding:10px;z-index:50}.skip:focus{top:6px}.row,.between,.tools,.legend,.controls,.railhead,.opts,.action,.qbuttons,.brand,.tiny-row{display:flex;align-items:center;gap:10px}.between,.railhead{justify-content:space-between}.row,.legend,.opts,.action,.qbuttons,.controls,.tiny-row{flex-wrap:wrap}.rail{width:var(--rail);position:fixed;left:0;inset-block:0;background:var(--side);border-right:1px solid var(--line);overflow-y:auto;padding:24px 17px 20px;display:flex;flex-direction:column;z-index:10}.brand{font-size:1.27rem;line-height:1.2;letter-spacing:-.03em;font-weight:600;color:inherit;text-decoration:none}.brand svg{width:40px;height:40px;border:1px solid var(--line);padding:5px;border-radius:11px;color:var(--a)}.over,.group{font-size:.695rem;color:var(--muted);font-weight:630;text-transform:uppercase;letter-spacing:.13em}.brand small{font-size:.59rem;display:block;letter-spacing:.18em;margin-top:5px}.name{font-size:1.02rem;font-weight:600;margin:24px 3px 17px;line-height:1.42}.name .over{display:block;color:var(--a);margin-bottom:6px}
+.progress{color:var(--muted);font-size:.8rem;margin-inline:3px}progress{appearance:none;width:100%;height:5px;display:block;margin:9px 0;border-radius:4px;background:var(--line);overflow:hidden;border:0}progress::-webkit-progress-bar{background:var(--line)}progress::-webkit-progress-value{background:var(--a)}progress::-moz-progress-bar{background:var(--a)}
+.group{margin:18px 0 6px 8px;font-size:.65rem}.navitem{display:flex;gap:10px;padding:9px 8px;align-items:center;text-decoration:none;border-radius:7px;font-size:.867rem;color:var(--muted);line-height:1.25;margin-top:2px}.navitem i{font-style:normal;font: .78rem var(--mono);color:var(--muted)}.navitem[aria-current=page],.navitem:hover{background:var(--sub);color:var(--text)}.navitem[aria-current=page] i,.navitem.done i{color:var(--a)}.navitem.done:after{content:"✓";margin-left:auto;color:var(--a)}.bottom{margin-top:auto;padding:22px 4px 0;font-size:.77rem}.bottom button{border:0;background:none;padding:0;color:var(--muted);font-size:inherit;text-decoration:underline;text-underline-offset:4px}
+#closeMenu,#openMenu,#cover{display:none}.main{margin-left:var(--rail)}.top{border-bottom:1px solid var(--line)}.frame{max-width:1350px;margin:0 auto;padding-inline:clamp(20px,3.05vw,50px)}.top .frame{height:64px}.crumb{color:var(--muted);font-size:.85rem}.crumb b{color:var(--text)}.tools{gap:8px}.tools button{display:inline-flex;gap:7px;align-items:center;padding:7px 11px}.tools svg{width:16px;height:16px}.short{display:none}.topic{padding:24px 0 19px}.topic .over{color:var(--a);margin-bottom:7px}.intro{max-width:840px;font-size:1.025rem;margin-top:9px;color:var(--muted)}.intro b{color:var(--text)}
+.lab,.quiz,details{border:1px solid var(--line);border-radius:14px;background:var(--panel);margin-bottom:18px;overflow:hidden}.lab{box-shadow:0 10px 32px #0000000e}.prompt{background:var(--sub);padding:13px 19px;border-bottom:1px solid var(--line);font-size:.95rem}.prompt b:first-child{color:var(--a);margin-right:7px}.body{padding:16px 18px 17px}.controls{align-items:flex-end;gap:13px 23px;margin-bottom:16px}.tuner{display:block;flex:1 1 185px;min-width:0;font-size:.88rem}.tuner output{color:var(--a);font-family:var(--mono);font-size:.9rem;white-space:nowrap;font-weight:600}input{accent-color:var(--a)}input[type=range]{display:block;width:100%;min-width:0;margin:4px 0 0;height:24px;cursor:pointer}.opts,.action{gap:7px}.opts button,.action button{font-size:.83rem;padding:7px 11px}.action{margin-left:auto;align-self:center}.topline{display:flex;flex-flow:row wrap;align-items:center;gap:8px;padding:0 0 13px}.topline:empty{display:none}
+.figures{display:grid;grid-template-columns:minmax(285px, .83fr) minmax(0,1.62fr);gap:13px}.box{background:var(--plot);border:1px solid var(--line);border-radius:11px;min-width:0;display:flex;flex-direction:column}.boxhead{display:flex;align-items:center;justify-content:space-between;gap:7px;flex-wrap:wrap;padding:13px 15px 3px;font-size:.9rem;font-weight:650;line-height:1.3}.unit{font-size:.77rem;color:var(--muted);font-weight:450}.legend{font-size:.785rem;gap:6px 14px;color:var(--muted);font-weight:500;line-height:1.2}.legend i{display:inline-block;font-style:normal;text-align:center;vertical-align:middle;margin-right:5px;color:var(--key)}.sample{width:20px;border-top:3px solid var(--key);transform:translateY(-1px)}.sample.dash{border-top-style:dashed}.sample.dot{border-top-style:dotted}.sample.band{border-top-width:8px;opacity:.55}.key{font:700 1.1rem var(--mono)}
+.graph{width:100%;display:block;flex:1;height:clamp(230px,18.1vw,290px);min-height:226px;overflow:hidden;user-select:none;font-variant-numeric:tabular-nums}.graph text{font-family:inherit;font-size:12px;fill:var(--muted)}.graph text.label{font-weight:620;paint-order:stroke;stroke:var(--plot);stroke-width:4px;stroke-linejoin:round}.graph[data-drag=yes]{touch-action:none;cursor:crosshair}#chart{touch-action:pan-y;cursor:crosshair}.mapfoot{margin:0 13px 12px;font: .9rem/1.35 var(--mono);text-align:center;min-height:24px;display:flex;align-items:center;justify-content:center;color:var(--a)}.scroll{display:grid;grid-template-columns:auto minmax(40px,1fr) auto;align-items:center;gap:13px;padding:0 13px 10px}.scroll button{min-width:82px;padding:5px 10px;font-size:.82rem}.scroll input{margin:0}.scroll output{font: .8rem var(--mono);color:var(--muted);white-space:nowrap}.scroll output b{color:var(--a)}
+#car{display:block;width:100%;height:59px;margin:4px 0 0}.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(136px,1fr));gap:10px 0;margin-top:15px}.metric{padding:0 14px;border-left:1px solid var(--line);min-width:0}.metric:first-child{padding-left:2px;border-left:0}.metric span{font-size:.79rem;color:var(--muted);display:block}.metric strong{font-size:1.24rem;letter-spacing:-.024em;font-variant-numeric:tabular-nums;font-weight:620;display:block}.metric small{font-size:.77rem;display:block}.caption{margin-top:13px;padding-top:12px;border-top:1px solid var(--line);font-size:.935rem;color:var(--muted)}.caption b,.caption strong{color:var(--text)}.extra:empty{display:none}.extra{margin:14px 0 0}.extra p{font-size:.91rem;margin:8px 0 0}.note{font-size:.86rem;color:var(--muted)}.extra .row{gap:7px 10px}.extra button{font-size:.82rem}.extra .on{color:var(--a)}
+details summary{padding:15px 19px;cursor:pointer;font-weight:590;color:var(--a);font-size:.94rem}details[open] summary{border-bottom:1px solid var(--line)}.explain{padding:16px 20px 18px;display:grid;gap:12px 24px;grid-template-columns:repeat(2,minmax(0,1fr));font-size:.94rem}.explain p{color:var(--muted);margin:6px 0}.explain b{color:var(--text)}.eq{display:block;background:var(--plot);border-radius:7px;line-height:1.6;padding:10px 13px;overflow-wrap:anywhere;margin:9px 0;color:var(--a);font: .96rem/1.6 var(--mono)}.stephead{color:var(--text);font-size:1rem}.quiz{padding:19px}.quiz .over{color:var(--a);margin-bottom:7px}.quiz h2{font-size:1.14rem}.choices{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.choices label{cursor:pointer;background:var(--sub);border:1px solid var(--line);border-radius:8px;display:flex;align-items:center;padding:8px 12px;gap:8px;font-size:.91rem}.choices input{margin:0;flex-shrink:0;width:16px;height:16px}.choices label:has(:checked){background:var(--tint);border-color:var(--a)}.qbuttons{margin-top:15px}.answer,.notice{font-size:.925rem;line-height:1.5;padding:10px 13px;margin-top:13px;background:var(--sub);border-left:3px solid var(--b);border-radius:6px;overflow-wrap:anywhere}.answer.ok,.notice{border-left-color:var(--a);background:var(--tint)}.answer:empty,.notice:empty{display:none}.notice{margin:0 0 15px}.notice button{padding:6px 10px;font-size:.82rem}.notice .opts{margin-top:9px}.navfoot{margin:22px 0}.navfoot a{font-size:.91rem;font-weight:600;text-decoration:none}.navfoot a.primary{padding:10px 15px;border-radius:8px}footer{font-size:.8rem;color:var(--muted);padding:0 0 29px;line-height:1.7}footer p{max-width:800px}
+table{width:100%;font-size:.87rem;border-spacing:0;border-collapse:collapse;font-variant-numeric:tabular-nums}th,td{border-bottom:1px solid var(--line);padding:8px;text-align:right;font-weight:480}th:first-child,td:first-child{text-align:left}thead th{color:var(--muted);font-size:.79rem}tbody tr.selected{background:var(--tint);color:var(--a)}tbody th{font-weight:630}.formula{font-family:var(--mono);overflow-wrap:anywhere}.guide{font-size:.85rem;color:var(--muted)}.guide label{display:flex;gap:6px;align-items:center}.guide input{width:16px;height:16px}.goal{display:grid;gap:10px;grid-template-columns:repeat(3,1fr);margin-top:12px}.goal div{padding:10px 12px;background:var(--sub);border-radius:8px;font-size:.87rem;border-left:3px solid var(--b)}.goal .met{color:var(--a);border-color:var(--a)}.goal b{display:block;font-size:1rem}.sr{position:absolute;left:-9999px;overflow:hidden;height:1px;width:1px}
+@media(max-width:1150px){:root{--rail:217px}.rail{padding-inline:12px}.frame{padding-inline:20px}.figures{grid-template-columns:270px minmax(0,1fr)}.body{padding:15px}.controls{gap:12px}.action button{padding-inline:9px}.navitem{font-size:.83rem}.metric{padding-inline:10px}}
+@media(max-width:1010px){:root{--rail:0px}.rail{visibility:hidden;width:min(85vw,285px);padding:21px;box-shadow:0 0 0 100vmax #0000}.rail.open{visibility:visible}.rail.open+#cover{display:block;position:fixed;inset:0;background:#06100fc4;z-index:9}#openMenu,#closeMenu{display:block}.frame{padding-inline:19px}.top .frame{height:59px}.crumb .long{display:none}.short{display:inline}.navitem{padding:11px}.main{min-width:0}}
+@media(max-width:760px){.figures,.explain{grid-template-columns:minmax(0,1fr)}.frame{padding-inline:14px}.body{padding:13px}.prompt{padding:12px 14px}.topic{padding:19px 1px 15px}.intro{font-size:.96rem}.controls{gap:12px 15px}.tuner{flex:1 1 175px}.action{margin-left:0}.graph{min-height:220px;height:245px}#map{min-height:194px;height:202px}.boxhead{padding:11px 12px 4px}.mapfoot{font-size:.84rem;margin-bottom:7px}.top .tools button{padding:7px 9px}.tools .long{display:none}.crumb{font-size:.8rem}.figures{gap:10px}.metrics{grid-template-columns:repeat(2,1fr);gap:12px}.metric,.metric:first-child{padding:0;border:none}.metric strong{font-size:1.16rem}.scroll{gap:9px;padding-inline:10px}.scroll output{font-size:.77rem}.scroll button{min-width:69px;padding:6px}.goal{grid-template-columns:1fr;gap:6px}.goal div{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;padding:8px 10px}.navfoot{gap:18px}.navfoot a:last-child{text-align:right}.quiz{padding:15px}.explain{padding:14px}.choices{display:grid;grid-template-columns:1fr}table{font-size:.8rem}td,th{padding:7px 4px}thead th{font-size:.76rem}.qbuttons button{font-size:.84rem}.name{margin:18px 3px}.legend{font-size:.75rem}}
+@media(max-width:420px){.frame{padding-inline:10px}.tools{gap:5px}.tools button{font-size:.81rem}.body{padding:11px}.scroll{grid-template-columns:auto 1fr}.scroll output{grid-column:1/-1;text-align:center}.scroll button{min-width:77px}.navfoot a{font-size:.82rem}th,td{padding:6px 3px}.top .frame{gap:6px}.boxhead{gap:5px}.metric span{font-size:.76rem}.extra button{padding:7px 9px}}
+@media print{.rail,.top,.scroll,.navfoot,.action,.qbuttons{display:none!important}.main{margin:0}.frame{padding:0}.lab,.quiz,details{break-inside:avoid}.topic{padding:10px 0}}
+svg.graph{contain:size;flex:1 0 clamp(226px,16.8vw,285px)}
+h1:focus{outline:none}
+@media(max-width:760px){
+ svg.graph{flex:0 0 235px;height:235px}
+ svg#map{flex:0 0 186px;height:186px;min-height:186px}
+ .boxhead{padding-top:10px}.topic .over{letter-spacing:.09em}
+}
+@media(max-width:480px){
+ .tuner{font-size:.84rem}.controls{margin-bottom:12px;gap:8px 12px}
+ .topic{padding-top:14px}.prompt{font-size:.91rem}.tuner input[type=range]{margin-top:0}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#lesson">Skip to experiment</a>
+<aside class="rail" id="sidebar" aria-label="Module navigation">
+ <div class="railhead"><a href="#pole-map" class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M2 18h7l4-11 6 19 4-12h7" stroke="currentColor" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Control <b class="accent">Lab</b><small>ECEN 470</small></span></a><button id="closeMenu" aria-label="Close lessons">✕</button></div>
+ <div class="name"><span class="over">Module 04</span>Poles, Zeros, and<br>Step Response</div>
+ <div class="progress"><div class="between"><span>Checks passed</span><span id="count">0 / 9</span></div><progress id="prog" value="0" max="9" aria-label="Checks passed"></progress></div>
+ <nav id="links" aria-label="Lessons"></nav>
+ <div class="bottom"><p id="localMsg">Progress stays in this browser.</p><button id="clear">Clear progress</button></div>
+</aside>
+<div id="cover"></div>
+<div class="main" id="main">
+<header class="top"><div class="frame between">
+ <div class="tools"><button id="openMenu" aria-controls="sidebar" aria-expanded="false" aria-label="Show lessons">☰ <span class="long">Lessons</span></button><div class="crumb"><b>Module 04</b><span class="long"> &nbsp; / &nbsp; Poles, Zeros, and Step Response</span></div></div>
+ <div class="tools"><button id="theme" title="Switch light or dark theme" aria-label="Switch light or dark theme"></button><button id="save" title="Download a fresh offline copy" aria-label="Download HTML"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2v11m-4-4 4 4 4-4M3 13v4h14v-4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Save HTML</span></button></div>
+</div></header>
+<main class="frame" id="lesson" tabindex="-1">
+ <noscript>Please open this file in a browser with JavaScript enabled to use the interactive plots.</noscript>
+ <section class="topic"><div class="over" id="eyebrow"></div><h1 id="title" tabindex="-1"></h1><p class="intro" id="intro"></p></section>
+ <section class="lab" aria-label="Interactive experiment">
+ <div id="prompt" class="prompt"></div>
+ <div class="body">
+  <div id="controls" class="controls"></div><div id="options" class="topline"></div><div id="prediction" class="notice"></div>
+  <div class="figures">
+   <div class="box"><div class="boxhead"><span id="mapName">Pole map</span><div class="legend" id="mapLegend"></div></div><svg id="map" class="graph" role="img" aria-label="Pole locations in the complex plane"></svg><div class="mapfoot" id="poles"></div></div>
+   <div class="box"><div class="boxhead"><span id="chartName">Unit step</span><div class="legend" id="legend"></div></div>
+    <svg id="car" aria-hidden="true"></svg>
+    <svg id="chart" class="graph" role="img" aria-label="Response over time"></svg>
+    <div class="scroll"><button id="play">▶ Play</button><label class="sr" for="scrub">Move the time cursor</label><input id="scrub" type="range" min="0" max="1000" step="1" value="0"><output id="read"></output></div>
+   </div>
+  </div>
+  <div id="metrics" class="metrics"></div>
+  <div id="extra" class="extra"></div>
+  <div id="caption" class="caption"></div>
+ </div>
+ </section>
+ <details id="math"><summary>Show the math</summary><div class="explain" id="work"></div></details>
+ <section class="quiz" aria-labelledby="question"><div class="over" id="checklabel">Quick check</div><h2 id="question"></h2><div id="choices" class="choices" role="radiogroup" aria-labelledby="question"></div><div class="qbuttons" id="qbuttons"></div><div class="answer" id="answer" role="status"></div></section>
+ <nav class="navfoot between" id="navfoot" aria-label="Previous and next lesson"></nav>
+ <footer><p id="source"></p><p>ECEN 470 · Control Lab M04 · All calculations run offline. Save HTML gives you a clean copy.</p></footer>
+</main>
+</div>
+<script>
+'use strict';
+const original = '<!doctype html>\n'+document.documentElement.outerHTML;
+const filename = 'ControlLab-M04-Poles-Zeros-and-Step-Response.html';
+const $ = id=>document.getElementById(id);
+const put = (id,html)=>{$(id).innerHTML=html};
+const clamp = (x,a,b)=>Math.min(b,Math.max(a,x));
+const fmt = (x,n=2)=>Number.isFinite(x)?(Math.abs(x)<.5*10**(-n)?0:x).toFixed(n).replace('-','−'):'—';
+const val = (x,n=2)=>fmt(x,n).replace(/(\.\d*?[1-9])0+$|\.0+$/,'$1');
+const sec = x=>Number.isFinite(x)?fmt(x,3)+' s':'—';
+const pct = x=>x>0&&x<.005?'&lt;0.01%':fmt(x,2)+'%';
+const safe = (k,d)=>{try{return localStorage.getItem('controlLab.m04.'+k)??d}catch{return d}};
+function remember(k,v){try{localStorage.setItem('controlLab.m04.'+k,v)}catch{$('localMsg').textContent='Progress lasts for this session.'}}
+const pi=Math.PI,{sin,cos,exp,sqrt,hypot,log,abs,max,min}=Math;
+// Base response B to a unit step. q is the half-spacing of two real poles.
+// An additional pole at -p and a zero at signed coordinate Z preserve DC gain.
+function system(a,d,p=0,Z=0,q=0){
+ const w2=a*a+d*d-q*q,w=sqrt(w2),z=a/w;
+ let B,V;
+ if(q>0){
+  B=t=>1-((a+q)*exp((-a+q)*t)-(a-q)*exp((-a-q)*t))/(2*q);
+  V=t=>w2*(exp((-a+q)*t)-exp((-a-q)*t))/(2*q);
+ }else if(d>0){
+  B=t=>1-exp(-a*t)*(cos(d*t)+a/d*sin(d*t));
+  V=t=>w2/d*exp(-a*t)*sin(d*t);
+ }else{
+  B=t=>1-(1+a*t)*exp(-a*t);
+  V=t=>w2*t*exp(-a*t);
+ }
+ let F=B,D=V,DD=t=>w2*(1-B(t))-2*a*V(t);
+ if(p){
+  const A=-w2/((p-a)**2+d*d),C=-1-A,H=(p*A+a*C)/d;
+  F=t=>1+A*exp(-p*t)+exp(-a*t)*(C*cos(d*t)+H*sin(d*t));
+  D=t=>p*(B(t)-F(t));
+  DD=t=>p*(V(t)-D(t));
+ }
+ const f=t=>t<=0?0:Z?F(t)-D(t)/Z:F(t);
+ const v=t=>Z?D(t)-DD(t)/Z:D(t);
+ return {a,d,q,w,w2,z,p,Z,f,v,slow:min(a-q,p||Infinity),poles:[[-a+q,d],[-a-q,-d],...(p?[[-p,0]]:[])]};
+}
+function byDamping(w,z){return system(w*z,w*sqrt(max(0,1-z*z)),0,0,w*sqrt(max(0,z*z-1)))}
+function root(fun,l,r,target=0){
+ const side=fun(l)<target;
+ for(let i=0;i<44;i++){const mid=(l+r)/2;if((fun(mid)<target)===side)l=mid;else r=mid}
+ return (l+r)/2;
+}
+// Bracket each turning point using the derivative. Within each monotone
+// segment, bisection locates every crossing, including narrow excursions.
+function measure(m){
+ const {f,v,d,slow}=m,T=18/slow,N=max(300,Math.ceil(T*d*14/pi));
+ const turns=[0];let t0=T/N/1000,v0=v(t0);
+ for(let i=1;i<=N;i++){
+  const t=T*i/N,vt=v(t);
+  if((v0<0)!==(vt<0)&&abs(v0)+abs(vt)>1e-13)turns.push(root(v,t0,t));
+  v0=vt;t0=t;
+ }
+ turns.push(T);
+ let peak=1,tp=null,low=0,tLow=0,t10=null,t90=null,ts=0,entry=null;
+ for(let i=1;i<turns.length;i++){
+  const l=turns[i-1],r=turns[i],u=f(l),y=f(r);
+  if(y>peak+1e-12){peak=y;tp=r}
+  if(y<low){low=y;tLow=r}
+  if(t10===null&&y>=.1)t10=root(f,l,r,.1);
+  if(t90===null&&y>=.9)t90=root(f,l,r,.9);
+  const limits=y>=u?[.99,1.01]:[1.01,.99];
+  for(const h of limits){
+   if((u<h&&h<=y)||(y<=h&&h<u)){
+    ts=root(f,l,r,h);
+    if(entry===null)entry=ts;
+   }
+  }
+ }
+ return {t10,t90,rise:t90-t10,tp,peak,mp:(peak-1)*100,low,tLow,ts,entry};
+}
+function mode(r,d,repeated=false){
+ const envelope=t=>(repeated?t:1)*exp(r*t);
+ const f=t=>envelope(t)*cos(d*t);
+ return {r,d,a:-r,f,envelope,repeated,poles:d?[[r,d],[r,-d]]:[[r,0]]};
+}
+const course=[system(5,sqrt(75)),system(5,sqrt(75),7),system(5,sqrt(75),7,-10)];
+const trials=course.map(measure);
+const spec={rise:.7,mp:10,ts:2.2};
+const zMin=log(10)/hypot(pi,log(10));
+const lessons=[
+ {id:'pole-map',name:'Move the poles',title:'Can you stop the cart from bouncing?',group:'Read the poles',src:'W02-2, pp. 3–6',start:{a:1,d:3},
+ intro:'A cart gets a new target <b>1 meter</b> away. That sudden command is a <b>step</b>. The two × marks are <b>poles</b>. Their position tells you how the cart will move.',
+ prompt:'Will moving left make the bouncing fade sooner? Drag either × left or choose <b>More decay</b>. Press Play to follow the cart.',
+ q:'A new pair starts at −1 ± 3j. Which move shortens the ringing while keeping the same time between peaks?',answers:['To −2 ± 3j','To −1 ± 5j','To −0.5 ± 3j'],right:0,
+ hint:'Keep the height at 3. A larger distance to the left makes each swing shrink faster.',
+ solution:'At −2 ± 3j, the decay rate doubles. The spacing stays 2π/3 ≈ 2.09 s because the height is still 3.'},
+ {id:'stability',name:'Decay or growth',title:'What happens after a push?',src:'W02-2, pp. 2–4',start:{r:-.6,d:3,repeated:false},
+ intro:'Let go of the cart and watch it move. Zero is the resting position. Start with a <b>simple pole</b>, then repeat it at the same spot. Watch what changes in the free motion.',
+ prompt:'Choose <b>On the axis</b>. Predict the next peak, then choose <b>Repeat poles</b>. Try the same comparison with a real pole.',
+ q:'A single real pole sits at +0.4. What does its free motion do?',answers:['It slowly dies out','It grows without oscillating','It rings at a fixed size'],right:1,
+ hint:'Look at the horizontal coordinate for growth. Look at the height for oscillation.',
+ solution:'The positive real part gives e⁰·⁴ᵗ, a growing term. The pole has zero height, so there is no sine or cosine swing.'},
+ {id:'damping',name:'Frequency & damping',title:'What do the angle and distance tell you?',src:'W02-2, pp. 3–6',start:{w:3,z:.5},
+ intro:'For a ringing pair, the distance from the origin gives the <b>natural frequency</b> ωₙ. The height gives the <b>ringing frequency</b> ω<sub>d</sub>. The <b>damping ratio</b> ζ tells how much of the distance points left.',
+ prompt:'Keep ωₙ fixed. Increase ζ toward 1. Watch the two poles meet on the real axis. What happens to the overshoot?',
+ q:'The poles sit at −3 ± 4j. Which values match the triangle?',answers:['ωₙ = 4, ζ = 0.75','ωₙ = 5, ζ = 0.80','ωₙ = 5, ζ = 0.60'],right:2,
+ hint:'The horizontal leg is 3 and the vertical leg is 4. Use the hypotenuse for ωₙ, then divide the horizontal leg by it.',
+ solution:'ωₙ = √(3² + 4²) = 5 rad/s. The ringing frequency is 4 rad/s. The ratio ζ = 3/5 = 0.60.'},
+ {id:'time-specs',name:'Rise & overshoot',group:'Measure the response',title:'How fast, and how far past the target?',src:'W03-2, pp. 1–3',start:{a:1.5,d:2.6,view:'rise'},
+ intro:'The command jumps from 0 to 1. <b>Rise time</b> is the trip from 10% to 90%. <b>Overshoot</b> is the extra height above 1, as a percent of the final value.',
+ prompt:'Predict which comes first, 90% or the peak. Jump to the <b>10%</b> and <b>90%</b> dots, then choose <b>Peak</b> to measure the extra height.',
+ q:'The output first hits 0.1 at 0.18 s and 0.9 at 0.81 s. Its peak is 1.12. What are the two readings?',answers:['0.81 s and 12%','0.63 s and 12%','0.63 s and 112%'],right:1,
+ hint:'Subtract the two crossing times. Measure only the amount above the final value of 1.',
+ solution:'The rise takes 0.81 − 0.18 = 0.63 s. The extra height is 1.12 − 1 = 0.12, so the overshoot is 12%.'},
+ {id:'settling',name:'The 1% band',title:'When does it stay inside the band?',src:'W03-2, pp. 2–5',start:{k:2.78,zoom:false,env:true},
+ intro:'In the lecture’s feedback loop, gain <b>K</b> changes the ringing. With a final value of 1, the output has settled when it stays between <b>0.99 and 1.01</b> for good.',
+ prompt:'Is the first trip through the band enough? Choose <b>Zoom to 1%</b>. Compare the last crossing with the dashed envelope and the 4.6 s estimate.',
+ q:'A response enters the band at 1.6 s, exits at 1.7 s, and re-enters at 3.8 s for good. The estimate is 4.6 s. What is its measured settling time?',answers:['1.6 s','3.8 s','4.6 s'],right:1,
+ hint:'Look for the last crossing after which the output never leaves 0.99–1.01.',
+ solution:'The measured settling time is 3.8 s. The first entry was temporary. The 4.6 s value estimates how long decay takes.'},
+ {id:'zeros',name:'Add a zero',group:'Change the system',title:'Can a positive step send the cart backward?',src:'W03-2, pp. 6–8',start:{distance:2,side:1,revealed:false,pick:-1},
+ intro:'A <b>zero</b> is a root of the numerator. It changes how the same pole motions combine. The open circle marks the proposed zero. Both systems finish at 1.',
+ prompt:'Keep the × marks fixed. Predict which way the cart starts, then reveal the solid line. Switch the zero to the other side and try again.',
+ q:'The cart dips below zero before it heads toward +1. Both poles are still on the left. Which change explains the dip here?',answers:['A right-half-plane zero','A left-half-plane zero','An unstable pole'],right:0,
+ hint:'Compare the very start of the two solid traces when you switch the zero from left to right.',
+ solution:'A right-half-plane zero subtracts a multiple of the original slope. That makes the initial slope negative even though the poles still decay.'},
+ {id:'extra-pole',name:'Add a pole',title:'What does a slower stage cost?',src:'W03-2, pp. 7–8',start:{p:1.5,revealed:false,pick:-1},
+ intro:'Imagine adding a motor stage that takes time to respond. Its <b>extra pole</b> sits on the real axis. The original pair and the final target stay fixed.',
+ prompt:'Will the new stage reach 90% sooner or later? Predict first, then compare the curves. Move the extra × farther left to make the stage faster.',
+ q:'The original poles are −2 ± 3j. Which extra pole contributes the longest time constant?',answers:['−12','−4','−0.5'],right:2,
+ hint:'Compute 1/p for a real pole at −p. The pole closest to zero fades most slowly.',
+ solution:'The extra pole at −0.5 has a 2 s time constant. At −4 it is 0.25 s, and at −12 it is about 0.083 s.'},
+ {id:'lecture-practice',name:'Three systems',title:'Which change wins when you add both?',src:'W03-2, p. 9',start:{which:0},
+ intro:'Rebuild the final lecture problem. <b>G₁</b> has a pole pair. <b>G₂</b> adds a pole at −7. <b>G₃</b> keeps that pole and adds a zero at −10.',
+ prompt:'Start with G₁. Predict the rise time ranking. Select <b>G₂</b>, then <b>G₃</b> to add their traces. Watch how much of the delay the zero recovers.',
+ q:'Rank the rise times from shortest to longest for this example.',answers:['G₃, G₂, G₁','G₁, G₃, G₂','G₁, G₂, G₃'],right:1,
+ hint:'Select G₃ to reveal all three rows. Compare the 10–90% intervals in the rise column.',
+ solution:'G₁ rises fastest. Adding the −7 pole slows G₂. The −10 zero restores part of the lost speed, so G₃ lies between the other two.'},
+ {id:'challenge',name:'Tune a response',group:'Design challenge',title:'Can one pair meet all three limits?',src:'W03-2, pp. 1–4 · Additional design exercise',start:{a:1,d:4,region:true},
+ intro:'Tune a cart for <b>at most 10% overshoot</b>, a <b>rise of 0.70 s or less</b> and <b>1% settling within 2.20 s</b>. Use the shaded region as a starting point.',
+ prompt:'Try moving left first. If you need a quicker rise, increase the height a little. Does every point in the estimated region pass the measured tests?',
+ q:'Test your design using the three measured values.'}
+];
+let idx=0,s={},m,h,base,bh,series,xmin=0,xmax=8,chartBox,mapBox,pinned=null,playing=false,frame=0,ratio=0,navMove=false;
+let passed=new Set(safe('checks','').split(',').filter(key=>lessons.some(l=>l.id===key)));
+const colors={a:'var(--a)',b:'var(--b)',c:'var(--c)',d:'var(--d)',bad:'var(--bad)',text:'var(--text)',muted:'var(--muted)',axis:'var(--axis)',grid:'var(--grid)',plot:'var(--plot)'};
+const color=k=>colors[k]||k;
+function compute(){
+ base=bh=null;
+ switch(idx){
+  case 1:m=mode(s.r,s.d,s.repeated);break;
+  case 2:m=byDamping(s.w,s.z);break;
+  case 4:m=system(1,sqrt(s.k-1));break;
+  case 5:case 6:
+   base=system(1,idx===5&&s.from03?sqrt(3):3);bh=measure(base);
+   m=idx===5?system(1,base.d,0,s.side*s.distance):system(1,3,s.p);break;
+  case 7:m=course[s.which];break;
+  default:m=system(s.a,s.d);
+ }
+ h=idx===1?null:idx===7?trials[s.which]:measure(m);
+ xmin=0;xmax=8;
+ series=[{model:m,title:idx===1?'Free motion':idx===7?'G₁':idx===5?'With zero':idx===6?'With pole':'Output',key:'a',style:''}];
+ if(idx===0&&pinned)series.push({model:pinned,title:'Saved curve',key:'c',style:'dash'});
+ if(idx===1){
+  xmax=5;
+  if(s.repeated){
+   series[0].title='Repeated-pole term';
+   series.push({model:mode(s.r,s.d),title:'Simple-pole term',key:'b',style:'dash'});
+  }
+ }
+ if(idx===2)xmax=max(5,Math.ceil(7/m.w),Math.ceil(h.ts*1.08));
+ if(idx===3)xmax=Math.ceil(max(h.tp*1.45,h.t90*1.65)*4)/4;
+ if(idx===4){xmin=s.zoom ? 0.5 : 0;xmax=6.5}
+ if(base){
+  if(!s.revealed)series=[];
+  series.push({model:base,title:'Original',key:'b',style:'dash'});
+  xmax=idx===6&&s.revealed?max(8,Math.ceil(h.ts+.5)):8;
+ }
+ if(idx===7){
+  series=course.slice(0,s.which+1).map((model,i)=>({model,title:['G₁','G₂','G₃'][i],key:i===s.which?'a':i===0?'b':'c',style:i===s.which?'':i===0?'dash':'dot'}));xmax=1.4;
+ }
+ if(idx===8)xmax=5;
+}
+function line(x1,y1,x2,y2,k='grid',width=1,dash='',extra=''){
+ return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${color(k)}" stroke-width="${width}" ${dash?`stroke-dasharray="${dash}"`:''} ${extra}/>`;
+}
+function txt(x,y,t,k='muted',anchor='middle',cls=''){
+ return `<text x="${x}" y="${y}" text-anchor="${anchor}" class="${cls}" style="fill:${color(k)}">${t}</text>`;
+}
+function circle(x,y,r,k='a',fill='plot',sw=2){
+ return `<circle cx="${x}" cy="${y}" r="${r}" stroke="${color(k)}" fill="${color(fill)}" stroke-width="${sw}"/>`;
+}
+function rect(x,y,w,h,k,opacity=1,r=0){return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${color(k)}" opacity="${opacity}"/>`}
+function key(label,k,shape=''){return `<span><i aria-hidden="true" style="--key:${color(k)}" class="sample ${shape}"></i>${label}</span>`}
+function marker(label,k,symbol){return `<span><i aria-hidden="true" style="--key:${color(k)}" class="key">${symbol}</i>${label}</span>`}
+function poly(fn,box,k,stroke=2.6,dash='',count=550,opacity=1){
+ const {X,Y,x0,x1}=box;let d='';
+ for(let i=0;i<=count;i++){
+  const t=x0+(x1-x0)*i/count;
+  d+=(i?'L':'M')+X(t).toFixed(2)+' '+Y(fn(t)).toFixed(2);
+ }
+ return `<path d="${d}" stroke="${color(k)}" stroke-width="${stroke}" opacity="${opacity}" fill="none" stroke-linejoin="round" stroke-linecap="round" ${dash?`stroke-dasharray="${dash}"`:''}/>`;
+}
+function graphBox(id,x0,x1,y0,y1,l,r,t,b){
+ const node=$(id),W=node.clientWidth||300,H=node.clientHeight||240;
+ node.setAttribute('viewBox',`0 0 ${W} ${H}`);
+ const w=W-l-r,h=H-t-b, X=x=>l+(x-x0)/(x1-x0)*w,Y=y=>t+(y1-y)/(y1-y0)*h;
+ return {W,H,l,t,w,h,X,Y,x0,x1,y0,y1,end:W-r,btm:H-b};
+}
+function steps(lo,hi,n){
+ const raw=(hi-lo)/n,u=10**Math.floor(Math.log10(raw));
+ return [1,2,2.5,5,10].find(a=>a*u>=raw-1e-10)*u;
+}
+function ticks(lo,hi,step){
+ const out=[];for(let j=Math.ceil(lo/step-1e-7);j<=Math.floor(hi/step+1e-7);j++)out.push(j*step);
+ return out;
+}
+function poleLabel(m){
+ if(idx===1)return `${val(m.r)}${m.d?' ± '+val(m.d)+'j':''}${m.repeated?' (each ×2)':''}`;
+ return m.d>0?`−${val(m.a)} ± ${val(m.d)}j`:m.q>0?`${val(-m.a+m.q)}, ${val(-m.a-m.q)}`:`−${val(m.a)} (double)`;
+}
+function drawMap(){
+ const node=$('map'),W=node.clientWidth||300,H=node.clientHeight||240;
+ let x0=-4.35,x1=.85,ylim=7.4;
+ if(idx===1){x0=-1.45;x1=1.45;ylim=6.2}
+ if(idx===2){
+  const mult=(W-52)/(H-52);
+  ylim=max(4.2,1.18*m.w,(m.a+m.q+.3)/max(.65,mult*1.5));x0=-1.58*ylim*mult;x1=.42*ylim*mult;
+ }
+ if(idx===4){x0=-2.6;x1=.75;ylim=3.3}
+ if(idx===5){x0=-13.5;x1=13.5;ylim=4.3}
+ if(idx===6){x0=-13.5;x1=1.5;ylim=4.3}
+ if(idx===7){x0=-12.5;x1=2.5;ylim=11}
+ const box=mapBox=graphBox('map',x0,x1,-ylim,ylim,34,18,23,29);
+ const {X,Y,l,t,w,h,end,btm}=box;
+ let g=rect(l,t,X(0)-l,h,'a',.035)+rect(X(0),t,end-X(0),h,'bad',.055);
+ const xt=steps(x0,x1,max(3,w/37)),yt=steps(-ylim,ylim,max(4,h/32));
+ for(const x of ticks(x0,x1,xt)){
+  g+=line(X(x),t,X(x),btm,x?'grid':'axis',x?1:1.4)+txt(X(x),btm+15,val(x));
+ }
+ for(const y of ticks(-ylim,ylim,yt)){
+  g+=line(l,Y(y),end,Y(y),y?'grid':'axis',y?1:1.4)+txt(l-7,Y(y)+4,val(y),'muted','end');
+ }
+ g+=txt(l,14,'Im (rad/s)','muted','start')+txt(end,H-2,'Re (s⁻¹)','muted','end');
+ if(idx===1){
+  g+=txt(X(-.72),t+14,'Decays','a','middle','label')+txt(X(.72),t+14,'Grows','bad','middle','label');
+ }
+ if(idx===8&&s.region){
+  const points=[],lim=4.6/spec.ts;
+  for(let j=0;j<=65;j++){
+   const a=lim+(3.8-lim)*j/65,lo=max(.4,sqrt(max(0,(1.8/spec.rise)**2-a*a))),hi=min(6.5,a*pi/log(10));
+   points.push([a,lo,hi]);
+  }
+  for(const sign of [1,-1]){
+   const corners=points.map(([a,lo])=>[X(-a),Y(sign*lo)]).concat([...points].reverse().map(([a,lo,hi])=>[X(-a),Y(sign*hi)]));
+   g+=`<polygon points="${corners.map(p=>p.join(',')).join(' ')}" fill="var(--a)" fill-opacity=".21" stroke="var(--a)" stroke-opacity=".65" stroke-dasharray="4 3"/>`;
+  }
+ }
+ if([0,2,3,4,8].includes(idx)&&m.d>0){
+  const px=X(-m.a),py=Y(m.d),ox=X(0),oy=Y(0);
+  g+=line(px,py,px,Y(-m.d),'c',1.6,'4 4')+line(ox,oy,px,oy,'b',2.2);
+  if(idx===2){
+   const radius=m.w*h/(2*ylim);
+   g+=`<path d="M${ox} ${oy-radius} A${radius} ${radius} 0 0 0 ${ox} ${oy+radius}" fill="none" stroke="var(--axis)" stroke-dasharray="4 4"/>`;
+   g+=line(ox,oy,px,py,'a',2);
+   if(m.z>.18&&m.z<.92&&radius>35)g+=txt((ox+px)/2+12,(oy+py)/2-5,'ωₙ','a','middle','label');
+   if(radius>36&&m.z<.98){
+    const rr=min(23,radius*.45),theta=Math.acos(m.z);
+    g+='<path d="M'+(ox-rr)+' '+oy+' A'+rr+' '+rr+' 0 0 1 '+(ox-rr*cos(theta))+' '+(oy-rr*sin(theta))+'" fill="none" stroke="var(--b)" stroke-width="1.7"/>';
+   }
+  }
+  if(abs(ox-px)>27)g+=txt((px+ox)/2,oy+16,'σ','b','middle','label');
+  if(oy-py>30)g+=txt(px-10,(py+oy)/2+3,'ωd','c','end','label');
+ }
+ const cross=(x,y,k,r=6)=>line(x-r,y-r,x+r,y+r,k,3,'','stroke-linecap="round"')+line(x-r,y+r,x+r,y-r,k,3,'','stroke-linecap="round"');
+ const draggable=[0,1,3,5,6,8].includes(idx);
+ const extra=m.p||0;
+ m.poles.forEach(([x,y],i)=>{
+  if(i===1&&!m.d&&!m.q)return;
+  const k=i===2?'c':idx===1&&x>0?'bad':'a';
+  if(draggable&&(idx<5||idx===8||i===2))g+=circle(X(x),Y(y),12,k,k,0).replace('/>',' opacity=".14"/>');
+  g+=cross(X(x),Y(y),k);
+  if(idx===1&&m.repeated)g+=circle(X(x),Y(y),10,k,'none',1.4);
+ });
+ if(idx===2&&!m.d&&!m.q)g+=circle(X(-m.a),Y(0),12,'a','none',1.3)+txt(X(-m.a),Y(0)-19,'double','a','middle','label');
+ if(m.Z)g+=circle(X(m.Z),Y(0),8,'c','plot',3);
+ node.dataset.drag=draggable?'yes':'no';
+ node.innerHTML=g;
+ const label=poleLabel(m)+(extra?` · pole −${val(extra)}`:'')+(m.Z?` · zero ${m.Z>0?'+':''}${val(m.Z)}`:'');
+ $('poles').textContent=label;
+ $('mapName').textContent=idx===1?'Mode map':m.Z?'Poles & zero':'Pole map';
+ put('mapLegend',marker(idx===1&&m.repeated?'Double pole':'Pole',idx===1&&m.r>0?'bad':'a','×')+(extra?marker('Added','c','×'):'')+(m.Z?marker('Zero','c','○'):''));
+ node.setAttribute('aria-label',`Real part horizontal, imaginary part vertical. ${label}. `+(draggable?'Use the sliders above to move the markers.':''));
+}
+function arrow(x1,y1,x2,y2,k){
+ const a=Math.atan2(y2-y1,x2-x1),r=min(5,hypot(y2-y1,x2-x1)/3);
+ let o=line(x1,y1,x2,y2,k,1.8);
+ for(const sign of [-1,1]){
+  const dx=r*cos(a+sign*.55),dy=r*sin(a+sign*.55);
+  o+=line(x1,y1,x1+dx,y1+dy,k,1.7)+line(x2,y2,x2-dx,y2-dy,k,1.7);
+ }return o;
+}
+function chartLimits(){
+ if(idx===1){
+  const peakTime=m.repeated&&m.r<0?min(xmax,-1/m.r):xmax;
+  const amp=max(1,m.envelope(peakTime),exp(m.r*xmax));
+  return [-1.14*amp,1.14*amp];
+ }
+ if(idx===4&&s.zoom)return [.957,1.043];
+ if(idx===4)return [-.08,1.52];
+ if(idx===7)return [-.06,1.3];
+ if(idx===5&&s.revealed)return [min(-.12,h.low*1.18-.03),max(1.58,h.peak*1.14)];
+ if(idx===0)return [-.08,max(1.65,1.1*(pinned?max(h.peak,measure(pinned).peak):h.peak))];
+ if(idx===3)return [-.05,max(1.43,h.peak*1.18)];
+ return [-.08,max(1.55,(base?bh.peak:h.peak)*1.13)];
+}
+function drawChart(){
+ const [lo,hi]=chartLimits(),zoom=idx===4&&s.zoom;
+ const box=chartBox=graphBox('chart',xmin,xmax,lo,hi,zoom?43:37,17,14,34);
+ const {W,H,X,Y,x0,x1,y0,y1,l,t,end,btm,w,h:height}=box;
+ let g=`<defs><clipPath id="plotArea"><rect x="${l}" y="${t}" width="${w}" height="${height}"/></clipPath></defs>`;
+ const yt=zoom ? 0.01 : steps(y0,y1,max(4,height/28)),xt=steps(xmin,xmax,max(3,w/58));
+ for(const x of ticks(xmin,xmax,xt)){
+  g+=line(X(x),t,X(x),btm,'grid')+txt(X(x),btm+16,val(x,3));
+ }
+ for(const y of ticks(y0,y1,yt)){
+  g+=line(l,Y(y),end,Y(y),abs(y)<1e-9?'axis':'grid')+txt(l-7,Y(y)+4,zoom?fmt(y):val(y),'muted','end');
+ }
+ g+=txt(end,H-2,'Time (s)','muted','end');
+ const legend=series.map(c=>key(c.title,c.key,c.style));
+ g+='<g clip-path="url(#plotArea)">';
+ if(idx!==1){
+  if(idx===4||idx===8){
+   g+=rect(l,Y(1.01),w,Y(.99)-Y(1.01),'d',.2);
+   for(const y of [.99,1.01])g+=line(l,Y(y),end,Y(y),'d',1.1,'4 3');
+   legend.push(key('±1%','d','band'));
+  }
+  g+=line(l,Y(1),end,Y(1),'muted',1.35,'5 5');
+  if(idx!==4&&idx!==8)legend.push(key('Target 1','muted','dash'));
+ }
+ if(idx===4&&s.env){
+  for(const sign of [-1,1])g+=poly(t=>1+sign*m.w/m.d*exp(-t),box,'c',1.7,'6 5');
+  legend.push(key('Envelope','c','dash'));
+ }
+ if(idx===1&&m.d>0){
+  for(const sign of [-1,1])g+=poly(t=>sign*m.envelope(t),box,'c',1.4,'5 5');
+  legend.push(key('Envelope','c','dash'));
+ }
+ if(idx===3&&s.view==='rise')g+=rect(X(h.t10),t,X(h.t90)-X(h.t10),height,'c',.10);
+ for(const item of series.slice().reverse())g+=poly(item.model.f,box,item.key,item.style?2.1:2.8,item.style==='dash'?'8 6':item.style==='dot'?'2 5':'',max(530,Math.ceil(xmax*m.d*15)));
+ if(idx===3){
+  if(s.view==='rise'){
+   for(const [tt,yy] of [[h.t10,.1],[h.t90,.9]]){
+    const x=X(tt),y=Y(yy);
+    g+=line(l,y,x,y,'c',1.4,'4 3')+line(x,y,x,btm,'c',1.4,'4 3');
+   }
+  }else g+=line(X(h.tp),Y(h.peak),X(h.tp),btm,'b',1.3,'5 4');
+ }
+ if(idx===4||idx===8){
+  if(idx===4)g+=line(X(4.6),t,X(4.6),btm,'b',1.7,'5 4');
+  if(h.ts<=xmax)g+=line(X(h.ts),t,X(h.ts),btm,'a',1.4,'4 5');
+ }
+ g+=`<g id="cursor"></g></g>`;
+ if(idx===3){
+  if(s.view==='rise'){
+   for(const [tt,yy] of [[h.t10,.1],[h.t90,.9]])g+=circle(X(tt),Y(yy),4,'c')+txt(X(tt)+9,Y(yy)+2,yy===.1?'10%':'90%','c','start','label');
+   g+=arrow(X(h.t10),t+18,X(h.t90),t+18,'c')+txt(X(h.t10),t+10,'Rise','c','start','label');
+  }else{
+   const x=X(h.tp),y=Y(h.peak);
+   g+=arrow(x,Y(1),x,y,'b')+circle(x,y,4,'b')+txt(clamp(x,l+48,end-48),y-10,'+'+fmt(h.mp,1)+'%','b','middle','label');
+  }
+ }
+ if(idx===4||idx===8){
+  if(idx===4)g+=txt(X(4.6),btm-10,'4.6 s','b','middle','label');
+  if(h.ts<=xmax)g+=circle(X(h.ts),Y(m.f(h.ts)),4,'a')+txt(clamp(X(h.ts),l+41,end-41),t+9,fmt(h.ts)+' s','a','middle','label');
+ }
+ if(idx===5&&s.revealed&&m.Z>0)g+=circle(X(h.tLow),Y(h.low),4,'c')+txt(X(h.tLow)+10,Y(h.low)-2,'Reverse','c','start','label');
+ put('chart',g);put('legend',legend.join(''));
+ $('chartName').textContent=idx===1?'Free motion · displacement':idx===0||idx===5?'Step response · position (m)':zoom?'Output · near 1':'Unit step · output';
+ $('chart').setAttribute('aria-label',`Time ${val(xmin)} to ${val(xmax)} seconds. `+(idx===1?'Free motion '+(m.r<0?'eventually decays':m.r>0||m.repeated?'grows':'persists'):series.map(c=>{const u=c.model===m?h:measure(c.model);return `${c.title} rises in ${sec(u.rise)} and settles in ${sec(u.ts)}.`}).join(' ')));
+
+ cursorAt(ratio);
+}
+function cart(y){
+ const W=$('car').clientWidth||300,V=idx===5&&s.revealed?h:{low:0,peak:max(1.8,h?.peak||0)},left=min(0,V.low),right=max(1.63,V.peak);
+ const pos=x=>27+(W-54)*(x-left)/(right-left),x=pos(y),goal=pos(1),start=pos(0);
+ let g=line(12,42,W-12,42,'axis',1.6)+line(12,47,W-12,47,'grid',1.5)+line(start,19,start,48,'axis',1.4,'3 3')+line(goal,11,goal,52,'b',1.6,'3 3')+txt(goal-7,13,'1 m','b','end','label')+txt(start,15,'0','muted');
+ for(let i=16;i<W-12;i+=13)g+=line(i,47,i-4,52,'grid',1.4);
+ g+=`<path d="M${goal} 5v13l15-6.5Z" fill="var(--b)"/>`;
+ g+=rect(x-18,20,36,15,'a',1,4)+rect(x-12,23,8,3,'plot',.45,1)+rect(x-2,23,13,3,'plot',.45,1);
+ for(const i of [-10,10])g+=circle(x+i,37,4.7,'a','plot',2.2);
+ $('car').setAttribute('viewBox',`0 0 ${W} 59`);put('car',g);
+}
+function cursorAt(r){
+ ratio=clamp(r,0,1);
+ const tt=xmin+ratio*(xmax-xmin),{X,Y,t,btm,y0,y1}=chartBox,x=X(tt),y=series[0].model.f(tt);
+ let g=line(x,t,x,btm,'text',1.1,'3 4','opacity=".72"');
+ for(const c of series){
+  const v=c.model.f(tt);g+=circle(x,Y(v),4.3,'plot',c.key,1.6);
+ }
+ put('cursor',g);
+ $('scrub').value=Math.round(ratio*1000);
+ $('scrub').setAttribute('aria-valuetext',`${fmt(tt,3)} seconds, value ${fmt(y,3)}`);
+ put('read',`${fmt(tt,3)} s &nbsp; <b>${idx===1?'x':'y'} = ${fmt(y,3)}</b>`);
+ if(!$('car').hasAttribute('hidden'))cart(y);
+}
+function pause(){
+ playing=false;cancelAnimationFrame(frame);$('play').textContent='▶ Play';
+}
+function play(){
+ if(playing){pause();return}
+ if(ratio>.999)ratio=0;
+ const from=performance.now(),start=ratio;
+ playing=true;$('play').textContent='Ⅱ Pause';
+ function tick(now){
+  cursorAt(start+(now-from)/(1000*clamp(xmax-xmin,4,14)));
+  if(ratio>=1)pause();else if(playing)frame=requestAnimationFrame(tick);
+ }
+ frame=requestAnimationFrame(tick);
+}
+function pointer(id,fn){
+ const node=$(id);let active=null;
+ const get=e=>{const b=node.getBoundingClientRect();fn(e.clientX-b.left,e.clientY-b.top)};
+ node.addEventListener('pointerdown',e=>{
+  if(!e.isPrimary||e.button!==0||node.dataset.drag==='no')return;
+  if(e.pointerType==='mouse')e.preventDefault();
+  active=e.pointerId;node.setPointerCapture(active);pause();get(e);
+ });
+ node.addEventListener('pointermove',e=>{if(e.pointerId===active)get(e)});
+ node.addEventListener('lostpointercapture',()=>{active=null});
+}
+pointer('chart',x=>cursorAt((x-chartBox.l)/chartBox.w));
+pointer('map',(x,y)=>{
+ const b=mapBox,real=b.x0+(x-b.l)*(b.x1-b.x0)/b.w,imag=abs(b.y1-(y-b.t)*(b.y1-b.y0)/b.h);
+ const set=(key,value)=>{const el=$('in-'+key);el.value=value;s[key]=+el.value};
+ if([0,3,8].includes(idx)){set('a',-real);set('d',imag)}
+ if(idx===1){set('r',real);set('d',imag)}
+ if(idx===5){set('distance',abs(real));const sign=real<0?-1:1;if(sign!==s.side){s.side=sign;s.revealed=false;s.pick=-1;prediction()}}
+ if(idx===6)set('p',-real);
+ changed();
+});
+function metric(label,y,tip='',k='text'){
+ return `<div class="metric"><span>${label}</span><strong style="color:${color(k)}">${y}</strong>${tip?`<small>${tip}</small>`:''}</div>`;
+}
+function block(title,body){return `<div><h3 class="stephead">${title}</h3>${body}</div>`}
+function eq(t){return `<div class="eq">${t}</div>`}
+function comparison(names,stats,chosen){
+ return `<table><thead><tr><th scope="col">Curve</th><th scope="col">Rise</th><th scope="col">Overshoot</th><th scope="col">1% settle</th></tr></thead><tbody>${stats.map((u,i)=>`<tr class="${i===chosen?'selected':''}"><th scope="row">${names[i]}</th><td>${sec(u.rise)}</td><td>${pct(u.mp)}</td><td>${sec(u.ts)}</td></tr>`).join('')}</tbody></table>`;
+}
+function goalTests(){
+ return [{label:'Rise ≤ 0.70 s',pass:h.rise<=spec.rise,v:h.rise>spec.rise&&h.rise<spec.rise+.0005?fmt(h.rise,4)+' s':sec(h.rise)},
+ {label:'Overshoot ≤ 10%',pass:h.mp<=spec.mp,v:pct(h.mp)},
+ {label:'1% settling ≤ 2.20 s',pass:h.ts<=spec.ts,v:h.ts>spec.ts&&h.ts<spec.ts+.0005?fmt(h.ts,4)+' s':sec(h.ts)}];
+}
+function explain(){
+ let row='',caption='',more='',math='',summary='Show the math';
+ const {a,d,w,w2,z,q,p,Z}=m;
+ const step=`T(s) = ${val(w2,3)} / (s² + ${val(2*a,3)}s + ${val(w2,3)})`;
+ if(idx===0){
+  row=metric('Decay rate · σ',val(a)+' s⁻¹','Distance to the left','b')+metric('Ringing · ωd',val(d)+' rad/s','Height above zero','c')+metric('Peak spacing',sec(2*pi/d),'One full cycle')+metric('Overshoot',pct(h.mp),'Above the target','a');
+  caption=`Read <b>${poleLabel(m)}</b> as ${val(a)} left and ${val(d)} up or down. Each ${fmt(1/a)} s, the swing envelope shrinks to <b>37%</b> of its previous size. ${pinned?`The dashed curve keeps your earlier poles at <b>${poleLabel(pinned)}</b>.`:'Choose <b>Pin curve</b>, then change the height to compare peak spacing.'}`;
+  summary='Show the math · four steps from poles to motion';
+  math=block('1 · Include the input',`<p>The cart starts at rest. A unit step has R(s) = 1/s. Multiply it by the transfer function to get the output.</p>${eq(step+'<br>Y(s) = T(s) / s')}`)+
+   block('2 · Factor the denominator',`<p>Write the quadratic as a square plus the ringing frequency squared. Its roots are the two × marks. The step contributes the extra pole at zero.</p>${eq(`Q(s) = (s + ${val(a)})² + ${val(d)}²<br>Cart poles = ${poleLabel(m)}`)}`)+
+   block('3 · Split into partial fractions',`<p>Give the step pole its own fraction. Use a linear numerator for the quadratic. Multiply back by sQ(s) and match powers of s.</p>${eq(`Y(s) = A/s + (Bs + C)/Q(s)<br>A = 1, B = −1, C = −${val(2*a,3)}`)}<p>Write the second numerator as −(s + σ) − σ. The two pieces match a cosine and a sine.</p>`)+
+   block('4 · Transform each piece back',`<p>1/s gives the final height of 1. The pair adds the fading swing you see on the plot.</p>${eq(`y(t) = 1 − e<sup>−${val(a)}t</sup>[cos(${val(d)}t) + ${val(a/d,3)} sin(${val(d)}t)]`)}<p>Check both ends. The terms cancel at t = 0. As time passes the exponential dies away and the cart reaches 1 m.</p>`);
+ }else if(idx===1){
+  const r=s.r,repeat=m.repeated;
+  const regime=r<0?'Decays':r>0||repeat?'Grows':'Persists';
+  row=metric('Real part',val(r)+' s⁻¹','Sets exponential decay or growth')+metric('Frequency',val(d)+' rad/s',d?'Oscillatory mode':'Real pole')+
+   metric('Long-run motion',regime,r===0?'On the axis':r<0?'Left half-plane':'Right half-plane',regime==='Grows'?'bad':r<0?'a':'b')+
+   metric('Envelope at 5 s',fmt(m.envelope(5)),repeat?'t × exponential':'Exponential');
+  caption=repeat?(r<0?'The repeated-pole term starts at zero. It can grow at first. The negative real part eventually makes it die away.':r===0?'The simple mode stays bounded. The repeated-pole term grows in proportion to time. Both have the same pole locations.':'Both terms grow. Repeating the pole adds a factor of time to the solid curve.'):(r<0?'The free motion dies away. Move the poles nearer the axis to slow the decay.':r>0?'A positive real part makes the motion grow.':'A simple pole on the axis can sustain motion. Choose Repeat poles and watch what happens to its size.');
+  const wave=d?` cos(${val(d)}t)`:'';
+  math=block('Read a pole as a time signal',`<p>A simple real pole r gives e<sup>rt</sup>. A complex pair adds oscillation at its height ωd. Here we show its cosine component.</p>${eq(`Simple term = e<sup>${val(r)}t</sup>${wave}<br>Repeated term = t e<sup>${val(r)}t</sup>${wave}`)}<p>When a pole occurs twice, the full response can include both terms. Their weights depend on the input and starting state.</p>`)+
+   block('See why the extra t appears',`<p>Two different real poles give a sum of exponentials. For an impulse into 2/[(s + 1)(s + 2)], the two fractions give the two time terms below.</p>${eq('2/(s + 1) − 2/(s + 2) → 2e<sup>−t</sup> − 2e<sup>−2t</sup>')}<p>A repeated factor has its own transform pair. A double pole at zero gives a ramp. A repeated complex pair can add a swinging term with a growing or shrinking envelope.</p>${eq('1/(s − r)² → t e<sup>rt</sup>')}`);
+ }else if(idx===2){
+  const kind=z<1?'Underdamped':z>1?'Overdamped':'Critical';
+  row=metric('Pole pattern',kind,z<1?'Complex pair':z>1?'Two distinct real poles':'Repeated real pole','a')+metric('Ringing · ωd',d?fmt(d)+' rad/s':'None',d?'Height of upper pole':'No imaginary part','c')+metric('Overshoot',pct(h.mp),'Above 1')+metric('1% settling',sec(h.ts),'Stays near 1');
+  caption=z<1?`The upper pole is <b>${fmt(Math.acos(z)*180/pi,1)}°</b> above the negative real axis. The cosine of this angle gives <b>ζ = ${fmt(z)}</b>. Increase ζ to shrink the swings. ${z===.1&&w===2?'The long tail matches the W02-2 example.':''}`:z===1?'The two poles meet at <b>−'+val(w)+'</b>. Critical damping gives the fastest rise without overshoot in this fixed-ωₙ family.':'Both poles are real. The pole near <b>'+val(-a+q)+'</b> decays more slowly. Try Critical again and compare the time scales.';
+  summary='Show the math · geometry and the RLC circuit';
+  math=block('1 · Match the denominator',`${eq('s² + 2ζωₙs + ωₙ²<br>= s² + '+val(2*a,3)+'s + '+val(w2,3))}<p>ωₙ sets the natural time scale. ζ is a ratio with no units.</p>${z<1?eq(`σ = ζωₙ = ${fmt(a)} s⁻¹<br>ω<sub>d</sub> = ωₙ√(1 − ζ²) = ${fmt(d)} rad/s<br>ωₙ = √(σ² + ω<sub>d</sub>²) = ${fmt(w)} rad/s`):eq(`s = −ζωₙ ± ωₙ√(ζ² − 1)<br>${poleLabel(m)}`)}<p>${z<1?'The horizontal leg divided by the radius gives ζ. It is also the cosine of the angle from the negative real axis.':z===1?`For a repeated pole, y(t) = 1 − (1 + ${val(w)}t)e<sup>−${val(w)}t</sup>.`:'The slower real pole sets the long tail.'}</p>`)+
+  block('2 · Match a physical circuit',`<p>In the series RLC example, the same current flows through the inductor, resistor and capacitor. Read voltage across the capacitor.</p>${eq('V₂/V₁ = 1 / (LCs² + RCs + 1)<br>ωₙ = 1/√(LC) &nbsp; ζ = (R/2)√(C/L)')}<p>For L = 1 H, these settings correspond to <b>C = ${fmt(1/w2,4)} F</b> and <b>R = ${fmt(2*a)} Ω</b>. With ωₙ fixed, turning up ζ is like adding resistance.</p>`);
+ }else if(idx===3){
+  row=metric('First 10%',sec(h.t10),'y = 0.10')+metric('First 90%',sec(h.t90),'y = 0.90')+metric('Rise time',sec(h.rise),'90% time − 10% time','c')+metric('Overshoot',pct(h.mp),`Peak at ${sec(pi/d)}`,'b');
+  caption=s.view==='rise'?`The shaded interval lasts <b>${sec(h.t90)} − ${sec(h.t10)} ≈ ${sec(h.rise)}</b>. The clock starts at the first 10% crossing.`:`The first peak reaches <b>${fmt(h.peak,4)}</b> at <b>${sec(pi/d)}</b>. Its height above 1 gives ${pct(h.mp)} overshoot.`; 
+  math=block('1 · Estimate, then measure',`<p>The lecture’s handy rise estimate works best around moderate damping. Here ζ = ${fmt(z)}.</p>${eq(`ωₙ = √(${val(a)}² + ${val(d)}²) = ${fmt(w)} rad/s<br>tᵣ ≈ 1.8 / ωₙ = ${sec(1.8/w)}`)}<p>The plot uses the first 10% and 90% crossings to measure <b>${sec(h.rise)}</b>. Change damping and compare.</p>`)+
+  block('2 · Find the first peak',`<p>The slope is proportional to e<sup>−σt</sup> sin(ω<sub>d</sub>t). It first returns to zero at half a cycle.</p>${eq(`tₚ = π / ${val(d)} = ${sec(pi/d)}<br>Mₚ = 100 e<sup>−πσ/ω<sub>d</sub></sup>% = ${pct(h.mp)}`)}<p>For a positive final value other than 1, divide the extra height by that final value before converting to percent.</p>`);
+ }else if(idx===4){
+  row=metric('First entry',sec(h.entry),'May leave again')+metric('Measured settling',sec(h.ts),'Last band crossing','a')+metric('Lecture estimate','4.60 s','4.6 / σ','b')+metric('Overshoot',pct(h.mp),h.mp<=10?'Meets the 10% limit':'Above the 10% limit',h.mp<=10?'a':'b');
+  caption=`${abs(h.ts-h.entry)<.00001?'This time the first entry is also the last crossing.':`It enters at <b>${sec(h.entry)}</b>, leaves, then stays inside from <b>${sec(h.ts)}</b>.`} The wave can fit inside the band while its envelope is still wider. ${s.zoom?'The vertical scale now shows only the neighbourhood of 1.':'Zoom in to see the narrow band.'}`;
+  summary='Show the math · choose K and check the 4.6 s rule';
+  math=block('1 · Choose the gain',`<p>With unity negative feedback and forward path K/[s(s + 2)], divide the forward path by 1 plus itself.</p>${eq('T(s) = K / (s² + 2s + K)<br>ωₙ = √K &nbsp; σ = ζωₙ = 1<br>ζ = 1/√K = '+fmt(z,4))}<p>For 10% overshoot, the lecture uses ζ ≈ 0.60. Solving gives K ≈ 1/0.60² ≈ <b>2.78</b>. The exact minimum ratio is ${fmt(zMin,4)}, so the exact upper gain is ${fmt(1/zMin**2,3)}.</p><p>With K = ${val(s.k)}, measured overshoot is <b>${pct(h.mp)}</b>. The gain changes ω<sub>d</sub> while σ stays at 1.</p>`)+
+  block('2 · Separate three times',`<p><b>Estimate.</b> Treat the error size as e<sup>−σt</sup>. At 1% this gives ln(100)/σ ≈ <b>4.6 s</b>.</p><p><b>Envelope.</b> The exact error fits between ±(ωₙ/ω<sub>d</sub>)e<sup>−σt</sup>. Both bounds enter at</p>${eq(`ln(100 × ${fmt(w/d,3)}) / σ = ${sec(log(100*w/d))}`)}<p><b>Measurement.</b> Follow the curve to its last crossing of 0.99 or 1.01. For this gain that is <b>${sec(h.ts)}</b>. The shortcut can err on either side.</p>`);
+ }else if(idx===5||idx===6){
+  const isZ=idx===5,dist=isZ?abs(Z):p,newName=isZ?'With zero':'With pole';
+  row=metric('Original pair',s.from03?'−1 ± √3 j':'−1 ± 3j','Held fixed')+metric(isZ?'Zero location':'Extra pole',(Z>0?'+':'')+val(isZ?Z:-p),`${val(dist)}× the original decay rate`,'c')+(isZ?metric('Initial slope',s.revealed?fmt(-base.w2/Z)+' m/s':'Predict first',s.revealed?(Z>0?'Moves backward':'Moves forward'):'Then reveal the curve','a'):metric('Stage time constant',sec(1/p),'Time to reach 63% alone','a'));
+  if(s.revealed){
+   more=comparison(['Original',newName],[bh,h],1);
+   const rule=dist<=4?'This location is inside the lecture’s rough 4σ range.':'This location is beyond 4σ. The effect fades gradually as the distance grows.';
+   caption=(isZ?(Z>0?`The new curve starts <b>backward</b>, reaching ${fmt(h.low,3)} m at ${sec(h.tLow)}. The poles still decay. A backward start does not guarantee a smaller later peak.`:`The left zero adds some of the original slope. The cart gets an <b>early push</b> and overshoots more.`):`The stage smooths the motion. It reaches 90% at <b>${sec(h.t90)}</b>, compared with ${sec(bh.t90)} originally. Check the settling column separately.`)+' '+rule;
+  }else caption=`The dashed line shows the original step. ${isZ?'The circle marks the proposed zero.':'The extra × shows the proposed stage.'} Pick a prediction above to reveal the comparison.`;
+  if(s.from03)caption=(Z===-2?'<b>Module 03 example.</b> The parallel branches 2 and 4/s drive 1/s in a unity feedback loop. The result is (2s + 4)/(s² + 2s + 4). ':'<b>Module 03 pair.</b> The zero has moved. Select Module 03 example again to return it to −2. ')+caption;
+  summary=isZ?'Show the math · why the initial direction changes':'Show the math · what the extra stage does';
+  math=block('1 · Keep the final value fixed',`<p>Start with the same pole pair. The numerator is chosen to make B(0) = 1.</p>${eq(s.from03?'B(s) = 4 / (s² + 2s + 4)':'B(s) = 10 / (s² + 2s + 10)')}<p>Multiply by a factor that equals 1 when s = 0. This keeps the target fixed.</p>${eq(isZ?`T(s) = B(s)(1 ${Z>0?'−':'+'} s/${val(dist)})<br>Zero at s = ${Z>0?'+':''}${val(Z)}`:`T(s) = B(s) × ${val(p)}/(s + ${val(p)})<br>Pole at s = −${val(p)}`)}`)+
+  block('2 · Read the time effect',isZ?`<p>Call the original step response b(t). A factor of s adds a derivative term because the motion starts at zero.</p>${eq(`y(t) = b(t) ${Z>0?'−':'+'} b′(t)/${val(dist)}<br>y′(0⁺) = −${val(base.w2)} / (${val(Z)}) = ${fmt(-base.w2/Z)} m/s`)}<p>A right-half-plane zero subtracts the slope. This inverse response is an example of <b>nonminimum-phase</b> behaviour. Measure 90% arrival separately from the 10–90% interval.</p>`:`<p>Call the original output b(t). The new output chases b(t). A larger p lets it catch up faster.</p>${eq(`y′ = ${val(p)}[b(t) − y(t)]<br>τ = 1/${val(p)} = ${sec(1/p)}`)}<p>Near the original pair, an extra pole can change rise and overshoot a lot. The 4σ rule is a guide. The measured response decides.</p>`);
+ }else if(idx===7){
+  const titles=['G₁','G₂','G₃'];
+  row=metric('Selected system',titles[s.which],['Original pair','Pole at −7','Pole −7 and zero −10'][s.which],'a')+metric('First peak',fmt(h.peak,3),`At ${sec(h.tp)}`)+metric('Final value','1','Same DC gain');
+  more=comparison(titles,trials.slice(0,s.which+1),s.which);
+  caption=['The two poles have real part −5 and height 8.66. The <b>−7 pole</b> is close enough to matter. Predict what it will do to the peak.','The <b>−7 pole</b> cuts the peak but stretches the rise. The next change is a zero at −10. Can it restore the original speed?','The <b>−10 zero</b> restores some speed and overshoot. The −7 pole is closer to the origin, so the effects do not cancel completely. Compare all three settling times.'][s.which];
+  math=block('1 · Build all three',`${eq('G₁ = 100 / (s² + 10s + 100)<br>G₂ = G₁ × 7/(s + 7)<br>G₃ = G₂ × (s + 10)/10')}<p>The third numerator becomes 70(s + 10). At s = 0, each added factor equals 1. The outputs finish at the same height.</p>`)+
+  block('2 · Check G₁ by hand',`<p>Match coefficients to get ωₙ = 10 rad/s, σ = 5 s⁻¹ and ζ = 0.50.</p>${eq('Mₚ = 100 e<sup>−5π/√75</sup>% ≈ 16.3%<br>tᵣ ≈ 1.8/10 = 0.18 s<br>tₛ ≈ 4.6/5 = 0.92 s')}<p>The last two are estimates. Read the table for measured values. Adding a third pole changes the equation, so use the full response for G₂ and G₃.</p>`);
+ }else{
+  const tests=goalTests();
+  row=metric('Natural frequency',fmt(w)+' rad/s','Distance from zero')+metric('Damping ratio',fmt(z,3),'σ / ωₙ')+metric('Limits met',tests.filter(v=>v.pass).length+' of 3','From measured values','a');
+  more=`<div class="goal">${tests.map(v=>`<div class="${v.pass?'met':''}"><span>${v.label}</span><b>${v.pass?'✓':'↑'} ${v.v} · ${v.pass?'Pass':'Too high'}</b></div>`).join('')}</div>`;
+  caption='The shaded guide uses estimates for rise and settling. The tests use the full curve, including any motion beyond the end of the graph. <b>Check design</b> below records a passing pair.';
+  math=block('1 · Estimate a region',`<p>The three limits give a minimum radius, a minimum damping ratio and a minimum distance left.</p>${eq(`ωₙ ≥ 1.8 / 0.70 ≈ 2.57 rad/s<br>ζ ≥ ln(10) / √(π² + ln²(10)) ≈ ${fmt(zMin,3)}<br>σ ≥ 4.6 / 2.20 ≈ 2.09 s⁻¹`)}<p>The shading is the intersection within the slider range. The overshoot rule is exact for this model. The other two boundaries are approximate.</p>`)+block('2 · Verify the response',`${eq(step)}<p>At these settings the shortcuts predict a rise of ${sec(1.8/w)} and settling in ${sec(4.6/a)}. Compare with the actual values of <b>${sec(h.rise)}</b> and <b>${sec(h.ts)}</b>.</p><p>Move left to increase decay. Moving up shortens the period but can also increase overshoot.</p>`);
+ }
+ put('metrics',row);put('extra',more);put('caption',caption);put('work',math);$('math').querySelector('summary').textContent=summary;
+}
+const rangeData={
+ a:['Decay rate σ',.25,3.8,.05,'s⁻¹'],d:['Ringing ωd',.4,6.5,.05,'rad/s'],r:['Real part',-.95,.65,.05,'s⁻¹'],
+ w:['Natural frequency ωₙ',1,6,.1,'rad/s'],z:['Damping ratio ζ',.1,1.6,.01,''],k:['Feedback gain K',1.25,7,.01,''],distance:['Zero distance |Z|',.75,12,.05,'s⁻¹'],p:['Extra pole distance p',.5,12,.05,'s⁻¹']
+};
+function slider(k){
+ let [label,low,high,step,unit]=rangeData[k];
+ if(idx===1&&k==='d'){low=0;high=5}
+ if(idx===3&&k==='d')low=1.25;
+ if(idx===3&&k==='a')high=2.8;
+ return `<label class="tuner" for="in-${k}"><span class="between"><span>${label}</span><output id="out-${k}"></output></span><input type="range" id="in-${k}" data-var="${k}" min="${low}" max="${high}" step="${step}" value="${s[k]}"></label>`;
+}
+const btn=(id,title,on=null,css='')=>`<button id="${id}" class="${css}" ${on===null?'':`aria-pressed="${on}"`}>${title}</button>`;
+const action=(id,f)=>{if($(id))$(id).onclick=f};
+function controlLayout(){
+ let opts='',act='',keys=['a','d'];
+ switch(idx){
+  case 0:act=btn('more','More decay')+btn('pin','Pin curve');break;
+  case 1:keys=['r','d'];opts=btn('left','Left')+btn('axis','On the axis')+btn('right','Right')+btn('real','Real pole')+btn('repeat','Repeat poles',false);break;
+  case 2:keys=['w','z'];opts=btn('lecture','W02-2 example')+btn('under','Underdamped')+btn('critical','Critical')+btn('over','Overdamped');break;
+  case 3:opts=btn('ten','10%')+btn('ninety','90%')+btn('peak','Peak');break;
+  case 4:keys=['k'];act=btn('zoom','Zoom to 1%')+btn('env','Envelope');opts=btn('enter','First entry')+btn('stay','Last crossing')+btn('estimate','4.6 s estimate')+btn('highK','Try K = 5');break;
+  case 5:keys=['distance'];act=btn('lz','Left zero')+btn('rz','Right zero');opts=btn('pair03','Module 03 example')+btn('pair04','Original pair');break;
+  case 6:keys=['p'];act=btn('near','Near · −1.5')+btn('far','Far · −12');break;
+  case 7:keys=[];opts=btn('g0','G₁ · Pair')+btn('g1','G₂ · Add pole')+btn('g2','G₃ · Add zero');break;
+  case 8:act=btn('region','Estimate region');break;
+ }
+ put('controls',keys.map(slider).join('')+(idx===7?`<div class="opts">${opts}</div>`:'')+`<div class="action">${act+btn('reset','↺ Reset',null,'ghost')}</div>`);
+ put('options',idx===7?'':opts);
+ $('controls').querySelectorAll('input').forEach(input=>input.oninput=()=>{s[input.dataset.var]=+input.value;changed()});
+ const update=(v)=>{Object.assign(s,v);changed()};
+ const jump=(t)=>{pause();cursorAt((t-xmin)/(xmax-xmin))};
+ action('reset',()=>{s={...lessons[idx].start};pinned=null;ratio=0;changed();prediction();resetQuestion()});
+ action('more',()=>update({a:min(3.8,s.a+1)}));
+ action('pin',()=>{pinned=pinned?null:m;changed()});
+ action('left',()=>update({r:-.6}));action('axis',()=>update({r:0}));action('right',()=>update({r:.4}));action('real',()=>update({d:0}));
+ action('repeat',()=>update({repeated:!s.repeated}));
+ action('lecture',()=>update({z:.1,w:2}));action('under',()=>update({z:.5}));action('critical',()=>update({z:1}));action('over',()=>update({z:1.4}));
+ action('ten',()=>{update({view:'rise'});jump(h.t10)});action('ninety',()=>{update({view:'rise'});jump(h.t90)});action('peak',()=>{update({view:'peak'});jump(pi/m.d)});
+ action('zoom',()=>{ratio=0;update({zoom:!s.zoom});if(s.zoom)jump(h.ts)});action('env',()=>update({env:!s.env}));
+ action('enter',()=>jump(h.entry));action('stay',()=>jump(h.ts));action('estimate',()=>jump(4.6));action('highK',()=>update({k:5}));
+ const side=sign=>{if(sign===s.side)return;ratio=0;update({side:sign,revealed:false,pick:-1});prediction()};
+ action('lz',()=>side(-1));action('rz',()=>side(1));
+ action('pair03',()=>{ratio=0;update({from03:true,side:-1,distance:2,revealed:true,pick:-1});prediction()});
+ action('pair04',()=>{ratio=0;s={...lessons[5].start};changed();prediction()});
+ action('near',()=>update({p:1.5}));action('far',()=>update({p:12}));
+ for(let j=0;j<3;j++)action('g'+j,()=>update({which:j}));
+ action('region',()=>update({region:!s.region}));
+}
+function sync(){
+ $('controls').querySelectorAll('input').forEach(input=>{
+  const k=input.dataset.var;input.value=s[k];
+  const v=fmt(s[k])+' '+rangeData[k][4];$('out-'+k).textContent=v;
+  input.setAttribute('aria-valuetext',v);
+ });
+ const press=(id,on)=>{if($(id))$(id).setAttribute('aria-pressed',String(on))};
+ if(idx===0){$('pin').textContent=pinned?'Clear curve':'Pin curve';$('more').disabled=s.a>=3.8}
+ if(idx===1){press('left',s.r<0);press('axis',s.r===0);press('right',s.r>0);press('real',s.d===0);press('repeat',s.repeated)}
+ if(idx===2){press('lecture',s.w===2&&s.z===.1);press('under',s.z<1);press('critical',s.z===1);press('over',s.z>1)}
+ if(idx===3)press('peak',s.view==='peak');
+ if(idx===4){$('zoom').textContent=s.zoom?'Full curve':'Zoom to 1%';press('env',s.env);press('zoom',s.zoom)}
+ if(idx===5){press('lz',s.side===-1);press('rz',s.side===1);press('pair03',!!s.from03&&s.side===-1&&s.distance===2);press('pair04',!s.from03)}
+ if(idx===6){press('near',s.p===1.5);press('far',s.p===12)}
+ if(idx===7)for(let j=0;j<3;j++)press('g'+j,j===s.which);
+ if(idx===8)press('region',s.region);
+}
+function prediction(){
+ if(idx!==5&&idx!==6){put('prediction','');return}
+ const zero=idx===5,right=zero?s.side>0:true;
+ const choices=zero?['Forward','Backward','No initial slope']:['Sooner','Later','Same time'];
+ const correct=right?1:0;
+ if(!s.revealed){
+  const prompt=zero?`With the ${right?'right':'left'} zero, which way does the cart start?`:'With the added pole, when will the output first reach 90%?';
+  put('prediction',`<b>${prompt}</b><div class="opts">${choices.map((c,i)=>btn('pred'+i,c)).join('')+btn('reveal','Just reveal',null,'ghost')}</div>`);
+  const show=i=>{s.revealed=true;s.pick=i;ratio=0;prediction();changed();$('again').focus({preventScroll:true})};
+  for(let j=0;j<3;j++)action('pred'+j,()=>show(j));action('reveal',()=>show(-1));
+ }else{
+  const feedback=s.pick===-1?'Result':s.pick===correct?'Correct':'Look again';
+  const reason=zero?(right?'The first motion is backward. Try Play to watch the dip.':'The first motion is forward. The solid line takes off faster.'):'The added stage reaches 90% later. Compare the solid and dashed lines.';
+  put('prediction',`<div class="between row"><span role="status"><b>${feedback}.</b> ${reason}</span>${btn('again','Predict again')}</div>`);
+  action('again',()=>{s.revealed=false;s.pick=-1;ratio=0;prediction();changed();$('pred0').focus({preventScroll:true})});
+ }
+}
+function changed(){
+ pause();sync();compute();explain();drawMap();drawChart();
+ if(idx===8)put('answer','');
+}
+function progress(){
+ $('count').textContent=passed.size+' / '+lessons.length;
+ $('prog').value=passed.size;
+ for(const [i,l] of lessons.entries()){
+  const el=$('link'+i);el.classList.toggle('done',passed.has(l.id));el.setAttribute('aria-label',`${i+1}. ${l.name}${passed.has(l.id)?', passed':''}`);
+  if(i===idx)el.setAttribute('aria-current','page');else el.removeAttribute('aria-current');
+ }
+ $('checklabel').textContent=(idx===8?'Final check':'Quick check')+(passed.has(lessons[idx].id)?' · Passed ✓':'');
+}
+function savePass(){
+ passed.add(lessons[idx].id);remember('checks',[...passed].join(','));progress();
+}
+function respond(str,ok=false){$('answer').classList.toggle('ok',ok);put('answer',str)}
+function resetQuestion(){
+ const lesson=lessons[idx],design=idx===8;
+ $('question').textContent=lesson.q;respond('');
+ put('choices',design?'':lesson.answers.map((str,j)=>`<label><input type="radio" name="choice" value="${j}">${str}</label>`).join(''));
+ $('choices').hidden=design;
+ put('qbuttons',btn('check',design?'Check design':'Check answer',null,'primary')+btn('hint','Hint')+btn('solve','Worked solution',null,'ghost')+(design?'':btn('retry','Try again',null,'ghost')));
+ $('choices').onchange=()=>respond('');
+ action('check',()=>{
+  if(design){
+   const tests=goalTests(),ok=tests.every(t=>t.pass);
+   if(ok)savePass();
+   respond(ok?`<b>All three pass.</b> Poles at ${poleLabel(m)} give ${sec(h.rise)} rise, ${pct(h.mp)} overshoot and ${sec(h.ts)} settling. ${passed.size===9?'You passed all nine checks.':'Revisit any unchecked lesson for more practice.'}`:designHint(),ok);
+  }else{
+   const input=$('choices').querySelector('input:checked');
+   if(!input){respond('Select an answer first.');return}
+   const ok=+input.value===lesson.right;
+   if(ok)savePass();
+   respond(ok?'<b>Correct.</b> '+lesson.solution:'<b>Try again.</b> '+lesson.hint,ok);
+  }
+ });
+ action('hint',()=>respond(design?designHint():lesson.hint));
+ action('solve',()=>{
+  if(!design){respond(`<b>${lesson.answers[lesson.right]}.</b> ${lesson.solution}`);return}
+  respond('<b>One working pair is −2.5 ± 3j.</b> Choose σ = 2.5 for decay. Set the height to 3, giving ζ ≈ 0.64. The rise takes 0.501 s, overshoot is 7.29%, and the final band entry is at 1.641 s. <button id="loadPair">Try this pair</button>');
+  action('loadPair',()=>{s.a=2.5;s.d=3;changed();$('check').focus()});
+ });
+ action('retry',()=>{$('choices').querySelectorAll('input').forEach(el=>el.checked=false);respond('');$('choices').querySelector('input').focus()});
+}
+function designHint(){
+ const [rise,peak,settle]=goalTests();
+ if(!peak.pass)return '<b>Reduce overshoot.</b> Move left to raise the damping ratio. If the pair is already far left, decrease its height.';
+ if(!settle.pass)return '<b>Shorten settling.</b> Increase σ. Watch the final band crossing move toward 2.20 s or earlier.';
+ if(!rise.pass)return '<b>Speed up the rise.</b> Increase the height in small steps while watching overshoot.';
+ return 'All three numbers look good. Choose Check design to record the result.';
+}
+function menu(open,focus=true){
+ $('sidebar').classList.toggle('open',open);$('openMenu').setAttribute('aria-expanded',open);
+ $('main').inert=open;
+ if(focus)(open?$('closeMenu'):$('openMenu')).focus();
+}
+function route(first=false){
+ let n=lessons.findIndex(l=>l.id===location.hash.slice(1));
+ if(n<0&&location.hash&&m)return;
+ pause();menu(false,false);idx=max(0,n);
+ const lesson=lessons[idx];s={...lesson.start};ratio=0;pinned=null;
+ $('eyebrow').textContent=`Experiment ${String(idx+1).padStart(2,'0')} / 09  ·  ${lesson.name}`;
+ $('title').textContent=lesson.title;put('intro',lesson.intro);put('prompt','<b>Predict</b> '+lesson.prompt);
+ $('source').textContent='Based on '+lesson.src+'.';
+ $('math').open=false;
+ const prev=lessons[idx-1],next=lessons[idx+1];
+ put('navfoot',`<span>${prev?`<a href="#${prev.id}">← ${prev.name}</a>`:''}</span><a class="primary" href="#${next?next.id:lessons[0].id}">${next?'Next · '+next.name+' →':'Return to the start ↺'}</a>`);
+ $('car').toggleAttribute('hidden',![0,5].includes(idx));
+ controlLayout();prediction();resetQuestion();progress();changed();
+ if(!first)$('title').focus({preventScroll:true})
+ window.scrollTo(0,0);
+}
+function theme(value){
+ document.documentElement.dataset.theme=value;remember('theme',value);
+ put('theme',value==='dark'?'☼ <span class="long">Light</span>':'☾ <span class="long">Dark</span>');
+}
+put('links',lessons.map((l,i)=>(l.group?`<div class="group">${l.group}</div>`:'')+`<a id="link${i}" class="navitem" href="#${l.id}"><i>${String(i+1).padStart(2,'0')}</i>${l.name}</a>`).join(''));
+$('sidebar').addEventListener('click',e=>{
+ const a=e.target.closest('a');if(!a)return;
+ menu(false,false);
+ if(a.hash===location.hash){e.preventDefault();window.scrollTo(0,0);$('title').focus({preventScroll:true})}
+});
+action('openMenu',()=>menu(true));action('closeMenu',()=>menu(false));action('cover',()=>menu(false));
+window.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('sidebar').classList.contains('open'))menu(false)});
+action('clear',()=>{if(confirm('Clear your nine check marks in this module?')){passed.clear();remember('checks','');progress();resetQuestion()}});
+action('play',play);$('scrub').oninput=e=>{pause();cursorAt(+e.target.value/1000)};
+action('theme',()=>theme(document.documentElement.dataset.theme==='dark'?'light':'dark'));
+action('save',()=>{
+ const blob=new Blob([original],{type:'text/html;charset=utf-8'});
+ const link=document.createElement('a');link.href=URL.createObjectURL(blob);link.download=filename;
+ document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(link.href),3000);
+});
+theme(safe('theme','dark')==='light'?'light':'dark');
+window.addEventListener('hashchange',()=>route());
+window.addEventListener('resize',()=>{if(innerWidth>1010&&$('main').inert)menu(false,false)});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
+route(true);
+const sizes=new ResizeObserver(()=>{if(m){drawMap();drawChart()}});
+sizes.observe($('chart'));sizes.observe($('map'));
+</script>
+</body>
+</html>

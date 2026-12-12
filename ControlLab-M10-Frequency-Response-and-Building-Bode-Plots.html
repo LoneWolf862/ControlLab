@@ -1,0 +1,921 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Measure sine waves, build Bode magnitude and phase sketches, and explore resonance in a self-contained offline control lab.">
+<title>Control Lab | Module 10 | Frequency Response and Building Bode Plots</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23101719'/%3E%3Cpath d='M12 39h12l8-21 9 30 7-19h5' fill='none' stroke='%237de2c4' stroke-width='5' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+:root{color-scheme:dark;--bg:#101719;--side:#0b1113;--panel:#182225;--sub:#1e2b2f;--plot:#111b1e;--text:#edf5f2;--muted:#b1c4c1;--line:#34474b;--grid:#2a3b3f;--axis:#779290;--a:#7de2c4;--b:#ffc188;--c:#c6b5ff;--d:#95cbff;--bad:#ff9aab;--tint:#1b3832;--on:#0b2921;--rail:242px;--mono:ui-monospace,Consolas,"Liberation Mono",monospace}
+:root[data-theme=light]{color-scheme:light;--bg:#f1f5f4;--side:#e3ede9;--panel:#fff;--sub:#eaf1ef;--plot:#f8fbfa;--text:#132a2b;--muted:#49645f;--line:#c5d5d0;--grid:#dfe9e6;--axis:#738986;--a:#006c53;--b:#99500f;--c:#6743b2;--d:#125f9e;--bad:#a82c47;--tint:#d3f0e6;--on:#fff}
+*{box-sizing:border-box}html{scroll-padding-top:14px}body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.5}button,select,input,summary{font:inherit}button,select,summary,a,input{touch-action:manipulation}button,select,a,summary{cursor:pointer}button,select{color:inherit;background:var(--sub);border:1px solid var(--line);border-radius:8px;padding:8px 13px;font-size:.88rem;line-height:1.38;font-weight:550}button:hover,select:hover,.choices label:hover{border-color:var(--a)}button:disabled{opacity:.5;cursor:default}a{color:var(--a);text-underline-offset:3px}button[aria-pressed=true]{color:var(--a);border-color:var(--a);background:var(--tint)}.primary{background:var(--a);color:var(--on);border-color:transparent;font-weight:660}.primary:hover{filter:brightness(1.09)}.ghost{background:transparent;color:var(--muted)}:focus-visible{outline:3px solid var(--b);outline-offset:3px}h1,h2,h3,p{margin:0}h1,h2,h3{font-weight:640;line-height:1.2}h1{font-size:clamp(1.88rem,3.25vw,2.75rem);letter-spacing:-.046em;line-height:1.15}h2{font-size:1.24rem;letter-spacing:-.024em}h3{font-size:1.02rem}strong,b{font-weight:650}small,.muted{color:var(--muted)}.accent{color:var(--a)}.warn{color:var(--b)}.conf{color:var(--c)}.danger{color:var(--bad)}[hidden]{display:none!important}.skip{position:absolute;top:-100px;background:var(--a);color:var(--on);padding:10px;z-index:50}.skip:focus{top:6px}.row,.between,.tools,.legend,.controls,.railhead,.opts,.action,.qbuttons,.brand,.tiny-row{display:flex;align-items:center;gap:10px}.between,.railhead{justify-content:space-between}.row,.legend,.opts,.action,.qbuttons,.controls,.tiny-row{flex-wrap:wrap}.rail{width:var(--rail);position:fixed;left:0;inset-block:0;background:var(--side);border-right:1px solid var(--line);overflow-y:auto;padding:24px 17px 20px;display:flex;flex-direction:column;z-index:10}.brand{font-size:1.27rem;line-height:1.2;letter-spacing:-.03em;font-weight:600;color:inherit;text-decoration:none}.brand svg{width:40px;height:40px;border:1px solid var(--line);padding:5px;border-radius:11px;color:var(--a)}.over,.group{font-size:.695rem;color:var(--muted);font-weight:630;text-transform:uppercase;letter-spacing:.13em}.brand small{font-size:.59rem;display:block;letter-spacing:.18em;margin-top:5px}.name{font-size:1.02rem;font-weight:600;margin:24px 3px 17px;line-height:1.42}.name .over{display:block;color:var(--a);margin-bottom:6px}
+.progress{color:var(--muted);font-size:.8rem;margin-inline:3px}progress{appearance:none;width:100%;height:5px;display:block;margin:9px 0;border-radius:4px;background:var(--line);overflow:hidden;border:0}progress::-webkit-progress-bar{background:var(--line)}progress::-webkit-progress-value{background:var(--a)}progress::-moz-progress-bar{background:var(--a)}
+.group{margin:18px 0 6px 8px;font-size:.65rem}.navitem{display:flex;gap:10px;padding:9px 8px;align-items:center;text-decoration:none;border-radius:7px;font-size:.867rem;color:var(--muted);line-height:1.25;margin-top:2px}.navitem i{font-style:normal;font: .78rem var(--mono);color:var(--muted)}.navitem[aria-current=page],.navitem:hover{background:var(--sub);color:var(--text)}.navitem[aria-current=page] i,.navitem.done i{color:var(--a)}.navitem.done:after{content:"✓";margin-left:auto;color:var(--a)}.bottom{margin-top:auto;padding:22px 4px 0;font-size:.77rem}.bottom button{border:0;background:none;padding:0;color:var(--muted);font-size:inherit;text-decoration:underline;text-underline-offset:4px}
+#closeMenu,#openMenu,#cover{display:none}.main{margin-left:var(--rail)}.top{border-bottom:1px solid var(--line)}.frame{max-width:1350px;margin:0 auto;padding-inline:clamp(20px,3.05vw,50px)}.top .frame{height:64px}.crumb{color:var(--muted);font-size:.85rem}.crumb b{color:var(--text)}.tools{gap:8px}.tools button{display:inline-flex;gap:7px;align-items:center;padding:7px 11px}.tools svg{width:16px;height:16px}.short{display:none}.topic{padding:24px 0 19px}.topic .over{color:var(--a);margin-bottom:7px}.intro{max-width:840px;font-size:1.025rem;margin-top:9px;color:var(--muted)}.intro b{color:var(--text)}
+.lab,.quiz,details{border:1px solid var(--line);border-radius:14px;background:var(--panel);margin-bottom:18px;overflow:hidden}.lab{box-shadow:0 10px 32px #0000000e}.prompt{background:var(--sub);padding:13px 19px;border-bottom:1px solid var(--line);font-size:.95rem}.prompt b:first-child{color:var(--a);margin-right:7px}.body{padding:16px 18px 17px}.controls{align-items:flex-end;gap:13px 23px;margin-bottom:16px}.tuner{display:block;flex:1 1 185px;min-width:0;font-size:.88rem}.tuner output{color:var(--a);font-family:var(--mono);font-size:.9rem;white-space:nowrap;font-weight:600}input{accent-color:var(--a)}input[type=range]{display:block;width:100%;min-width:0;margin:4px 0 0;height:24px;cursor:pointer}.opts,.action{gap:7px}.opts button,.action button{font-size:.83rem;padding:7px 11px}.action{margin-left:auto;align-self:center}.topline{display:flex;flex-flow:row wrap;align-items:center;gap:8px;padding:0 0 13px}.topline:empty{display:none}
+.figures{display:grid;grid-template-columns:minmax(285px, .83fr) minmax(0,1.62fr);gap:13px}.box{background:var(--plot);border:1px solid var(--line);border-radius:11px;min-width:0;display:flex;flex-direction:column}.boxhead{display:flex;align-items:center;justify-content:space-between;gap:7px;flex-wrap:wrap;padding:13px 15px 3px;font-size:.9rem;font-weight:650;line-height:1.3}.unit{font-size:.77rem;color:var(--muted);font-weight:450}.legend{font-size:.785rem;gap:6px 14px;color:var(--muted);font-weight:500;line-height:1.2}.legend i{display:inline-block;font-style:normal;text-align:center;vertical-align:middle;margin-right:5px;color:var(--key)}.sample{width:20px;border-top:3px solid var(--key);transform:translateY(-1px)}.sample.dash{border-top-style:dashed}.sample.dot{border-top-style:dotted}.sample.band{border-top-width:8px;opacity:.55}.key{font:700 1.1rem var(--mono)}
+.graph{width:100%;display:block;flex:1;height:clamp(230px,18.1vw,290px);min-height:226px;overflow:hidden;user-select:none;font-variant-numeric:tabular-nums}.graph text{font-family:inherit;font-size:12px;fill:var(--muted)}.graph text.label{font-weight:620;paint-order:stroke;stroke:var(--plot);stroke-width:4px;stroke-linejoin:round}.graph[data-drag=yes]{touch-action:none;cursor:crosshair}#chart{touch-action:pan-y;cursor:crosshair}.mapfoot{margin:0 13px 12px;font: .9rem/1.35 var(--mono);text-align:center;min-height:24px;display:flex;align-items:center;justify-content:center;color:var(--a)}.scroll{display:grid;grid-template-columns:auto minmax(40px,1fr) auto;align-items:center;gap:13px;padding:0 13px 10px}.scroll button{min-width:82px;padding:5px 10px;font-size:.82rem}.scroll input{margin:0}.scroll output{font: .8rem var(--mono);color:var(--muted);white-space:nowrap}.scroll output b{color:var(--a)}
+#car{display:block;width:100%;height:59px;margin:4px 0 0}.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(136px,1fr));gap:10px 0;margin-top:15px}.metric{padding:0 14px;border-left:1px solid var(--line);min-width:0}.metric:first-child{padding-left:2px;border-left:0}.metric span{font-size:.79rem;color:var(--muted);display:block}.metric strong{font-size:1.24rem;letter-spacing:-.024em;font-variant-numeric:tabular-nums;font-weight:620;display:block}.metric small{font-size:.77rem;display:block}.caption{margin-top:13px;padding-top:12px;border-top:1px solid var(--line);font-size:.935rem;color:var(--muted)}.caption b,.caption strong{color:var(--text)}.extra:empty{display:none}.extra{margin:14px 0 0}.extra p{font-size:.91rem;margin:8px 0 0}.note{font-size:.86rem;color:var(--muted)}.extra .row{gap:7px 10px}.extra button{font-size:.82rem}.extra .on{color:var(--a)}
+details summary{padding:15px 19px;cursor:pointer;font-weight:590;color:var(--a);font-size:.94rem}details[open] summary{border-bottom:1px solid var(--line)}.explain{padding:16px 20px 18px;display:grid;gap:12px 24px;grid-template-columns:repeat(2,minmax(0,1fr));font-size:.94rem}.explain p{color:var(--muted);margin:6px 0}.explain b{color:var(--text)}.eq{display:block;background:var(--plot);border-radius:7px;line-height:1.6;padding:10px 13px;overflow-wrap:anywhere;margin:9px 0;color:var(--a);font: .96rem/1.6 var(--mono)}.stephead{color:var(--text);font-size:1rem}.quiz{padding:19px}.quiz .over{color:var(--a);margin-bottom:7px}.quiz h2{font-size:1.14rem}.choices{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.choices label{cursor:pointer;background:var(--sub);border:1px solid var(--line);border-radius:8px;display:flex;align-items:center;padding:8px 12px;gap:8px;font-size:.91rem}.choices input{margin:0;flex-shrink:0;width:16px;height:16px}.choices label:has(:checked){background:var(--tint);border-color:var(--a)}.qbuttons{margin-top:15px}.answer,.notice{font-size:.925rem;line-height:1.5;padding:10px 13px;margin-top:13px;background:var(--sub);border-left:3px solid var(--b);border-radius:6px;overflow-wrap:anywhere}.answer.ok,.notice{border-left-color:var(--a);background:var(--tint)}.answer:empty,.notice:empty{display:none}.notice{margin:0 0 15px}.notice button{padding:6px 10px;font-size:.82rem}.notice .opts{margin-top:9px}.navfoot{margin:22px 0}.navfoot a{font-size:.91rem;font-weight:600;text-decoration:none}.navfoot a.primary{padding:10px 15px;border-radius:8px}footer{font-size:.8rem;color:var(--muted);padding:0 0 29px;line-height:1.7}footer p{max-width:800px}
+table{width:100%;font-size:.87rem;border-spacing:0;border-collapse:collapse;font-variant-numeric:tabular-nums}th,td{border-bottom:1px solid var(--line);padding:8px;text-align:right;font-weight:480}th:first-child,td:first-child{text-align:left}thead th{color:var(--muted);font-size:.79rem}tbody tr.selected{background:var(--tint);color:var(--a)}tbody th{font-weight:630}.formula{font-family:var(--mono);overflow-wrap:anywhere}.guide{font-size:.85rem;color:var(--muted)}.guide label{display:flex;gap:6px;align-items:center}.guide input{width:16px;height:16px}.goal{display:grid;gap:10px;grid-template-columns:repeat(3,1fr);margin-top:12px}.goal div{padding:10px 12px;background:var(--sub);border-radius:8px;font-size:.87rem;border-left:3px solid var(--b)}.goal .met{color:var(--a);border-color:var(--a)}.goal b{display:block;font-size:1rem}.sr{position:absolute;left:-9999px;overflow:hidden;height:1px;width:1px}
+@media(max-width:1150px){:root{--rail:217px}.rail{padding-inline:12px}.frame{padding-inline:20px}.figures{grid-template-columns:270px minmax(0,1fr)}.body{padding:15px}.controls{gap:12px}.action button{padding-inline:9px}.navitem{font-size:.83rem}.metric{padding-inline:10px}}
+@media(max-width:1010px){:root{--rail:0px}.rail{visibility:hidden;width:min(85vw,285px);padding:21px;box-shadow:0 0 0 100vmax #0000}.rail.open{visibility:visible}.rail.open+#cover{display:block;position:fixed;inset:0;background:#06100fc4;z-index:9}#openMenu,#closeMenu{display:block}.frame{padding-inline:19px}.top .frame{height:59px}.crumb .long{display:none}.short{display:inline}.navitem{padding:11px}.main{min-width:0}}
+@media(max-width:760px){.figures,.explain{grid-template-columns:minmax(0,1fr)}.frame{padding-inline:14px}.body{padding:13px}.prompt{padding:12px 14px}.topic{padding:19px 1px 15px}.intro{font-size:.96rem}.controls{gap:12px 15px}.tuner{flex:1 1 175px}.action{margin-left:0}.graph{min-height:220px;height:245px}#map{min-height:194px;height:202px}.boxhead{padding:11px 12px 4px}.mapfoot{font-size:.84rem;margin-bottom:7px}.top .tools button{padding:7px 9px}.tools .long{display:none}.crumb{font-size:.8rem}.figures{gap:10px}.metrics{grid-template-columns:repeat(2,1fr);gap:12px}.metric,.metric:first-child{padding:0;border:none}.metric strong{font-size:1.16rem}.scroll{gap:9px;padding-inline:10px}.scroll output{font-size:.77rem}.scroll button{min-width:69px;padding:6px}.goal{grid-template-columns:1fr;gap:6px}.goal div{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;padding:8px 10px}.navfoot{gap:18px}.navfoot a:last-child{text-align:right}.quiz{padding:15px}.explain{padding:14px}.choices{display:grid;grid-template-columns:1fr}table{font-size:.8rem}td,th{padding:7px 4px}thead th{font-size:.76rem}.qbuttons button{font-size:.84rem}.name{margin:18px 3px}.legend{font-size:.75rem}}
+@media(max-width:420px){.frame{padding-inline:10px}.tools{gap:5px}.tools button{font-size:.81rem}.body{padding:11px}.scroll{grid-template-columns:auto 1fr}.scroll output{grid-column:1/-1;text-align:center}.scroll button{min-width:77px}.navfoot a{font-size:.82rem}th,td{padding:6px 3px}.top .frame{gap:6px}.boxhead{gap:5px}.metric span{font-size:.76rem}.extra button{padding:7px 9px}}
+@media print{.rail,.top,.scroll,.navfoot,.action,.qbuttons{display:none!important}.main{margin:0}.frame{padding:0}.lab,.quiz,details{break-inside:avoid}.topic{padding:10px 0}}
+svg.graph{contain:size;flex:1 0 clamp(226px,16.8vw,285px)}
+h1:focus{outline:none}
+@media(max-width:760px){
+ svg.graph{flex:0 0 235px;height:235px}
+ svg#map{flex:0 0 186px;height:186px;min-height:186px}
+ .boxhead{padding-top:10px}.topic .over{letter-spacing:.09em}
+}
+@media(max-width:480px){
+ .tuner{font-size:.84rem}.controls{margin-bottom:12px;gap:8px 12px}
+ .topic{padding-top:14px}.prompt{font-size:.91rem}.tuner input[type=range]{margin-top:0}
+}
+.controls{margin-bottom:12px;gap:10px 22px;align-items:end}
+.controlgroup{border:0;margin:0;padding:0;min-width:0}.controlgroup legend,.control-label{font-size:.8rem;font-weight:570;color:var(--muted);margin-bottom:4px;padding:0}
+.segments{display:flex;flex-wrap:wrap;gap:5px;align-items:center}.segments button,.timebar button{font-size:.84rem;padding:6px 11px}
+.gainlabel{min-width:min(215px,100%);max-width:350px;flex:1}.gainlabel>span{display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:560;font-size:.85rem}
+.gainlabel output{font: .88rem var(--mono);color:var(--a)}.gainlabel input{height:22px}
+.scene{border:1px solid var(--line);border-radius:10px;background:var(--plot);padding:11px 14px;margin-bottom:13px}
+.scene h2{font-size:1rem;letter-spacing:-.012em}.scene p{font-size:.89rem;line-height:1.43;margin:4px 0 0;color:var(--muted)}.scene strong{color:var(--text)}
+.scenehead,.scene-line{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:3px 12px}.scenehead small,.scene-line small{font-size:.8rem}
+.rulerview{display:block;width:100%;height:81px}.rulerview text,.diagram text,.plot text{font:12px system-ui,"Segoe UI",sans-serif;fill:var(--muted)}
+.scene-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.scene-grid>div{border-left:2px solid var(--line);padding:0 11px}.scene-grid>div:first-child{border-color:var(--a)}.scene-grid strong,.scene-grid small{display:block}.scene-grid strong{font-size:1.03rem}.scene-grid small{font-size:.77rem}
+.ruleline{margin-top:8px;font: .89rem/1.45 var(--mono);overflow-wrap:anywhere}
+.scopes{display:grid;grid-template-columns:1.18fr 1fr;gap:12px}
+.scope{margin:0;border:1px solid var(--line);border-radius:11px;background:var(--plot);min-width:0;padding:10px 10px 4px}
+.scope figcaption{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 12px;padding:0 3px;min-height:27px}
+.scope h2{font-size:1rem;letter-spacing:-.01em}.scope .legend{gap:7px 11px;font-size:.77rem;min-height:16px}
+.swatch{display:inline-block;width:19px;border-top:2.5px solid var(--sw);vertical-align:middle;margin:0 5px 1px 0}.swatch.dashed{border-top-style:dashed}.swatch.dotted{border-top-style:dotted}
+.plot{width:100%;display:block;height:clamp(170px,14.5vw,226px);overflow:hidden;cursor:crosshair;font-variant-numeric:tabular-nums}
+.plot text{font-size:11px}.plot .axislabel{font-weight:600}
+.timebar{display:flex;flex-wrap:wrap;align-items:center;gap:7px 11px;margin:12px 0 10px;font-size:.83rem;color:var(--muted)}
+.timebar input{flex:1;min-width:55px;max-width:none;width:auto;margin:0}.timebar output{font:.86rem var(--mono);min-width:59px;color:var(--c)}
+.timeactions{display:flex;flex-wrap:wrap;gap:5px}#play{min-width:72px}
+.readings{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:9px 0 2px;background:transparent;gap:8px}
+.readings>div{border-left:2px solid var(--line);padding:0 10px;min-width:0}.readings>div:nth-child(1){border-color:var(--b)}.readings>div:nth-child(2){border-color:var(--a)}.readings>div:nth-child(3){border-color:var(--c)}
+.readings span{display:block;font-size:.78rem;color:var(--muted)}.readings strong{font-size:clamp(1.02rem,1.5vw,1.35rem);line-height:1.3;font-variant-numeric:tabular-nums}
+.matrix{width:100%;max-width:730px;margin:5px 0 7px;border-spacing:3px;border-collapse:separate;table-layout:fixed}.matrix th,.matrix td{border:none;text-align:center;padding:0}.matrix th{font-size:.78rem;font-weight:580;color:var(--muted)}.matrix th:first-child{width:18%;text-align:left}.matrix th small{display:block;font-size:.7rem;font-weight:450}
+.matrix button{width:100%;padding:4px 6px;font-size:.83rem;font-weight:540;line-height:1.34}.matrix button[aria-pressed=true]{font-weight:730}.matrix button[aria-pressed=true]:before{content:'✓ ';font-size:.8em}
+.calcstrip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:7px 0 0}.calcstrip div{background:var(--sub);border-radius:7px;padding:7px 10px;overflow-wrap:anywhere}.calcstrip small{font-size:.74rem;display:block}.calcstrip b{font-family:var(--mono);color:var(--a);font-size:.92rem}
+.satlayout{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(190px,.8fr);align-items:center;gap:14px}.diagram{display:block;width:100%;max-width:600px;min-width:0}.diagram text{fill:var(--text);font-size:13px}.diagram .modesmall{font-size:11px;fill:var(--muted)}
+.practice-fields{display:flex;flex-wrap:wrap;align-items:end;gap:8px 15px;width:100%}.practice-fields label{background:transparent;border:0;padding:0;display:grid;align-items:start;gap:3px;font-size:.87rem}.practice-fields input{color:var(--text);background:var(--plot);border:1px solid var(--line);border-radius:6px;padding:6px 8px;width:150px;height:35px;flex:auto;font: .95rem var(--mono)}.practice-fields .qstatus{font-size:.86rem;color:var(--muted);padding-bottom:7px}
+#answer a{color:inherit}.question-progress{font-weight:550;color:var(--a)}
+@media(max-width:900px){.scopes{grid-template-columns:1.05fr 1fr}.satlayout{grid-template-columns:minmax(0,1.12fr) minmax(155px,.7fr)}}
+@media(max-width:695px){.scopes{grid-template-columns:minmax(0,1fr);gap:9px}.plot{height:170px}.scene{padding:9px 10px}.scope{padding:8px 6px 2px}.scope h2{font-size:.93rem}.satlayout{grid-template-columns:1fr;gap:5px}.diagram{max-width:470px}.rulerview{height:76px}.readings>div{padding:0 6px}.timeactions{flex-basis:100%}.scene-grid>div{padding:0 5px}.calcstrip{gap:4px}.calcstrip div{padding:6px}.calcstrip b{font-size:.8rem}.timebar{gap:6px}.timebar input{min-width:60px}.practice-fields label{width:auto}.scene-grid strong{font-size:.9rem}.controls{gap:8px 15px}.readings strong{font-size:1rem}}
+@media(max-width:410px){.scene-grid{gap:3px}.scene-grid small,.matrix th,.readings span{font-size:.72rem}.scene p{font-size:.84rem}.matrix{border-spacing:2px}.matrix button{font-size:.78rem}.scene .ruleline{font-size:.78rem}.scope .legend{font-size:.72rem}.segments button,.timebar button{padding:5px 8px}.gainlabel{min-width:150px}.calcstrip small{font-size:.7rem}}
+@media print{.timebar{display:none}.scope,.scene{break-inside:avoid}}
+
+.lab .plot{height:clamp(190px,16.4vw,250px)}.scopes{grid-template-columns:1.14fr 1fr}
+#scene:empty{display:none}.scenehead{align-items:center}.callout{font-size:.82rem;color:var(--muted);margin:3px 0 0}
+.controls{align-items:flex-end}.gainlabel{min-width:min(170px,100%);max-width:265px}.gainlabel input{margin:4px 0 0}
+.pid-strip{display:grid;grid-template-columns:minmax(235px,1.2fr) minmax(175px,.8fr);gap:15px;align-items:center}
+.pid-strip svg{display:block;width:100%;max-height:112px}.pid-strip svg text{font:13px system-ui,sans-serif;fill:var(--text)}.pid-strip svg .micro{font-size:11px;fill:var(--muted)}
+.rulecard{display:grid;grid-template-columns:minmax(220px,1.1fr) minmax(190px,1fr);gap:15px;align-items:center}
+.rulecard table{width:100%;border-spacing:0;border-collapse:collapse;text-align:left;font-size:.84rem}.rulecard td,.rulecard th{padding:4px 7px;border-bottom:1px solid var(--line);text-align:left}
+.rulecard tr.active{background:var(--tint);color:var(--a)}.rulecard td:first-child{font-weight:650}
+.formula{font:.88rem/1.55 var(--mono);color:var(--a);overflow-wrap:anywhere}.scene .formula{color:var(--a)}.scene .small{font-size:.8rem}.compact{border:0;margin:3px 0;padding:0;line-height:1.3}
+.readings strong{white-space:normal}.actions-inline{display:flex;gap:7px;flex-wrap:wrap;align-items:center}.actions-inline button{font-size:.82rem;padding:5px 9px}
+#transfer{color:var(--a);font-size:.84rem}#transfer:not(:empty){margin:0 0 11px}.plot text.markerlabel{font-size:11px;font-weight:650;paint-order:stroke;stroke:var(--plot);stroke-width:3;stroke-linejoin:round;fill:var(--text)}
+#compareStats:empty{display:none}#compareStats{margin-top:9px}#compareStats table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:.84rem}
+#compareStats th,#compareStats td{padding:5px 8px;text-align:right;border-bottom:1px solid var(--line)}#compareStats th:first-child,#compareStats td:first-child{text-align:left}
+#compareStats caption{text-align:left;font-size:.82rem;color:var(--muted);margin-bottom:3px}.statusline{font-size:.82rem;color:var(--a)}
+.numericwrap{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.numericwrap label{background:transparent;border:0;cursor:text;padding:0;font-size:.9rem}
+.numericwrap input{width:140px;height:36px;border:1px solid var(--line);background:var(--plot);color:var(--text);border-radius:6px;padding:5px 8px;font: .95rem var(--mono)}
+@media(max-width:730px){.scopes{grid-template-columns:1fr}.lab .plot{height:185px}.rulecard{grid-template-columns:minmax(0,1fr);gap:8px}.pid-strip{grid-template-columns:1fr;gap:4px}.pid-strip svg{max-height:94px}.gainlabel{flex:1 1 135px;min-width:120px;max-width:none}.rulecard td,.rulecard th{padding:4px 4px}}
+@media(max-width:450px){#compareStats th,#compareStats td{font-size:.76rem;padding:4px 3px}.gainlabel{font-size:.83rem}.scene .small{font-size:.76rem}.lab .plot{height:177px}}
+
+</style>
+
+
+
+
+<style>
+.controls{gap:9px 17px;align-items:flex-end;margin-bottom:11px}.controlgroup{margin:0;padding:0;border:0;min-width:0}.controlgroup legend,.lablabel{font-size:.79rem;color:var(--muted);font-weight:560;padding:0;margin-bottom:3px}.select10{display:grid;gap:3px;font-size:.79rem;color:var(--muted)}.select10 select{padding:5px 8px;font-size:.84rem;max-width:100%}.tune10{display:block;flex:1 1 155px;min-width:145px;max-width:240px}.tune10 span{display:flex;justify-content:space-between;gap:8px;font-size:.84rem;font-weight:550}.tune10 output{color:var(--a);font:.84rem var(--mono)}.tune10 input{height:22px}
+.grid10{display:grid;grid-template-columns:minmax(0,1.03fr) minmax(0,1fr);gap:12px;align-items:stretch}.grid10.major{grid-template-columns:minmax(0,1.2fr) minmax(0,.88fr)}.panel10{border:1px solid var(--line);border-radius:11px;background:var(--plot);min-width:0;margin:0;padding:10px 12px 9px}.panel10 h2{font-size:1.01rem;letter-spacing:-.015em}.phead,.legend10,.action10,.tools10,.step10head,.step10nav,.formula10,.keyrow,.field10{display:flex;align-items:center;flex-wrap:wrap;gap:5px 9px}.phead,.step10head{justify-content:space-between}.phead small,.sub10,.tools10 .label{font-size:.77rem;color:var(--muted)}.legend10{min-height:22px;font-size:.74rem;color:var(--muted);gap:2px 11px}.legend10 .linekey{display:inline-block;width:18px;border-top:2.4px solid var(--sw);vertical-align:middle;margin-right:4px}.legend10 .dash{border-top-style:dashed}.legend10 .dotted{border-top-style:dotted}.legend10 .pointkey{color:var(--sw);font-size:.87rem;vertical-align:0;margin-right:4px}
+.plot10{display:block;width:100%;min-width:0;overflow:hidden;touch-action:pan-y;user-select:none}.wave10,.plane10,.stepplot10{height:clamp(201px,17vw,258px)}.bode10{height:clamp(127px,10.4vw,158px);cursor:crosshair}.wave10{cursor:crosshair}.plot10 text{font:11.5px system-ui,"Segoe UI",sans-serif;fill:var(--muted)}.plot10 .alabel{font-weight:600}.plot10 .tag10{fill:var(--text);font-weight:600;paint-order:stroke;stroke:var(--plot);stroke-width:3.5;stroke-linejoin:round}
+.action10{margin:8px 0 0;gap:5px}.action10 button,.tools10 button,.buttons10 button,.step10nav button,.minibtn{padding:5px 9px;font-size:.8rem}.field10{gap:6px;font-size:.8rem;color:var(--muted);margin-top:7px}.field10 input{flex:1;min-width:75px;width:auto;margin:0}.field10 output{font:.82rem var(--mono);color:var(--a)}.tools10{margin-bottom:9px;gap:5px 12px}.tools10:empty{display:none}.sourcenote,.plotnote{font-size:.79rem;color:var(--muted);margin-top:4px}.formtxt{font:.88rem/1.5 var(--mono);color:var(--a);overflow-wrap:anywhere}.formula10{font-size:.84rem;color:var(--muted);margin:4px 0 9px}.formula10 b{color:var(--text);font-weight:650}.big10{font-size:1.35rem;line-height:1.2;font-weight:650;font-variant-numeric:tabular-nums}
+.cards10{display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:7px 12px;margin:10px 0 0}.stat10{font-size:.76rem;color:var(--muted);border-left:2px solid var(--line);padding:0 8px;min-width:0}.stat10 strong{font-size:1.04rem;color:var(--text);display:block;font-variant-numeric:tabular-nums;line-height:1.3}.stat10:nth-child(3n+1){border-color:var(--a)}.stat10:nth-child(3n+2){border-color:var(--b)}.stat10:nth-child(3n){border-color:var(--c)}
+.workpanel{display:flex;flex-direction:column;justify-content:center;gap:8px}.workpanel p{font-size:.87rem;color:var(--muted);margin:0}.formrow{border-left:2px solid var(--line);padding:3px 9px}.formrow small{display:block;font-size:.75rem}.formrow b{font:.94rem var(--mono);color:var(--a)}.rowtab{width:100%;border-collapse:collapse;font-size:.83rem;font-variant-numeric:tabular-nums}.rowtab th,.rowtab td{padding:4px 6px;text-align:right;border-bottom:1px solid var(--line)}.rowtab th:first-child,.rowtab td:first-child{text-align:left}.rowtab th{color:var(--muted);font-size:.74rem;font-weight:570}.rowtab .now{background:var(--tint);color:var(--a)}.rowtab caption{text-align:left;color:var(--muted);font-size:.77rem;margin-bottom:4px}.formulaBox{padding:8px 10px;border-radius:6px;background:var(--sub);font:.86rem/1.5 var(--mono);color:var(--a);overflow-wrap:anywhere}.badgeval{font-size:.84rem;font-variant-numeric:tabular-nums}
+.stage10{padding:10px 12px;border:1px solid var(--line);border-radius:9px;background:var(--plot);margin-bottom:10px}.stage10 h2{font-size:1rem}.stage10 h2 small{color:var(--a);font-size:.77rem;margin-right:7px}.stage10 p{font-size:.87rem;color:var(--muted);margin:5px 0 0}.step10nav{gap:4px}.step10nav [data-stage]{min-width:26px;padding:4px 6px}.answerField{display:flex;align-items:center;gap:8px}.answerField input{color:var(--text);background:var(--plot);border:1px solid var(--line);border-radius:6px;width:127px;height:34px;padding:5px 7px;font: .94rem var(--mono)}.readingnote{color:var(--a);font-size:.81rem;min-height:1.2em;margin-top:6px}.ledger{margin-top:8px}.ledger summary{padding:6px 9px;font-size:.81rem}.ledger>div{padding:5px 9px 9px}.ledger:not([open]){margin:8px 0 0}.ledger[open]{margin:8px 0 0}.dl10{display:grid;gap:5px;margin:2px 0 0}.dl10 div{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding:3px 0;font-size:.85rem}.dl10 span{color:var(--muted)}.dl10 b{font-variant-numeric:tabular-nums}.cursorhint{margin-top:1px}
+@media(max-width:760px){.grid10,.grid10.major{grid-template-columns:minmax(0,1fr)}.panel10{padding:9px}.wave10,.plane10,.stepplot10{height:205px}.bode10{height:136px}.controls{gap:8px 13px}.tune10{max-width:unset;min-width:145px}.cards10{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.rowtab td,.rowtab th{padding:4px}.workpanel{gap:7px}.stage10{padding:8px 10px}.step10head{align-items:flex-start}.legend10{font-size:.72rem}.tools10{gap:5px}.tools10 button,.buttons10 button{padding:5px 8px;font-size:.77rem}}
+@media(max-width:410px){.frame{padding-inline:9px}.panel10{padding-inline:7px}.tune10{min-width:135px}.grid10{gap:9px}.wave10,.plane10,.stepplot10{height:194px}.bode10{height:131px}.step10nav [data-stage]{min-width:24px}.stat10{padding:0 6px}.stat10 strong{font-size:.96rem}}
+@media print{.action10,.field10,.tools10,.step10nav{display:none}.panel10{break-inside:avoid}}
+</style>
+
+<style>.tune10>span{flex-wrap:wrap;gap:2px 9px;line-height:1.3}.tuneName{font-weight:550;white-space:nowrap}.tune10>span>output{white-space:nowrap;margin-left:auto}.fraction10{display:inline-grid;grid-template-rows:auto auto;text-align:center;max-width:100%}.fraction10>span:first-child{border-bottom:1px solid currentColor;padding:0 4px 2px}.fraction10>span+span{padding:2px 4px 0}</style>
+</head>
+<body>
+<a class="skip" href="#lesson">Skip to experiment</a>
+<aside class="rail" id="sidebar" aria-label="Module navigation">
+ <div class="railhead"><a href="#sine-test" class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M2 18h7l4-11 6 19 4-12h7" stroke="currentColor" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Control <b class="accent">Lab</b><small>ECEN 470</small></span></a><button id="closeMenu" aria-label="Close lessons">✕</button></div>
+ <div class="name"><span class="over">Module 10</span>Frequency Response<br>and Building Bode Plots</div>
+ <div class="progress"><div class="between"><span>Checks passed</span><span id="count">0 / 6</span></div><progress id="prog" value="0" max="6" aria-label="Checks passed"></progress></div>
+ <nav id="links" aria-label="Lessons"></nav>
+ <div class="bottom"><p id="localMsg">Progress stays in this browser.</p><button id="clear">Clear progress</button></div>
+</aside>
+<div id="cover"></div>
+<div class="main" id="main">
+<header class="top"><div class="frame between">
+ <div class="tools"><button id="openMenu" aria-controls="sidebar" aria-expanded="false" aria-label="Show lessons">☰ <span class="long">Lessons</span></button><div class="crumb"><b>Module 10</b><span class="long"> &nbsp; / &nbsp; Frequency Response and Building Bode Plots</span></div></div>
+ <div class="tools"><button id="theme" title="Switch light or dark theme" aria-label="Switch light or dark theme"></button><button id="save" title="Download a fresh offline copy" aria-label="Download HTML"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2v11m-4-4 4 4 4-4M3 13v4h14v-4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Save HTML</span></button></div>
+</div></header>
+<main class="frame" id="lesson" tabindex="-1">
+ <noscript>Please open this file in a browser with JavaScript enabled to use the interactive plots.</noscript>
+ <section class="topic"><div class="over" id="eyebrow"></div><h1 id="title" tabindex="-1"></h1><p class="intro" id="intro"></p></section>
+ <section class="lab" aria-label="Interactive experiment">
+  <div id="prompt" class="prompt"></div>
+  <div class="body">
+   <div id="stagebar"></div>
+   <div id="controls" class="controls"></div>
+   <div id="experiment"></div>
+   <div class="caption" id="caption"></div>
+  </div>
+ </section>
+
+ <details id="math"><summary>Show the math</summary><div class="explain" id="work"></div></details>
+ <section class="quiz" aria-labelledby="question"><div class="over" id="checklabel">Quick check</div><h2 id="question"></h2><div id="choices" class="choices" role="group" aria-labelledby="question"></div><div class="qbuttons" id="qbuttons"></div><div class="answer" id="answer" role="status"></div></section>
+ <nav class="navfoot between" id="navfoot" aria-label="Previous and next lesson"></nav>
+ <footer><p id="source"></p><p>ECEN 470 · Control Lab M10 · All calculations run offline. Save HTML gives you a clean copy.</p></footer>
+</main>
+</div>
+
+
+
+
+
+<script>
+'use strict';
+const original='<!doctype html>\n'+document.documentElement.outerHTML;
+const filename='ControlLab-M10-Frequency-Response-and-Building-Bode-Plots.html';
+const lessons=[
+ {
+  id:'sine-test',name:'Measure two waves',group:'Measure the response',title:'What changes when a system follows a sine wave?',
+  intro:'Imagine a motor following a target that moves back and forth. Once the starting motion dies away, the output repeats at the input frequency. Its height and timing tell us how well it follows.',
+  prompt:'At a faster input frequency, will the output crest fall farther behind within a cycle? Align the cursor with the first output crest and record Low, At corner, and High.',
+  source:'W08-2, pp. 1–3 · Sinusoidal response and the first-order pole. The 3 rad/s setting also appears in the PS10 opening experiment.',
+  math:[
+   ['Measure height','Amplitude is the distance from the centerline to a crest. The gain is output amplitude divided by input amplitude. Doubling the input of this linear model doubles the output. The ratio stays the same.'],
+   ['Measure the delay','Angular frequency ω is in radians per second. Frequency f in hertz counts whole cycles per second, so ω = 2πf. A full cycle takes T = 2π/ω seconds. If the output crest comes Δt seconds later, phase = −360° × Δt/T. A delay of one-eighth of a cycle gives −45°.'],
+   ['Place two dots','Magnitude in decibels is 20 log₁₀(output amplitude / input amplitude). A ratio of 1 gives 0 dB, 2 gives +6.02 dB, and 0.5 gives −6.02 dB. The phase dot uses the same frequency on the lower plot. Each equal horizontal step of one decade multiplies frequency by ten.'],
+   ['Compare the two plants','The lecture plant is H(s) = 10/(s + 10). The PS10 bench uses H(s) = 1/(1 + s/3). Both have unit gain at zero frequency. At their own corner, the amplitude ratio is 1/√2, the magnitude is −3.0103 dB, and the phase is −45°. The scope shows steady sinusoidal motion.']
+  ]
+ },
+ {
+  id:'complex-gain',name:'Read the complex gain',group:'',title:'How does one arrow predict both readings?',
+  intro:'Replace s with jω in the transfer function. The result is a point on the complex plane. Draw an arrow from zero to that point. Its length gives the amplitude ratio and its angle gives the phase shift.',
+  prompt:'Choose the second-order plant and sweep past 10 rad/s. At 10 the arrow points straight down. Predict which quadrant it enters next.',
+  source:'W08-2, pp. 1–2 · The three worked frequency-response examples.',
+  math:[
+   ['Three ways to write the same response','The symbol j satisfies j² = −1. Rectangular form gives the horizontal and vertical parts, H = a + jb. Polar form is M∠φ. Exponential form is M exp(jφ), with φ in radians. M = √(a² + b²) and φ = atan2(b, a).'],
+   ['A real pole','For H(s) = 5/(s + 10), M = 5/√(100 + ω²) and φ = −atan(ω/10). The low-frequency gain is 0.5, or −6.02 dB. At the corner it drops a further 3.01 dB.'],
+   ['A real zero and a real pole','For H(s) = (s + 2)/(s + 20), M = √(4 + ω²)/√(400 + ω²). The angle is atan(ω/2) − atan(ω/20). The zero starts adding phase at a lower frequency than the pole, so the net phase is positive between the corners.'],
+   ['A pair of poles','For H(s) = 100/(s² + 2s + 100), the denominator at jω is (100 − ω²) + j2ω. Use φ = −atan2(2ω, 100 − ω²) to keep the quadrant. At ω = 10, H = −j5.']
+  ]
+ },
+ {
+  id:'factor-atlas',name:'Try one Bode factor',group:'Build a hand sketch',title:'What does one pole or zero contribute?',
+  intro:'A Bode sketch builds a complex response out of simple shapes. A real pole bends the magnitude line down, while a real zero bends it up. The phase plot shows whether the output moves earlier or later in the cycle.',
+  prompt:'Compare the left-half-plane zero with the right-half-plane zero. They have the same magnitude curve. Look for the difference on the phase plot.',
+  source:'W08-2, pp. 2–4 and 7–9 · First-order factors, origin factors, complex pairs, and the lecture summary table.',
+  math:[
+   ['A corner changes the slope','A normalized factor 1 + s/ωc changes behavior near ωc. At low frequency its magnitude is close to 1. At high frequency it is about ω/ωc. A zero therefore adds +20 dB/decade above the corner. Placing it in the denominator gives a pole and −20 dB/decade.'],
+   ['Sketch the phase','For a real left-half-plane zero, draw 0° up to 0.1ωc, then +45° per decade to 10ωc, then +90°. A real pole has the opposite signs. The exact angle curves smoothly and equals ±45° at the corner.'],
+   ['Origins and signs','An origin zero s/ω₀ already has slope +20 dB/decade and phase +90° at every positive frequency. An origin pole is its reciprocal. A right-half-plane zero 1 − s/ωc has the same magnitude as 1 + s/ωc and the opposite phase.'],
+   ['Two poles or two zeros','A normalized pole pair changes the high-frequency slope by −40 dB/decade and tends to −180°. A zero pair reverses both signs. At ωₙ the pole pair has magnitude 1/(2ζ) and the zero pair has magnitude 2ζ. The straight-line magnitude sketch misses the resonant peak or dip.']
+  ]
+ },
+ {
+  id:'build-sketch',name:'Add the factors',group:'',title:'How do the pieces make one Bode plot?',
+  intro:'A transfer function multiplies its factors. Decibels turn that multiplication into addition. Phase angles also add. Start with the constant gain, then include one factor at a time.',
+  prompt:'Advance from the origin zero to the first pole. Predict the new slope above 1,000 rad/s. Compare the running sketch with the exact sum.',
+  source:'W08-2, pp. 4–5 · Worked multi-factor magnitude and phase construction.',
+  math:[
+   ['Write the normalized factors','H(s) = 100(s/10)(1 + s/10⁵) / [(1 + s/10³)(1 + s/10⁶)]. The constant contributes +40 dB. The origin zero contributes 20 log₁₀(ω/10) and +90°. The other three corners are at 10³, 10⁵, and 10⁶ rad/s.'],
+   ['Carry the slope through each corner','Start at +20 dB/decade. The 10³ pole subtracts 20, leaving a flat line. The 10⁵ zero adds 20, and the 10⁶ pole subtracts 20 again. The final high-frequency asymptote is flat at 100 dB.'],
+   ['Anchor the levels','At 0.1 rad/s the initial asymptote is 40 + 20 log₁₀(0.1/10) = 0 dB. Four decades of +20 bring it to 80 dB at 10³. The line stays at 80 dB until 10⁵ and rises to 100 dB at 10⁶.'],
+   ['Sum the phase contributions','The unwrapped exact phase is 90° − atan(ω/10³) + atan(ω/10⁵) − atan(ω/10⁶). For the hand sketch, draw each transition from a tenth to ten times its corner and add the angles. Overlapping transitions can reinforce or offset each other.']
+  ]
+ },
+ {
+  id:'group-sketch',name:'Sketch the group example',group:'',title:'Can you sketch (s + 1000) / s²?',
+  intro:'Build your own straight-line sketch for the lecture’s group exercise. Your four choices control the drawing. Once you have a prediction, reveal the exact response and compare both plots.',
+  prompt:'First factor 1000 out of the numerator. Then count the poles at the origin, place the corner, and choose what the finite factor does to phase.',
+  source:'W08-2, pp. 5–6 · Group sketch with a real zero and two integrators.',
+  math:[
+   ['Normalize','s + 1000 = 1000(1 + s/1000). Thus H(s) = 1000(1 + s/1000)/s². The constant contributes 20 log₁₀(1000) = 60 dB.'],
+   ['Start at 1 rad/s','Each origin pole contributes −20 dB/decade and −90°. At 1 rad/s each contributes 0 dB. So the first segment starts at 60 dB, falls 40 dB/decade, and has phase close to −180°.'],
+   ['Turn at the zero','At 1000 rad/s the numerator zero adds +20 dB/decade. The next segment falls at −20 dB/decade. The hand sketch reads −60 dB at this corner. The exact value there is −56.9897 dB.'],
+   ['Add phase','Unwrapped phase is −180° + atan(ω/1000). It reaches −135° at 1000 rad/s and approaches −90° at high frequency. The corresponding phase sketch rises over 100 to 10,000 rad/s.']
+  ]
+ },
+ {
+  id:'resonance',name:'Connect resonance to damping',group:'Read the response',title:'Why does a lightly damped stage ring?',
+  intro:'Repeated pushes can build a large motion when their timing matches a lightly damped stage. The frequency plot shows the amplification. The step plot shows the same stage ringing after one sudden command.',
+  prompt:'Set damping to 0.40. Compare Natural frequency with Resonant peak, then raise damping to 0.80. Watch both the frequency peak and the step overshoot.',
+  source:'W08-2, pp. 7–9 · Complex pole pairs, phase, resonance, and bandwidth. The step response uses the second-order model from Module 04.',
+  math:[
+   ['At the natural frequency','Use H(s) = ωₙ²/(s² + 2ζωₙs + ωₙ²). Set r = ω/ωₙ. The denominator becomes (1 − r²) + j2ζr. At r = 1 the phase is −90° and the magnitude is exactly 1/(2ζ). Below ωₙ, raising ζ makes the phase more negative. Above ωₙ it moves the phase toward −90°. Turn on the 0.40 reference to compare both sides.'],
+   ['Locate the actual peak','For ζ < 1/√2, ωᵣ = ωₙ√(1 − 2ζ²) and Mᵣ = 1/[2ζ√(1 − ζ²)]. With light damping, ωᵣ is near ωₙ, so the notes use 1/(2ζ) as a peak estimate. At or above ζ = 1/√2, this low-pass response has no positive-frequency peak above its DC gain.'],
+   ['Read tracking bandwidth','This transfer function has unit DC gain. Its bandwidth is the frequency where the amplitude falls to 1/√2 of that gain, or −3.0103 dB. With a resonant peak, follow the falling side until it crosses that level.'],
+   ['Connect back to poles','For 0 < ζ < 1 the poles are −ζωₙ ± jωₙ√(1 − ζ²). A smaller ζ means slower decay at the same ωₙ. Unit-step overshoot is 100 exp[−πζ/√(1 − ζ²)] percent. A step can still overshoot even after the frequency peak has disappeared.']
+  ]
+ }
+];
+const buildSteps=[
+ ['Start with the constant','A gain of 100 lifts the entire magnitude plot to +40 dB and adds 0° of phase.'],
+ ['Add the zero at the origin','Multiply by s/10. The magnitude now climbs 20 dB every decade and phase gains 90°.'],
+ ['Add the pole at 10³','The pole subtracts 20 dB/decade beyond its corner. The rising line levels off.'],
+ ['Add the zero at 10⁵','The zero brings back an upward slope. Its phase contribution starts a decade before its corner.'],
+ ['Add the pole at 10⁶','The last pole flattens the high-frequency magnitude. Compare the hand sketch with the exact response.']
+];
+const groupSteps=[
+ ['Normalize the numerator','Choose the multiplier outside (1 + s/ωc). The low-frequency intercept follows from this number.'],
+ ['Count poles at zero','Each factor of 1/s starts with −20 dB/decade and −90°. Set the number of factors in 1/s².'],
+ ['Locate the finite corner','Read ωc after writing the finite factor as 1 + s/ωc. Place the break on the log axis.'],
+ ['Choose the finite factor','Decide whether this factor is a pole or a zero and which half-plane it belongs to. Then reveal the exact curves.']
+];
+
+const $=id=>document.getElementById(id);
+const html=(id,s)=>{$(id).innerHTML=s;}, txt=(id,s)=>{$(id).textContent=s;};
+const bind=(id,event,fn)=>$(id).addEventListener(event,fn),onClick=(id,fn)=>bind(id,'click',fn);
+const clamp=(x,lo,hi)=>Math.min(hi,Math.max(lo,x)),DEG=180/Math.PI,TAU=2*Math.PI;
+const db=x=>20*Math.log10(x), amp=d=>10**(d/20);
+function fmt(n,d=3){
+ if(!Number.isFinite(n))return '—';
+ const v=Number(n.toFixed(d));return String(v).replace('-','−');
+}
+function freq(w){return w>=1000?Number(w.toPrecision(5)).toLocaleString('en-US',{maximumFractionDigits:2}):fmt(w,w<1?4:3);}
+const col={mint:'var(--a)',amber:'var(--b)',purple:'var(--c)',blue:'var(--d)',muted:'var(--muted)',axis:'var(--axis)',grid:'var(--grid)',plot:'var(--plot)',text:'var(--text)'};
+function readValue(key,fallback){try{return localStorage.getItem('controlLab.m10.'+key)??fallback;}catch{return fallback;}}
+function saveValue(key,value){try{localStorage.setItem('controlLab.m10.'+key,value);}catch{txt('localMsg','Readings and checks stay available while this file is open.');}}
+const passed=new Set(readValue('passed','').split(',').filter(id=>lessons.some(l=>l.id===id)));
+const state=[
+ {w:10,plant:'lecture',A:1,q:.375,exact:false},
+ {w:10,plant:'low'},
+ {w:10,kind:'pole',c:10,zeta:.3,mirror:true},
+ {w:1000,stage:0,exact:true},
+ {w:1,stage:0,k:1,n:1,c:100,kind:'pole',exact:false},
+ {w:10,wn:10,zeta:.4,reference:false}
+];
+const recorded={lecture:[],primer:[]};
+function restoreReadings(){
+ try{
+  const saved=JSON.parse(readValue('sines','{}'));
+  for(const id of Object.keys(recorded)){
+   const wc=id==='lecture'?10:3;
+   if(Array.isArray(saved?.[id]))recorded[id]=saved[id].filter(p=>p&&[p.w,p.db,p.ph].every(Number.isFinite)&&p.w>=wc*.1-1e-10&&p.w<=wc*10+1e-8&&p.db>=-60&&p.db<=1&&p.ph>=-100&&p.ph<=1).slice(-1200);
+  }
+ }catch{}
+}
+restoreReadings();
+let index=0, animation=0, animationLast=0, traceCycle=null, note='',bodeConfig=null, waveGeom=null, planeGeom=null;
+const chartGeom=new Map();
+const V=()=>state[index];
+const c0=()=>state[0].plant==='lecture'?10:3;
+const atlasNames={pole:'Real pole (LHP)',zero:'Real zero (LHP)',rhp:'Real zero (RHP)',originZ:'Zero at the origin',originP:'Pole at the origin',pairP:'Complex pole pair',pairZ:'Complex zero pair'};
+const polarNames={low:'5/(s + 10)',lead:'(s + 2)/(s + 20)',pair:'100/(s² + 2s + 100)'};
+const origin=k=>k==='originZ'||k==='originP',paired=k=>k==='pairP'||k==='pairZ';
+function rangeFor(i=index){
+ const v=state[i];
+ if(i===0)return [c0()/10,c0()*10];
+ if(i===1)return [.1,1000];
+ if(i===2)return [v.c/100,v.c*100];
+ if(i===3)return [.1,1e7];
+ if(i===4)return [1,1e6];
+ return [v.wn/10,v.wn*10];
+}
+function fromDial(x,domain=rangeFor()){return domain[0]*(domain[1]/domain[0])**(x/1000);}
+function toDial(w,domain=rangeFor()){return Math.round(1000*Math.log(w/domain[0])/Math.log(domain[1]/domain[0]));}
+function factor(kind,w,c=1,zeta=.3) {
+ const r=w/c,dec=Math.log10(r),u=clamp((dec+1)/2,0,1);
+ if(origin(kind)){
+  const sign=kind==='originZ'?1:-1,mag=sign*db(r),phase=90*sign;
+  return {db:mag,ph:phase,sd:mag,sp:phase};
+ }
+ if(paired(kind)){
+  const sign=kind==='pairZ'?1:-1,re=1-r*r,im=2*zeta*r;
+  return {db:sign*db(Math.hypot(re,im)),ph:sign*DEG*Math.atan2(im,re),sd:sign*40*Math.max(0,dec),sp:sign*180*u};
+ }
+ const magSign=kind==='pole'?-1:1,phaseSign=kind==='zero'?1:-1;
+ return {db:magSign*db(Math.hypot(1,r)),ph:phaseSign*DEG*Math.atan(r),sd:magSign*20*Math.max(0,dec),sp:phaseSign*90*u};
+}
+function gain(k){return {db:db(k),ph:0,sd:db(k),sp:0};}
+function sum(terms){
+ return terms.reduce((a,b)=>({db:a.db+b.db,ph:a.ph+b.ph,sd:a.sd+b.sd,sp:a.sp+b.sp}),{db:0,ph:0,sd:0,sp:0});
+}
+// Complex division follows the PS10 sinusoid bench. Keep the quadrant when reading the angle.
+function divide(ar,ai,br,bi){
+ const den=br*br+bi*bi;return {re:(ar*br+ai*bi)/den,im:(ai*br-ar*bi)/den};
+}
+function complexGain(key,w){
+ const z=key==='low'?divide(5,0,10,w):key==='lead'?divide(2,w,20,w):divide(100,0,100-w*w,2*w);
+ const M=Math.hypot(z.re,z.im),rad=Math.atan2(z.im,z.re);
+ return {...z,M,rad,ph:rad*DEG,db:db(M)};
+}
+function sineReading(){
+ const v=state[0],value=factor('pole',v.w,c0()),M=amp(value.db),qTrue=.25-value.ph/360,T=TAU/v.w;
+ const y=v.A*M*Math.sin(TAU*v.q+value.ph/DEG);
+ return {M,T,phase:value.ph,qTrue,y,measuredDb:db(y/v.A),measuredPhase:-360*(v.q-.25),dt:(v.q-.25)*T,close:Math.abs(v.q-qTrue)<=.0085};
+}
+const factorLabels=['Gain 100','s/10','1/(1 + s/10³)','1 + s/10⁵','1/(1 + s/10⁶)'];
+function buildTerms(w){
+ return [gain(100),factor('originZ',w,10),factor('pole',w,1e3),factor('zero',w,1e5),factor('pole',w,1e6)];
+}
+function built(w,stage=state[3].stage){return sum(buildTerms(w).slice(0,stage+1));}
+function groupResponse(w,k,n,c,kind){
+ const or=factor('originP',w);return sum([gain(k),...Array(n).fill(or),factor(kind,w,c)]);
+}
+function trial(w){const v=state[4];return groupResponse(w,v.k,v.n,v.c,v.kind);}
+function groupTruth(w){return groupResponse(w,1000,2,1000,'zero');}
+function resonance(wn,z){
+ const peak=z<Math.SQRT1_2,omegaR=peak?wn*Math.sqrt(1-2*z*z):null;
+ const Mr=peak?1/(2*z*Math.sqrt(1-z*z)):1;
+ const a=1-2*z*z,bw=wn*Math.sqrt(a+Math.hypot(a,1));
+ const over=z<1?100*Math.exp(-Math.PI*z/Math.sqrt(1-z*z)):0;
+ return {peak,omegaR,Mr,bw,over};
+}
+function stepOutput(t,wn,z){
+ const u=wn*t;
+ if(z===1)return 1-(1+u)*Math.exp(-u);
+ const a=Math.sqrt(1-z*z);
+ return 1-Math.exp(-z*u)*(Math.cos(a*u)+z/a*Math.sin(a*u));
+}
+function factorText(k,c,z){
+ const n=freq(c),term='s/'+n;
+ if(k==='zero')return '1 + '+term;
+ if(k==='rhp')return '1 − '+term;
+ if(k==='pole')return '1/(1 + '+term+')';
+ if(k==='originZ')return term;
+ if(k==='originP')return n+'/s';
+ const expr='(s/'+n+')² + '+fmt(2*z)+'(s/'+n+') + 1';return k==='pairZ'?expr:'1/['+expr+']';
+}
+function slopes(k){
+ if(origin(k))return k==='originZ'?[20,20]:[-20,-20];
+ return [0,k==='pairP'?-40:k==='pairZ'?40:k==='pole'?-20:20];
+}
+function signed(n,d=2){return (n>1e-10?'+':'')+fmt(n,d);}
+function nearestRegionSlope(stage,w){
+ let slope=stage>=1?20:0;
+ if(stage>=2&&w>=1000)slope-=20;
+ if(stage>=3&&w>=1e5)slope+=20;
+ if(stage>=4&&w>=1e6)slope-=20;
+ return slope;
+}
+
+const seg=(x1,y1,x2,y2,c,width=1,dash='')=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${width}"${dash?` stroke-dasharray="${dash}"`:''}/>`;
+const lab=(x,y,s,anchor='middle',cls='')=>`<text x="${x}" y="${y}" text-anchor="${anchor}" class="${cls}">${s}</text>`;
+const dot=(x,y,r,fill,stroke='none',sw=1.5)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`;
+const path=(d,c,width=2.4,dash='')=>`<path d="${d}" stroke="${c}" stroke-width="${width}" fill="none" stroke-linecap="round" stroke-linejoin="round"${dash?` stroke-dasharray="${dash}"`:''}/>`;
+const key=(c,s,style='')=>style==='point'||style==='ring'?`<span><b class="pointkey" style="--sw:${c}">${style==='point'?'●':'○'}</b>${s}</span>`:`<span><i class="linekey ${style}" style="--sw:${c}"></i>${s}</span>`;
+const stat=(name,value,unit='')=>`<div class="stat10"><span>${name}</span><strong>${value}</strong>${unit?`<span>${unit}</span>`:''}</div>`;
+const cards=(...items)=>'<div class="cards10">'+items.join('')+'</div>';
+function size(el){
+ const b=el.getBoundingClientRect(),w=Math.max(190,Math.round(b.width)),h=Math.max(95,Math.round(b.height));el.setAttribute('viewBox',`0 0 ${w} ${h}`);return {w,h};
+}
+function ticks(lo,hi,maxNum){
+ const raw=(hi-lo)/maxNum,base=10**Math.floor(Math.log10(raw)),step=([1,2,2.5,5,10].find(v=>v>=raw/base-1e-8)||10)*base;
+ const a=[];for(let i=Math.ceil(lo/step-1e-8);i<=Math.floor(hi/step+1e-8);i++)a.push(i*step);return a;
+}
+function axisFreq(x){
+ const exp=Math.round(Math.log10(x));
+ if(exp>=3 && Math.abs(10**exp/x-1)<1e-8)return '10'+String(exp).split('').map(ch=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[+ch]).join('');
+ return fmt(x,x<.1?3:2);
+}
+function decTicks(lo,hi,pixels){
+ const rows=[],n=Math.round(Math.log10(hi/lo)),stride=Math.max(1,Math.ceil(n/Math.max(3,Math.floor(pixels/41))));
+ for(let i=0;i<=n;i++){
+  const x=lo*10**i;
+  rows.push({x,major:true,label:i%stride===0||i===n});
+  if(i<n)for(const m of [2,5])rows.push({x:x*m,major:false,label:false});
+ }
+ return rows;
+}
+function series(name,c,fn,sketch=false,dash=''){return {name,c,fn,sketch,dash};}
+function curveVal(line,w,phase){const a=line.fn(w);return phase?(line.sketch?a.sp:a.ph):(line.sketch?a.sd:a.db);}
+function bodeOptions(){
+ const v=V(),domain=rangeFor();let lines=[],markers=[],points=[],preview=null,fig='Magnitude and phase',magLimits=null,phaseLimits=null,reference=null;
+ if(index===0){
+  if(v.exact)lines=[series('Exact response',col.blue,w=>factor('pole',w,c0()),false,'5 4')];
+  points=recorded[v.plant];const m=sineReading();
+  preview={w:v.w,db:m.measuredDb,ph:m.measuredPhase};magLimits=[-42,4];phaseLimits=[-100,8];markers=[{w:c0(),label:'corner'}];
+ }else if(index===1){
+  lines=[series('Exact response',col.mint,w=>complexGain(v.plant,w))];
+  markers=(v.plant==='lead'?[2,20]:[10]).map(w=>({w,label:axisFreq(w)}));
+ }else if(index===2){
+  lines=[series('Hand sketch',col.amber,w=>factor(v.kind,w,v.c,v.zeta),true,'7 4'),series('Exact',col.mint,w=>factor(v.kind,w,v.c,v.zeta))];
+  if(v.kind==='rhp'&&v.mirror)lines.push(series('LHP zero',col.purple,w=>factor('zero',w,v.c),false,'2 4'));
+  markers=[{w:v.c,label:origin(v.kind)?'reference':'corner'}];
+ }else if(index===3){
+  if(v.stage>0)lines.push(series('Previous sketch',col.purple,w=>built(w,v.stage-1),true,'2 5'));
+  lines.push(series('Running sketch',col.amber,w=>built(w),true,'7 4'));
+  if(v.exact)lines.push(series('Exact sum',col.mint,w=>built(w)));
+  markers=[1000,1e5,1e6].slice(0,Math.max(0,v.stage-1)).map(w=>({w,label:axisFreq(w)}));
+ }else if(index===4){
+  lines=[series('Your sketch',col.amber,trial,true,'7 4')];
+  if(v.exact)lines.push(series('Exact exercise',col.mint,groupTruth));
+  markers=[{w:v.c,label:'your corner'}];
+ }else{
+  lines=[series('Selected pair',col.mint,w=>factor('pairP',w,v.wn,v.zeta))];
+  if(v.reference&&v.zeta!==.4)lines.push(series('ζ = 0.40',col.purple,w=>factor('pairP',w,v.wn,.4),false,'5 4'));
+  markers=[{w:v.wn,label:'ωₙ'}];reference={value:db(Math.SQRT1_2),label:'−3 dB'};
+ }
+ return {domain,lines,markers,points,preview,fig,magLimits,phaseLimits,reference};
+}
+function bodePanel(){
+ bodeConfig=bodeOptions();const o=bodeConfig;
+ const keys=o.lines.map(l=>key(l.c,l.name,l.dash==='2 4'||l.dash==='2 5'?'dotted':l.dash?'dash':'')).join('');
+ return `<figure class="panel10"><figcaption><div class="phead"><h2>${o.fig}</h2><small>Log frequency</small></div><div class="legend10">${index===0?key(col.mint,'Recorded','point')+key(col.purple,'Cursor reading','ring'):''}${keys}</div></figcaption>
+ <svg class="plot10 bode10" role="img" id="magPlot" aria-label="Bode magnitude in decibels versus logarithmic angular frequency"></svg>
+ <svg class="plot10 bode10" role="img" id="phasePlot" aria-label="Bode phase in degrees versus the same angular frequency"></svg>
+ <div class="plotnote cursorhint">Click either plot or use the frequency slider to move the shared cursor.</div></figure>`;
+}
+function drawBodeChart(id,phase){
+ const el=$(id);if(!el)return;
+ const {w,h}=size(el),o=bodeConfig,domain=o.domain,[lo,hi]=domain;
+ const L=42,R=w-10,T=19,B=h-(phase?32:8),X=x=>L+Math.log10(x/lo)/Math.log10(hi/lo)*(R-L);
+ const xs=Array.from({length:271},(_,i)=>lo*(hi/lo)**(i/270)),special=[V().w,...o.markers.map(m=>m.w)];
+ if(index===5){const r=resonance(V().wn,V().zeta);if(r.peak)special.push(r.omegaR);}
+ xs.push(...special.filter(x=>x>=lo&&x<=hi));xs.sort((a,b)=>a-b);
+ const data=o.lines.map(l=>xs.map(x=>curveVal(l,x,phase))),vals=data.flat();
+ const fixed=phase?o.phaseLimits:o.magLimits;
+ let low,high;
+ if(fixed){[low,high]=fixed;}
+ else{
+  if(!phase&&o.reference)vals.push(o.reference.value);
+  const min=Math.min(...vals),max=Math.max(...vals),span=max-min,minimum=phase?30:16;
+  const pad=Math.max(span*.09,(minimum-span)/2,phase?2.5:1);
+  low=min-pad;high=max+pad;
+ }
+ const Y=y=>B-(y-low)/(high-low)*(B-T),clipID=id+'Clip';
+ chartGeom.set(id,{L,R,T,B,lo,hi,X,Y});
+ let grid='',axis='';
+ for(const p of decTicks(lo,hi,R-L)){
+  grid+=seg(X(p.x),T,X(p.x),B,p.major?col.grid:col.grid,p.major?1:.5,p.major?'':'2 5');
+  if(phase&&p.label)axis+=lab(X(p.x),B+14,axisFreq(p.x),p.x<=lo*(1+1e-10)?'start':p.x>=hi*(1-1e-10)?'end':'middle');
+ }
+ const stepChoices=[15,30,45,60,90,180],ys=phase?(()=>{const step=stepChoices.find(s=>(high-low)/s<=4.5)||180;const a=[];for(let i=Math.ceil(low/step);i<=Math.floor(high/step);i++)a.push(i*step);return a;})():ticks(low,high,4);
+ for(const y of ys){grid+=seg(L,Y(y),R,Y(y),Math.abs(y)<1e-8?col.axis:col.grid);axis+=lab(L-5,Y(y)+4,fmt(y,1),'end');}
+ let marks='';
+ for(const m of o.markers){
+  marks+=seg(X(m.w),T,X(m.w),B,col.blue,1,'3 4');
+  if(!phase)marks+=lab(X(m.w),T-5,m.label,'middle','tag10');
+ }
+ let layer='';
+ if(!phase&&o.reference)layer+=seg(L,Y(o.reference.value),R,Y(o.reference.value),col.blue,1.2,'2 4');
+ o.lines.forEach((l,i)=>{layer+=path(xs.map((x,j)=>(j?'L':'M')+X(x).toFixed(2)+' '+Y(data[i][j]).toFixed(2)).join(' '),l.c,l.dash?1.9:2.5,l.dash);});
+ for(const p of o.points)layer+=dot(X(p.w),Y(phase?p.ph:p.db),4.2,col.mint,col.plot,1.3);
+ const pw=V().w;layer+=seg(X(pw),T,X(pw),B,col.muted,1,'4 4');
+ if(o.preview)layer+=dot(X(pw),Y(phase?o.preview.ph:o.preview.db),6.2,'none',col.purple,2);
+ else for(const l of o.lines){layer+=dot(X(pw),Y(curveVal(l,pw,phase)),3.2,col.plot,l.c,1.7);}
+ const inside=grid+layer;
+ el.innerHTML=`<defs><clipPath id="${clipID}"><rect x="${L-2}" y="${T-1}" width="${R-L+4}" height="${B-T+3}"/></clipPath></defs><g clip-path="url(#${clipID})">${inside}</g>`+marks+axis+
+ lab(L,12,phase?'phase (°)':'magnitude (dB)','start','alabel')+(phase?lab((L+R)/2,h-4,'frequency ω (rad/s)','middle','alabel'):'');
+}
+function drawBode(){drawBodeChart('magPlot',false);drawBodeChart('phasePlot',true);}
+
+function wavePanel(){
+ const v=V(),rows=recorded[v.plant], sorted=[...rows].sort((a,b)=>a.w-b.w);
+ const book=rows.length?`<table class="rowtab"><caption>Measured values at the cursor</caption><thead><tr><th>ω (rad/s)</th><th>Gain (dB)</th><th>Phase (°)</th></tr></thead><tbody>${sorted.map(p=>`<tr><td>${freq(p.w)}</td><td>${fmt(p.db,2)}</td><td>${fmt(p.ph,2)}</td></tr>`).join('')}</tbody></table><button id="erase" data-action="erase" class="minibtn">Clear this table</button>`:'<p class="sub10">Record a crest to add the first row.</p>';
+ return `<figure class="panel10"><figcaption><div class="phead"><h2>Sine-wave scope</h2><small>Steady response</small></div><div class="legend10">${key(col.amber,'Input','dash')+key(col.mint,'Output')+key(col.purple,'Output cursor','ring')}</div></figcaption>
+ <svg id="wavePlot" class="plot10 wave10" role="img" aria-label="Input and output sine waves with a fixed input crest and a movable output cursor"></svg>
+ <div class="field10"><label for="pick">Output cursor</label><input type="range" id="pick" min=".25" max=".51" step=".0001" value="${v.q}" aria-label="Output cursor position in the first cycle"><output id="pickVal" for="pick">${fmt(v.q,4)} T</output></div>
+ <div class="action10"><button id="snap" data-action="snap">Snap to crest</button><button id="record" class="primary" data-action="record">Record point</button><button id="zoomWave" data-action="zoomWave" aria-pressed="${!!v.zoom}">Zoom on crests</button><button id="trace" data-action="trace">${animation?'Ⅱ Pause':'▶ Trace cycle'}</button></div>
+ <div class="readingnote" role="status" id="readingNote">${note||'The fixed marker is the first input crest.'}</div>
+ <details class="ledger" id="notebook" ${v.book?'open':''}><summary>Measurement table · ${rows.length} ${rows.length===1?'point':'points'}</summary><div>${book}</div></details></figure>`;
+}
+function drawWave(){
+ const el=$('wavePlot');if(!el)return;const v=V(),m=sineReading(),{w,h}=size(el);
+ const L=36,R=w-12,T=23,B=h-36,q0=v.zoom?.12:0,q1=v.zoom?.58:2,yl=v.zoom?-.63*v.A:-1.19*v.A,yh=1.22*v.A;
+ const X=q=>L+(q-q0)/(q1-q0)*(R-L),Y=y=>B-(y-yl)/(yh-yl)*(B-T);waveGeom={L,R,q0,q1,X,Y};
+ let g='';
+ for(const y of ticks(yl,yh,5))g+=seg(L,Y(y),R,Y(y),y===0?col.axis:col.grid)+lab(L-5,Y(y)+4,fmt(y,2),'end');
+ const xt=v.zoom?[.15,.25,.35,.45,.55]:[0,.5,1,1.5,2];
+ for(const q of xt)g+=seg(X(q),T,X(q),B,col.grid)+lab(X(q),B+14,fmt(q*m.T,m.T<.2?3:2),q===q0?'start':q===q1?'end':'middle');
+ const draw=(am,ph,c,d='')=>path(Array.from({length:251},(_,i)=>{const q=q0+(q1-q0)*i/250;return (i?'L':'M')+X(q).toFixed(2)+' '+Y(am*Math.sin(TAU*q+ph)).toFixed(2);}).join(' '),c,2.4,d);
+ const x1=X(.25),x2=X(v.q),top=Y(1.12*v.A);
+ const curves=draw(v.A,0,col.amber,'6 4')+draw(v.A*m.M,m.phase/DEG,col.mint);
+ g+=`<defs><clipPath id="scopeBox"><rect x="${L}" y="${T}" width="${R-L}" height="${B-T}"/></clipPath></defs><g clip-path="url(#scopeBox)">${curves}</g>`+
+ seg(x1,Y(0),x1,Y(v.A),col.amber,1.4,'3 4')+seg(x2,Y(0),x2,Y(m.y),col.purple,1.6,'3 4')+
+ seg(x1,top,x2,top,col.purple,1.8)+seg(x1,top-3,x1,top+3,col.purple)+seg(x2,top-3,x2,top+3,col.purple)+dot(x1,Y(v.A),3.8,col.amber,col.plot)+dot(x2,Y(m.y),4.8,col.plot,col.purple,2.4);
+ if(x2-x1>3)g+=x2-x1>38?lab((x1+x2)/2,top-5,'Δt','middle','tag10'):lab(x2+6,top+3,'Δt','start','tag10');
+ g+=`<g id="movingWave" visibility="hidden"><line data-line="1" y1="${T}" y2="${B}" stroke="${col.muted}" stroke-dasharray="2 4"/><circle data-in="1" r="4" fill="${col.amber}"/><circle data-out="1" r="4" fill="${col.mint}"/></g>`;
+ el.innerHTML=g+lab(L,13,'amplitude (units)','start','alabel')+lab((L+R)/2,h-4,'time (s)','middle','alabel');moveTrace();
+}
+function moveTrace(){
+ const el=$('movingWave');if(!el||!waveGeom)return;
+ const g=waveGeom,q=traceCycle;el.setAttribute('visibility',q===null||q<g.q0||q>g.q1?'hidden':'visible');
+ if(q===null)return;
+ const v=V(),m=sineReading(),x=g.X(q),l=el.querySelector('line');
+ l.setAttribute('x1',x);l.setAttribute('x2',x);
+ for(const [sel,value] of [['[data-in]',v.A*Math.sin(TAU*q)],['[data-out]',v.A*m.M*Math.sin(TAU*q+m.phase/DEG)]]){
+  const pt=el.querySelector(sel);pt.setAttribute('cx',x);pt.setAttribute('cy',g.Y(value));
+ }
+}
+function phasorPanel(){
+ const v=V(),p=complexGain(v.plant,v.w);
+ const sign=p.im<0?' − j':' + j';
+ return `<figure class="panel10"><figcaption><div class="phead"><h2>Complex gain H(jω)</h2><small>Equal axis scales</small></div>
+ <div class="legend10">${key(col.mint,'Selected arrow')+key(col.purple,'Frequency path','dotted')}</div></figcaption>
+ <svg id="planePlot" class="plot10 plane10" role="img" aria-label="Complex plane showing the real and imaginary parts, length and direction of the selected frequency response"></svg>
+ <div class="dl10"><div><span>Rectangular</span><b>${fmt(p.re,5)}${sign}${fmt(Math.abs(p.im),5)}</b></div><div><span>Polar</span><b>${fmt(p.M,4)} ∠ ${fmt(p.ph,2)}°</b></div><div><span>Exponential</span><b>${fmt(p.M,4)} exp(j × ${fmt(p.rad,4)})</b></div></div></figure>`;
+}
+function drawPlane(){
+ const el=$('planePlot');if(!el)return;const v=V(),p=complexGain(v.plant,v.w),{w,h}=size(el),L=v.fit?55:34,R=w-12,T=17,B=h-28;
+ let bounds=v.plant==='low'?[-.08,.57,-.31,.13]:v.plant==='lead'?[-.08,1.1,-.16,.54]:[-3,3.5,-5.6,.55];
+ if(v.fit){const a=Math.max(p.M,.000001);bounds=[Math.min(0,p.re)-.22*a,Math.max(0,p.re)+.22*a,Math.min(0,p.im)-.22*a,Math.max(0,p.im)+.22*a];}
+ const [xl,xh,yl,yh]=bounds,scale=Math.min((R-L)/(xh-xl),(B-T)/(yh-yl));
+ const cx=(L+R)/2-scale*(xl+xh)/2,cy=(T+B)/2+scale*(yl+yh)/2,X=x=>cx+x*scale,Y=y=>cy-y*scale;
+ const xlo=(L-cx)/scale,xhi=(R-cx)/scale,ylo=(cy-B)/scale,yhi=(cy-T)/scale;
+ let g='';
+ for(const x of ticks(xlo,xhi,5)){g+=seg(X(x),T,X(x),B,Math.abs(x)<1e-8?col.axis:col.grid)+lab(X(x),B+14,fmt(x,v.fit?5:2));}
+ for(const y of ticks(ylo,yhi,4)){g+=seg(L,Y(y),R,Y(y),Math.abs(y)<1e-8?col.axis:col.grid)+lab(L-4,Y(y)+4,fmt(y,v.fit?5:2),'end');}
+ const all=Array.from({length:300},(_,i)=>complexGain(v.plant,.1*10000**(i/299)));
+ const xp=X(p.re),yp=Y(p.im),len=p.M*scale;
+ let shapes=path(all.map((f,i)=>(i?'L':'M')+X(f.re).toFixed(2)+' '+Y(f.im).toFixed(2)).join(' '),col.purple,1.8,'2 4')+
+ seg(cx,cy,xp,cy,col.amber,1.6,'4 4')+seg(xp,cy,xp,yp,col.amber,1.6,'4 4')+seg(cx,cy,xp,yp,col.mint,2.8);
+ if(len>12){
+  const ux=(xp-cx)/len,uy=(yp-cy)/len;
+  shapes+=`<path d="M${xp} ${yp} l${-9*ux+4*uy} ${-9*uy-4*ux} l${-8*uy} ${8*ux} Z" fill="${col.mint}"/>`;
+  const radius=Math.min(23,len*.38);shapes+=path(Array.from({length:30},(_,i)=>{const a=p.rad*i/29;return (i?'L':'M')+(cx+radius*Math.cos(a)).toFixed(2)+' '+(cy-radius*Math.sin(a)).toFixed(2);}).join(' '),col.blue,1.4);
+ }else shapes+=dot(xp,yp,3,col.mint);
+ el.innerHTML=g+`<defs><clipPath id="phasorBox"><rect x="${L}" y="${T}" width="${R-L}" height="${B-T}"/></clipPath></defs><g clip-path="url(#phasorBox)">${shapes}</g>`+
+ dot(cx,cy,2.2,col.text)+lab(L,11,'imaginary gain','start','alabel')+lab((L+R)/2,h-2,'real gain','middle','alabel');
+}
+function stepPanel(){
+ const v=V(),r=resonance(v.wn,v.zeta);
+ return `<figure class="panel10"><figcaption><div class="phead"><h2>Unit-step response</h2><small>Same pole pair</small></div><div class="legend10">${key(col.amber,'Target','dash')+key(col.mint,'Position')+(v.reference&&v.zeta!==.4?key(col.purple,'ζ = 0.40','dash'):'')}</div></figcaption>
+ <svg id="stepPlot" class="plot10 stepplot10" role="img" aria-label="Unit-step position response for the selected damping ratio and natural frequency"></svg>
+ <div class="dl10"><div><span>Step overshoot</span><b>${fmt(r.over,2)}%</b></div><div><span>Poles (s⁻¹)</span><b>${v.zeta===1?'−'+freq(v.wn)+' (double)':fmt(-v.zeta*v.wn,3)+' ± j'+fmt(v.wn*Math.sqrt(1-v.zeta*v.zeta),3)}</b></div></div></figure>`;
+}
+function drawStep(){
+ const el=$('stepPlot');if(!el)return;const v=V(),{w,h}=size(el),L=36,R=w-12,T=17,B=h-32,end=25/v.wn,top=1.9;
+ const X=t=>L+(R-L)*t/end,Y=y=>B-(B-T)*(y+.045)/(top+.045);
+ let g='';
+ for(const y of [0,.5,1,1.5])g+=seg(L,Y(y),R,Y(y),y===0?col.axis:col.grid)+lab(L-5,Y(y)+4,fmt(y),'end');
+ for(const t of ticks(0,end,5))g+=seg(X(t),T,X(t),B,col.grid)+lab(X(t),B+14,fmt(t,2),t===0?'start':Math.abs(t-end)<1e-8?'end':'middle');
+ g+=seg(L,Y(1),R,Y(1),col.amber,1.8,'6 4')+path(Array.from({length:420},(_,i)=>{const t=end*i/419;return (i?'L':'M')+X(t).toFixed(2)+' '+Y(stepOutput(t,v.wn,v.zeta)).toFixed(2);}).join(' '),col.mint);
+ if(v.reference&&v.zeta!==.4)g+=path(Array.from({length:420},(_,i)=>{const t=end*i/419;return (i?'L':'M')+X(t).toFixed(2)+' '+Y(stepOutput(t,v.wn,.4)).toFixed(2);}).join(' '),col.purple,1.8,'5 4');
+ if(v.zeta<1){
+  const peakT=Math.PI/(v.wn*Math.sqrt(1-v.zeta*v.zeta));
+  if(peakT<=end)g+=dot(X(peakT),Y(stepOutput(peakT,v.wn,v.zeta)),3.7,col.plot,col.mint,1.8);
+ }
+ el.innerHTML=g+lab(L,11,'position (normalized)','start','alabel')+lab((L+R)/2,h-3,'time (s)','middle','alabel');
+}
+
+function buttons(key,title,items,active){
+ return `<fieldset class="controlgroup"><legend>${title}</legend><div class="buttons10 segments">${items.map(([v,s,disabled])=>`<button id="${key}-${v}" data-key="${key}" data-value="${v}"${disabled?' disabled':''}${active===undefined?'':` aria-pressed="${String(v)===String(active)}"`}>${s}</button>`).join('')}</div></fieldset>`;
+}
+function selectField(id,title,options,val){
+ return `<label class="select10" for="${id}">${title}<select id="${id}">${options.map(([v,s])=>`<option value="${v}" ${String(v)===String(val)?'selected':''}>${s}</option>`).join('')}</select></label>`;
+}
+function slide(id,title,min,max,step,val,unit){
+ return `<label class="tune10" for="${id}"><span><b class="tuneName">${title}</b><output id="out-${id}" for="${id}">${unit}</output></span><input id="${id}" type="range" min="${min}" max="${max}" step="${step}" value="${val}" aria-label="${title}" aria-valuetext="${unit}"></label>`;
+}
+function stagebar(){
+ if(index!==3&&index!==4){html('stagebar','');return;}
+ const steps=index===3?buildSteps:groupSteps,v=V(),j=v.stage;
+ html('stagebar',`<section class="stage10"><div class="step10head"><h2><small>Step ${j+1} / ${steps.length}</small>${steps[j][0]}</h2><div class="step10nav" role="group" aria-label="Sketch steps">${steps.map(([a],i)=>`<button id="stage-${i}" data-stage="${i}" aria-pressed="${j===i}" aria-label="Step ${i+1}, ${a}">${i+1}</button>`).join('')}<button id="nextStage" data-stage="${(j+1)%steps.length}">${j===steps.length-1?'Restart steps ↺':'Next step →'}</button></div></div><p>${steps[j][1]}</p></section>`);
+}
+function controls(){
+ const v=V();
+ let row=slide('frequency','Frequency ω',0,1000,1,toDial(v.w),freq(v.w)+' rad/s');
+ if(index===0){
+  row+=selectField('sinePlant','Test system',[['lecture','Lecture · 10/(s + 10)'],['primer','PS10 · 1/(1 + s/3)']],v.plant)+selectField('amplitude','Input amplitude',[[.5,'0.5'],[1,'1'],[2,'2']],v.A)+
+  buttons('sineFreq','Test tones',[['low','Low'],['corner','At corner'],['high','High']])+buttons('sineExact','Bode curves',[[0,'Measured'],[1,'Overlay exact']],+v.exact);
+ }else if(index===1){
+  row+=selectField('phasorPlant','Lecture example',Object.entries(polarNames),v.plant)+buttons('phasorFreq','Probe',[['lo','Below'],['mid','Middle'],['hi','Above']])+
+  `<button id="sweep" data-key="sweep">${animation?'Ⅱ Pause sweep':'▶ Sweep frequency'}</button><button id="fit" data-key="fit" aria-pressed="${!!v.fit}">Fit arrow</button>`;
+ }else if(index===2){
+  row+=selectField('factorType','Factor',Object.entries(atlasNames),v.kind)+selectField('factorCorner',origin(v.kind)?'Reference ω₀ (rad/s)':paired(v.kind)?'Natural frequency ωₙ (rad/s)':'Corner ωc (rad/s)',[[1,'1'],[10,'10'],[100,'100']],v.c)+
+  buttons('factorProbe','Frequency relative to ω₀',[['tenth','0.1 ×'],['one','1 ×'],['ten','10 ×']]);
+  if(paired(v.kind))row+=selectField('factorDamp','Damping ζ',[[.1,'0.10'],[.3,'0.30'],[.7,'0.70'],[.9,'0.90']],v.zeta);
+  if(v.kind==='rhp')row+=`<button id="mirror" data-key="mirror" aria-pressed="${v.mirror}">Compare LHP zero</button>`;
+ }else if(index===3){
+  row+=buttons('buildFreq','Key frequencies',[[1000,'10³'],[1e5,'10⁵'],[1e6,'10⁶']])+buttons('buildExact','Curves',[[0,'Hand sketches'],[1,'Overlay exact']],+v.exact);
+ }else if(index===4){
+  const fields=[
+   ['groupGain','Normalized multiplier',[[1,'1'],[100,'100'],[1000,'1000']],v.k],
+   ['groupPoles','Poles at the origin',[[0,'0'],[1,'1'],[2,'2']],v.n],
+   ['groupCorner','Finite corner (rad/s)',[[100,'100'],[1000,'1000'],[10000,'10,000']],v.c],
+   ['groupKind','Finite factor',[['pole','LHP pole'],['zero','LHP zero'],['rhp','RHP zero']],v.kind]
+  ];
+  row+=selectField(...fields[v.stage])+buttons('groupOverlay','Check the drawing',[[0,'Your sketch'],[1,'Reveal exact']],+v.exact)+'<button id="restartTrial" data-key="restartTrial">Reset my sketch</button>';
+ }else{
+  const r=resonance(v.wn,v.zeta);
+  row+=slide('damping','Damping ζ',.1,1,.01,v.zeta,fmt(v.zeta,2))+selectField('natural','Natural frequency (rad/s)',[[5,'5'],[10,'10'],[20,'20']],v.wn)+
+   buttons('dampPreset','Try damping',[[.1,'0.10'],[.4,'0.40'],[.8,'0.80'],[1,'1.00']],v.zeta)+
+   buttons('resProbe','Probe',[['wn','Natural frequency'],['wr','Resonant peak',!r.peak],['bw','−3 dB bandwidth']])+`<button id="dampRef" data-key="dampRef" aria-pressed="${v.reference}">Compare ζ = 0.40</button>`;
+ }
+ html('controls',row);
+}
+function setRangeValue(id,value,readable){
+ const el=$(id);if(!el)return;el.value=value;el.setAttribute('aria-valuetext',readable);txt('out-'+id,readable);
+}
+function syncFreq(){setRangeValue('frequency',toDial(V().w),freq(V().w)+' rad/s');}
+function setFrequency(w){
+ const d=rangeFor();V().w=clamp(w,d[0],d[1]);note='';syncFreq();refresh();resetAnswer();
+}
+function board(title,sub,inner){return `<section class="panel10 workpanel"><div class="phead"><h2>${title}</h2><small>${sub}</small></div>${inner}</section>`;}
+function atlasBoard(){
+ const v=V(),k=v.kind,f=factor(k,v.w,v.c,v.zeta),corner=factor(k,v.c,v.c,v.zeta),s=slopes(k);
+ const descriptions={pole:'The denominator grows as frequency rises. The magnitude bends downward and the phase becomes more negative.',zero:'This numerator grows with frequency. It bends the magnitude upward and adds phase.',rhp:'Changing the sign of the imaginary part leaves the length unchanged and reverses the angle. The LHP comparison shares the magnitude curve.',originZ:'The factor contributes a rising line and a constant positive phase across the whole plot.',originP:'An integrator contributes a falling line and a constant negative phase at every positive frequency.',pairP:'Two poles together contribute a steeper fall. Damping sets how much the exact curve lifts near the natural frequency.',pairZ:'A pair in the numerator reverses the pole-pair contributions. Light damping makes a dip near the natural frequency.'};
+ return board('Read the factor',atlasNames[k],`<div class="formulaBox">${factorText(k,v.c,v.zeta)}</div><p>${descriptions[k]}</p>
+ <div class="dl10"><div><span>${origin(k)?'Slope at all frequencies':'Low → high slope'}</span><b>${origin(k)?signed(s[0]):signed(s[0])+' → '+signed(s[1])} dB/dec</b></div><div><span>${origin(k)?'At the reference':'At the corner'}</span><b>${signed(corner.db,2)} dB · ${signed(corner.ph,1)}°</b></div><div><span>Exact at cursor</span><b>${signed(f.db,2)} dB · ${signed(f.ph,1)}°</b></div><div><span>Hand sketch at cursor</span><b>${signed(f.sd,2)} dB · ${signed(f.sp,1)}°</b></div></div>`);
+}
+function buildBoard(){
+ const v=V(),a=buildTerms(v.w),s=built(v.w);
+ const rows=a.slice(0,v.stage+1).map((t,i)=>`<tr class="${i===v.stage?'now':''}"><td>${factorLabels[i]}</td><td>${signed(v.exact?t.db:t.sd,2)}</td><td>${signed(v.exact?t.ph:t.sp,1)}°</td></tr>`).join('');
+ return board('Sum at the cursor',freq(v.w)+' rad/s',`<div class="formulaBox"><span class="fraction10"><span>100(s/10)(1 + s/10⁵)</span><span>(1 + s/10³)(1 + s/10⁶)</span></span></div>
+ <table class="rowtab"><caption>${v.exact?'Exact':'Hand-sketch'} contributions included so far</caption><thead><tr><th>Factor</th><th>dB</th><th>Phase</th></tr></thead><tbody>${rows}</tbody><tfoot><tr><th>Total</th><td>${signed(v.exact?s.db:s.sd,2)}</td><td>${signed(v.exact?s.ph:s.sp,1)}°</td></tr></tfoot></table>
+ <div class="dl10"><div><span>Sketch slope just above cursor</span><b>${signed(nearestRegionSlope(v.stage,v.w))} dB/dec</b></div></div>`);
+}
+function groupBoard(){
+ const v=V(),s=trial(v.w),next=v.kind==='pole'?-20:20;
+ return board('Your construction','Target H(s) = (s + 1000)/s²',`<div class="formulaBox">${v.k} × (${factorText(v.kind,v.c)})${v.n===2?' × 1/s²':v.n===1?' × 1/s':''}</div>
+ <div class="dl10"><div><span>Intercept from the multiplier</span><b>${fmt(db(v.k))} dB</b></div><div><span>Initial slope</span><b>${signed(-20*v.n)} dB/dec</b></div><div><span>Slope above ${freq(v.c)} rad/s</span><b>${signed(-20*v.n+next)} dB/dec</b></div><div><span>Low → high phase</span><b>${fmt(-90*v.n)}° → ${fmt(-90*v.n+(v.kind==='zero'?90:-90))}°</b></div></div>
+ <p>At the cursor your hand sketch reads <b>${fmt(s.sd,2)} dB</b> and <b>${fmt(s.sp,1)}°</b>. ${v.exact?'The solid line is the exact response of the printed exercise.':'Use Reveal exact when your sketch is ready.'}</p>`);
+}
+function waveStats(){
+ const v=state[0],m=sineReading();
+ return cards(stat('Input crest',fmt(v.A),'amplitude units'),stat('Output at cursor',fmt(m.y,4),'amplitude units'),stat('Time between markers',fmt(m.dt,5)+' s','period '+fmt(m.T,5)+' s'),stat('Reading from markers',fmt(m.measuredDb,2)+' dB',fmt(m.measuredPhase,2)+'° phase'));
+}
+function caption(){
+ const v=V();
+ if(index===0){const m=sineReading();return m.close?`The markers are aligned to within about 3° of the crest. A delay of <b>${fmt(100*(v.q-.25),2)}% of a cycle</b> gives <b>${fmt(m.measuredPhase,2)}°</b>. Record this pair before changing frequency.`:'The output cursor samples the green wave. Move it to the first crest, or use <b>Snap to crest</b>, to turn its height and time shift into a gain and phase reading.';}
+ if(index===1){const p=complexGain(v.plant,v.w);return `At <b>${freq(v.w)} rad/s</b>, the arrow length is <b>${fmt(p.M,4)}</b>, or <b>${fmt(p.db,2)} dB</b>. Its angle is <b>${fmt(p.ph,2)}°</b>. ${v.plant==='pair'&&v.w>10?'The real and imaginary parts are both negative here. The quadrant puts the phase below −90°.':p.ph>0?'A positive phase places the output crest earlier in the cycle.':'A negative phase places the output crest later in the cycle.'}`;}
+ if(index===2){const f=factor(v.kind,v.w,v.c,v.zeta);const diff=f.db-f.sd;return `Each decade multiplies frequency by ten. At <b>${freq(v.w)} rad/s</b>, ${Math.abs(diff)<.005?'the exact magnitude and the sketch agree to 0.01 dB.':`the exact magnitude is <b>${fmt(Math.abs(diff),2)} dB</b> ${diff>0?'above':'below'} the sketch.`}`;}
+ if(index===3){const v=V(),s=built(v.w);return `The active factors give a hand estimate of <b>${fmt(s.sd,2)} dB</b> and <b>${fmt(s.sp,1)}°</b> at ${freq(v.w)} rad/s. ${v.stage===4?'The high-frequency slope has returned to zero.':'The next step adds another factor to this total.'}`;}
+ if(index===4){const v=V(),s=trial(v.w),f=groupTruth(v.w);return v.exact?`At <b>${freq(v.w)} rad/s</b>, your sketch gives ${fmt(s.sd,2)} dB and ${fmt(s.sp,1)}°. The exercise’s exact curve gives <b>${fmt(f.db,2)} dB</b> and <b>${fmt(f.ph,1)}°</b>. Even a correct straight-line sketch rounds off differently at a corner.`:'Your dashed lines follow your current choices. Change steps to revise an earlier choice. The worksheet keeps the rest of your construction in place.';}
+ const r=resonance(v.wn,v.zeta),f=factor('pairP',v.w,v.wn,v.zeta);
+ return `At the cursor, the gain is <b>${fmt(amp(f.db),4)}×</b> and the phase is <b>${fmt(f.ph,2)}°</b>. ${r.peak?'The frequency peak occurs below ωₙ. At ωₙ all the phase curves pass through −90°.':'This response has no positive-frequency peak above DC. At ωₙ the phase is still −90°.'}`;
+}
+function refresh(){
+ const v=V();chartGeom.clear();waveGeom=null;
+ let body='',extras='';
+ if(index===0){body=wavePanel()+bodePanel();extras='<div id="waveStats">'+waveStats()+'</div>';}
+ if(index===1){body=phasorPanel()+bodePanel();}
+ if(index===2){body=bodePanel()+atlasBoard();}
+ if(index===3){body=bodePanel()+buildBoard();}
+ if(index===4){body=bodePanel()+groupBoard();}
+ if(index===5){
+  const r=resonance(v.wn,v.zeta);body=bodePanel()+stepPanel();
+  extras=cards(stat('Natural frequency',freq(v.wn)+' rad/s','gain '+fmt(1/(2*v.zeta),3)+'× at ωₙ'),stat('Resonant peak',r.peak?freq(r.omegaR)+' rad/s':'No finite peak',r.peak?'peak gain '+fmt(r.Mr,4)+'×':'largest gain at DC'),stat('−3 dB bandwidth',freq(r.bw)+' rad/s','relative to unit DC gain'));
+ }
+ html('experiment',`<div class="grid10 ${[2,3,4].includes(index)?'major':''}">${body}</div>`+extras);html('caption',caption());
+ drawBode();if(index===0)drawWave();if(index===1)drawPlane();if(index===5)drawStep();
+}
+
+function pause(){
+ if(animation)cancelAnimationFrame(animation);animation=0;traceCycle=null;animationLast=0;
+ if($('trace')){txt('trace','▶ Trace cycle');moveTrace();}
+ if($('sweep'))txt('sweep','▶ Sweep frequency');
+}
+function playTrace(){
+ if(animation){pause();return;}
+ const start=performance.now(),a=waveGeom.q0,b=waveGeom.q1;txt('trace','Ⅱ Pause');
+ const frame=now=>{
+  const part=(now-start)/3000;
+  traceCycle=a+(b-a)*Math.min(part,1);moveTrace();
+  if(part>=1){pause();return;}animation=requestAnimationFrame(frame);
+ };
+ animation=requestAnimationFrame(frame);
+}
+function playSweep(){
+ if(animation){pause();return;}
+ const start=performance.now(),at=toDial(V().w),offset=at>=999?0:at;
+ txt('sweep','Ⅱ Pause sweep');
+ const frame=now=>{
+  if(now-animationLast>=45){
+   const pos=Math.min(1000,offset+(now-start)/5);
+   setFrequency(fromDial(pos));animationLast=now;if(pos>=1000){pause();return;}
+  }
+  animation=requestAnimationFrame(frame);
+ };
+ animation=requestAnimationFrame(frame);
+}
+function rebuild(focusId){
+ stagebar();controls();refresh();resetAnswer();
+ if(focusId)$(focusId)?.focus({preventScroll:true});
+}
+function updatePick(q){
+ const v=state[0];v.q=clamp(q,.25,.51);$('pick').value=v.q;txt('pickVal',fmt(v.q,4)+' T');$('pick').setAttribute('aria-valuetext',fmt(v.q,4)+' periods');
+ txt('readingNote',note||'Move the cursor to the highest point of the green wave.');html('waveStats',waveStats());html('caption',caption());bodeConfig=bodeOptions();drawBode();drawWave();resetAnswer();
+}
+function recordPoint(){
+ const v=state[0],m=sineReading(),rows=recorded[v.plant];
+ if(!m.close){note='Move the output cursor toward the first green crest, then record again.';txt('readingNote',note);return;}
+ const p={w:v.w,db:m.measuredDb,ph:m.measuredPhase},j=rows.findIndex(a=>Math.abs(Math.log(a.w/v.w))<1e-6);
+ if(j<0)rows.push(p);else rows[j]=p;
+ saveValue('sines',JSON.stringify(recorded));note=`${j<0?'Recorded':'Updated'} ${freq(v.w)} rad/s · ${fmt(p.db,2)} dB · ${fmt(p.ph,2)}°.`;
+ refresh();resetAnswer();$('record').focus({preventScroll:true});
+}
+bind('stagebar','click',e=>{
+ const el=e.target.closest('[data-stage]');if(!el)return;pause();const j=+el.dataset.stage;
+ V().stage=j;
+ if(index===3)V().w=[1,1,1e3,1e5,1e6][j];
+ if(index===4)V().w=j<2?1:1e3;
+ rebuild(el.id);
+});
+bind('controls','input',e=>{
+ if(e.target.id==='frequency'){pause();setFrequency(fromDial(+e.target.value));}
+ if(e.target.id==='damping'){
+  pause();const v=V();v.zeta=+e.target.value;setRangeValue('damping',v.zeta,fmt(v.zeta,2));
+  const r=resonance(v.wn,v.zeta);$('resProbe-wr').disabled=!r.peak;
+  document.querySelectorAll('[data-key=dampPreset]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.value===v.zeta)));
+  refresh();resetAnswer();
+ }
+});
+bind('controls','change',e=>{
+ const el=e.target,v=V(),value=el.value;
+ switch(el.id){
+  case 'sinePlant':{const ratio=v.w/c0();v.plant=value;v.w=ratio*c0();note='';break;}
+  case 'amplitude':v.A=+value;break;
+  case 'phasorPlant':v.plant=value;v.w=value==='lead'?Math.sqrt(40):10;break;
+  case 'factorType':v.kind=value;break;
+  case 'factorCorner':v.w=v.w/v.c*(+value);v.c=+value;break;
+  case 'factorDamp':v.zeta=+value;break;
+  case 'groupGain':v.k=+value;break;
+  case 'groupPoles':v.n=+value;break;
+  case 'groupCorner':v.c=+value;break;
+  case 'groupKind':v.kind=value;break;
+  case 'natural':v.w=v.w/v.wn*(+value);v.wn=+value;break;
+  default:return;
+ }
+ pause();rebuild(el.id);
+});
+bind('controls','click',e=>{
+ const el=e.target.closest('[data-key]');if(!el)return;
+ const k=el.dataset.key,a=el.dataset.value,v=V();
+ if(k==='sweep'){playSweep();return;}
+ pause();note='';
+ if(k==='sineFreq')v.w=c0()*({low:.1,corner:1,high:10})[a];
+ else if(k==='phasorFreq')v.w=(v.plant==='lead'?({lo:2,mid:Math.sqrt(40),hi:20}):({lo:1,mid:10,hi:20}))[a];
+ else if(k==='factorProbe')v.w=v.c*({tenth:.1,one:1,ten:10})[a];
+ else if(k==='sineExact'||k==='buildExact'||k==='groupOverlay')v.exact=!!(+a);
+ else if(k==='fit')v.fit=!v.fit;
+ else if(k==='mirror')v.mirror=!v.mirror;
+ else if(k==='buildFreq')v.w=+a;
+ else if(k==='restartTrial')Object.assign(v,{w:1,stage:0,k:1,n:1,c:100,kind:'pole',exact:false});
+ else if(k==='dampPreset')v.zeta=+a;
+ else if(k==='dampRef')v.reference=!v.reference;
+ else if(k==='resProbe'){const r=resonance(v.wn,v.zeta);v.w=({wn:v.wn,bw:r.bw,wr:r.omegaR})[a];}
+ else return;
+ rebuild(el.id);
+});
+bind('experiment','input',e=>{
+ if(e.target.id==='pick'){pause();note='';updatePick(+e.target.value);}
+});
+$('experiment').addEventListener('toggle',e=>{if(e.target.id==='notebook'&&e.target===$('notebook'))state[0].book=e.target.open;},true);
+bind('experiment','click',e=>{
+ const action=e.target.closest('[data-action]')?.dataset.action;
+ if(action){
+  if(action==='trace'){playTrace();return;}pause();
+  if(action==='snap'){note='Cursor aligned with the output crest.';updatePick(sineReading().qTrue);return;}
+  if(action==='record'){recordPoint();return;}
+  if(action==='zoomWave'){V().zoom=!V().zoom;refresh();$('zoomWave').focus({preventScroll:true});return;}
+  if(action==='erase'){
+   if(confirm('Clear the recorded readings for this sine-wave system?')){recorded[V().plant]=[];saveValue('sines',JSON.stringify(recorded));note='This measurement table is clear.';refresh();resetAnswer();$('record').focus({preventScroll:true});}
+   return;
+  }
+ }
+ const svg=e.target.closest('svg.plot10');if(!svg)return;
+ const rect=svg.getBoundingClientRect(),px=e.clientX-rect.left;
+ if(svg.id==='wavePlot'){
+  pause();note='';const g=waveGeom,u=g.q0+(px-g.L)/(g.R-g.L)*(g.q1-g.q0),q=u>=1?u-Math.floor(u):u;updatePick(q);return;
+ }
+ const g=chartGeom.get(svg.id);if(g){pause();setFrequency(g.lo*(g.hi/g.lo)**clamp((px-g.L)/(g.R-g.L),0,1));}
+});
+
+function progress() {
+  $('count').textContent = `${passed.size} / ${lessons.length}`;
+  $('prog').value = passed.size;
+  for (const [i,l] of lessons.entries()) {
+    const link = $('nav'+i);
+    link.classList.toggle('done',passed.has(l.id));
+    if (i===index) link.setAttribute('aria-current','page');
+    else link.removeAttribute('aria-current');
+    link.setAttribute('aria-label',l.name+(passed.has(l.id)?', check passed':''));
+  }
+}
+function menu(open, focus=true) {
+  const sidebar=$('sidebar');
+  sidebar.classList.toggle('open',open);
+  $('openMenu').setAttribute('aria-expanded',String(open));
+  $('main').inert=open;
+  if(focus) (open ? $('closeMenu') : $('openMenu')).focus();
+}
+
+
+
+
+
+function checkTask(){
+ const v=V();
+ if(index===0){
+  const wc=c0(),points=recorded[v.plant],conditions=[p=>p.w<=.2*wc+1e-8,p=>Math.abs(Math.log10(p.w/wc))<=.025,p=>p.w>=5*wc-1e-8];
+  const done=conditions.map(condition=>points.some(condition)),labels=['a low tone','the corner','a high tone'];
+  return {ask:'Record a low tone, the corner, and a high tone for the same system.',hint:'Use Low, At corner, and High. For each tone, align the output crest and press Record point.',worked:`For this system, use ${freq(wc/10)}, ${freq(wc)}, and ${freq(10*wc)} rad/s. Snap to crest, then record each. At the corner the exact pair is −3.01 dB and −45°.`,ok:done.every(Boolean),miss:'Still to record '+labels.filter((_,i)=>!done[i]).join(', ')+'.',success:'Your three tone measurements appear on both plots. As the tone gets faster, the output shrinks and falls farther behind in phase.'};
+ }
+ if(index===1){
+  const p=complexGain(v.plant,v.w);
+  return {ask:`At ${freq(v.w)} rad/s, what signed phase does the selected plant give?`,unit:'degrees',n:p.ph,tol:.32,hint:'Read the arrow from the positive real axis. Clockwise rotation gives a negative angle. Use the quadrant of both components.',worked:`atan2(${fmt(p.im,6)}, ${fmt(p.re,6)}) gives ${fmt(p.ph,2)}°. The lower Bode cursor reads the same phase.`};
+ }
+ if(index===2)return {ask:'Select a single finite zero whose magnitude rises and whose high-frequency phase approaches −90°.',hint:'Compare the signs of the imaginary parts of 1 + jω/ωc and 1 − jω/ωc.',worked:'Select Real zero (RHP). The factor 1 − jω/ωc grows in length as ω rises, while its angle tends to −90°.',ok:v.kind==='rhp'};
+ if(index===3)return {ask:'For the completed lecture sketch, what is the magnitude slope between 10⁵ and 10⁶ rad/s?',unit:'dB/decade',n:20,tol:.05,hint:'After the first pole the sketch is flat. A zero enters at 10⁵. The last pole enters at 10⁶.',worked:'The origin zero gives +20, the first pole adds −20, and the next zero adds +20. Between 10⁵ and 10⁶ rad/s the slope is +20 dB/decade.'};
+ if(index===4){
+  const parts=[v.k===1000,v.n===2,v.c===1000,v.kind==='zero'],h=['Step 1. Factor 1000 out of the numerator.','Step 2. Count the two factors of s in the denominator.','Step 3. The normalized numerator contains s/1000.','Step 4. The numerator vanishes at s = −1000, a left-half-plane zero.'];
+  return {ask:'Set all four choices so that your hand sketch represents (s + 1000)/s².',hint:h[parts.findIndex(x=>!x)]||'Read the levels at 1 and 1000 rad/s, then compare with the exact response.',miss:h[parts.findIndex(x=>!x)],worked:'Use multiplier 1000, two origin poles, a corner of 1000 rad/s, and a left-half-plane zero. The slope changes from −40 to −20 dB/decade and the phase rises from −180° toward −90°.',ok:parts.every(Boolean)};
+ }
+ const r=resonance(v.wn,v.zeta);
+ return {ask:'Choose damping that removes the positive-frequency resonant peak while leaving at least 1% step overshoot.',hint:'The peak disappears at ζ = 1/√2. The step can keep overshooting for damping ratios below 1. Watch the step readout.',worked:'Set ζ = 0.80. There is no finite resonant peak above DC, and the step still overshoots by about 1.52%.',ok:!r.peak&&r.over>=1,success:`At ζ = ${fmt(v.zeta,2)} the largest gain occurs at DC. The measured model gives ${fmt(r.over,2)}% step overshoot.`};
+}
+function feedback(s,ok=false){$('answer').classList.toggle('ok',ok);html('answer',s);}
+function resetAnswer(){
+ html('question',checkTask().ask);if($('entry'))$('entry').value='';feedback('');
+}
+function checkpoint(){
+ const q=checkTask(),numeric=q.n!==undefined;
+ txt('checklabel',passed.has(lessons[index].id)?'Quick check · passed':'Quick check');html('question',q.ask);
+ html('choices',numeric?`<div class="answerField"><label for="entry">Answer (${q.unit})</label><input id="entry" autocomplete="off" spellcheck="false" type="text"></div>`:'<span class="note">Use the experiment controls, then check your settings.</span>');
+ html('qbuttons',`<button id="check" class="primary">${numeric?'Check answer':'Check settings'}</button><button id="hint">Hint</button><button id="solve">Worked answer</button><button id="retry" class="ghost">Try again</button>`);feedback('');
+}
+function parseAnswer(raw){
+ const parts=raw.trim().replace(/−/g,'-').split('/');
+ if(parts.length>2||parts.some(x=>!/^[-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[-+]?\d+)?$/i.test(x.trim())))return NaN;
+ return Number(parts[0])/(parts.length===2?Number(parts[1]):1);
+}
+bind('qbuttons','click',e=>{
+ const btn=e.target.closest('button');if(!btn)return;const q=checkTask();
+ if(btn.id==='hint'){feedback(q.hint);return;}
+ if(btn.id==='solve'){feedback('<b>Worked answer.</b> '+q.worked);return;}
+ if(btn.id==='retry'){resetAnswer();($('entry')||$('controls').querySelector('input,select,button'))?.focus();return;}
+ if(btn.id!=='check')return;pause();
+ if(q.n!==undefined){
+  const a=parseAnswer($('entry').value);if(!Number.isFinite(a)){feedback('Enter a signed number or a fraction.');return;}
+  if(Math.abs(a-q.n)>q.tol){feedback('<b>Try again.</b> '+q.hint);return;}
+ }else if(!q.ok){feedback('<b>Try again.</b> '+(q.miss||q.hint));return;}
+ passed.add(lessons[index].id);saveValue('passed',[...passed].join(','));progress();
+ txt('checklabel','Quick check · passed');feedback('<b>Correct.</b> '+(q.success||q.worked),true);
+});
+bind('choices','keydown',e=>{if(e.key==='Enter'&&e.target.id==='entry')$('check').click();});
+function go(first=false){
+ const i=lessons.findIndex(l=>l.id===location.hash.slice(1));if(!first&&i<0&&location.hash==='#lesson')return;
+ pause();menu(false,false);index=Math.max(0,i);note='';const l=lessons[index];
+ txt('eyebrow',`Experiment ${String(index+1).padStart(2,'0')} / 06`);txt('title',l.title);txt('intro',l.intro);html('prompt','<b>Predict</b> '+l.prompt);
+ html('work',l.math.map(([t,s])=>`<section><h3>${t}</h3><p>${s}</p></section>`).join(''));$('math').open=false;
+ txt('source',l.source);stagebar();controls();refresh();checkpoint();progress();
+ const prev=lessons[index-1],next=lessons[index+1];html('navfoot',`<span>${prev?`<a href="#${prev.id}">← ${prev.name}</a>`:''}</span><a class="primary" href="#${next?next.id:lessons[0].id}">${next?'Next · '+next.name+' →':'Return to the start ↺'}</a>`);
+ if(!first)$('title').focus({preventScroll:true});window.scrollTo(0,0);
+}
+
+function theme(value) {
+  document.documentElement.dataset.theme=value;
+  saveValue('theme',value);
+  html('theme', value==='dark'?'☼ <span class="long">Light</span>':'☾ <span class="long">Dark</span>');
+}
+html('links',lessons.map((l,i)=>(l.group?`<div class="group">${l.group}</div>`:'')+`<a id="nav${i}" class="navitem" href="#${l.id}"><i>${String(i+1).padStart(2,'0')}</i>${l.name}</a>`).join(''));
+bind('sidebar','click',e=>{
+  const a=e.target.closest('a'); if(!a)return;
+  menu(false,false);
+  if(a.hash===location.hash){e.preventDefault();window.scrollTo(0,0);$('title').focus({preventScroll:true});}
+});
+document.querySelector('.skip').onclick=e=>{
+  e.preventDefault();$('lesson').focus();$('lesson').scrollIntoView();
+};
+onClick('openMenu',()=>menu(true));onClick('closeMenu',()=>menu(false));onClick('cover',()=>menu(false));
+window.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('sidebar').classList.contains('open'))menu(false);});
+onClick('clear',()=>{
+  if(confirm('Clear the six check marks and both sine measurement tables in this module?')){
+    pause();passed.clear();saveValue('passed','');recorded.lecture=[];recorded.primer=[];saveValue('sines','{}');note='';refresh();progress();checkpoint();
+  }
+});
+onClick('theme',()=>theme(document.documentElement.dataset.theme==='dark'?'light':'dark'));
+onClick('save',()=>{
+  const blob=new Blob([original],{type:'text/html;charset=utf-8'});
+  const url=URL.createObjectURL(blob), link=document.createElement('a');
+  link.href=url; link.download=filename;
+  document.body.appendChild(link); link.click(); link.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),3000);
+});
+window.addEventListener('hashchange',()=>go());
+window.addEventListener('resize',()=>{if(innerWidth>1010 && $('main').inert)menu(false,false);});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();});
+theme(readValue('theme','dark')==='light'?'light':'dark');
+go(true);
+
+
+
+let lastWidth=0;
+new ResizeObserver(([entry])=>{
+ if(entry.contentRect.width===lastWidth)return;lastWidth=entry.contentRect.width;
+ drawBode();if(index===0)drawWave();if(index===1)drawPlane();if(index===5)drawStep();
+}).observe($('experiment'));
+</script>
+</body>
+</html>

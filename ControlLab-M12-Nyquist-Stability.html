@@ -1,0 +1,850 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Trace a complete Nyquist contour, count signed encirclements, and verify closed-loop stability in eight offline experiments.">
+<title>Control Lab | Module 12 | Nyquist Stability</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23101719'/%3E%3Cpath d='M12 39h12l8-21 9 30 7-19h5' fill='none' stroke='%237de2c4' stroke-width='5' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+:root{color-scheme:dark;--bg:#101719;--side:#0b1113;--panel:#182225;--sub:#1e2b2f;--plot:#111b1e;--text:#edf5f2;--muted:#b1c4c1;--line:#34474b;--grid:#2a3b3f;--axis:#779290;--a:#7de2c4;--b:#ffc188;--c:#c6b5ff;--d:#95cbff;--bad:#ff9aab;--tint:#1b3832;--on:#0b2921;--rail:242px;--mono:ui-monospace,Consolas,"Liberation Mono",monospace}
+:root[data-theme=light]{color-scheme:light;--bg:#f1f5f4;--side:#e3ede9;--panel:#fff;--sub:#eaf1ef;--plot:#f8fbfa;--text:#132a2b;--muted:#49645f;--line:#c5d5d0;--grid:#dfe9e6;--axis:#738986;--a:#006c53;--b:#99500f;--c:#6743b2;--d:#125f9e;--bad:#a82c47;--tint:#d3f0e6;--on:#fff}
+*{box-sizing:border-box}html{scroll-padding-top:14px}body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.5}button,select,input,summary{font:inherit}button,select,summary,a,input{touch-action:manipulation}button,select,a,summary{cursor:pointer}button,select{color:inherit;background:var(--sub);border:1px solid var(--line);border-radius:8px;padding:8px 13px;font-size:.88rem;line-height:1.38;font-weight:550}button:hover,select:hover,.choices label:hover{border-color:var(--a)}button:disabled{opacity:.5;cursor:default}a{color:var(--a);text-underline-offset:3px}button[aria-pressed=true]{color:var(--a);border-color:var(--a);background:var(--tint)}.primary{background:var(--a);color:var(--on);border-color:transparent;font-weight:660}.primary:hover{filter:brightness(1.09)}.ghost{background:transparent;color:var(--muted)}:focus-visible{outline:3px solid var(--b);outline-offset:3px}h1,h2,h3,p{margin:0}h1,h2,h3{font-weight:640;line-height:1.2}h1{font-size:clamp(1.88rem,3.25vw,2.75rem);letter-spacing:-.046em;line-height:1.15}h2{font-size:1.24rem;letter-spacing:-.024em}h3{font-size:1.02rem}strong,b{font-weight:650}small,.muted{color:var(--muted)}.accent{color:var(--a)}.warn{color:var(--b)}.conf{color:var(--c)}.danger{color:var(--bad)}[hidden]{display:none!important}.skip{position:absolute;top:-100px;background:var(--a);color:var(--on);padding:10px;z-index:50}.skip:focus{top:6px}.row,.between,.tools,.legend,.controls,.railhead,.opts,.action,.qbuttons,.brand,.tiny-row{display:flex;align-items:center;gap:10px}.between,.railhead{justify-content:space-between}.row,.legend,.opts,.action,.qbuttons,.controls,.tiny-row{flex-wrap:wrap}.rail{width:var(--rail);position:fixed;left:0;inset-block:0;background:var(--side);border-right:1px solid var(--line);overflow-y:auto;padding:24px 17px 20px;display:flex;flex-direction:column;z-index:10}.brand{font-size:1.27rem;line-height:1.2;letter-spacing:-.03em;font-weight:600;color:inherit;text-decoration:none}.brand svg{width:40px;height:40px;border:1px solid var(--line);padding:5px;border-radius:11px;color:var(--a)}.over,.group{font-size:.695rem;color:var(--muted);font-weight:630;text-transform:uppercase;letter-spacing:.13em}.brand small{font-size:.59rem;display:block;letter-spacing:.18em;margin-top:5px}.name{font-size:1.02rem;font-weight:600;margin:24px 3px 17px;line-height:1.42}.name .over{display:block;color:var(--a);margin-bottom:6px}
+.progress{color:var(--muted);font-size:.8rem;margin-inline:3px}progress{appearance:none;width:100%;height:5px;display:block;margin:9px 0;border-radius:4px;background:var(--line);overflow:hidden;border:0}progress::-webkit-progress-bar{background:var(--line)}progress::-webkit-progress-value{background:var(--a)}progress::-moz-progress-bar{background:var(--a)}
+.group{margin:18px 0 6px 8px;font-size:.65rem}.navitem{display:flex;gap:10px;padding:9px 8px;align-items:center;text-decoration:none;border-radius:7px;font-size:.867rem;color:var(--muted);line-height:1.25;margin-top:2px}.navitem i{font-style:normal;font: .78rem var(--mono);color:var(--muted)}.navitem[aria-current=page],.navitem:hover{background:var(--sub);color:var(--text)}.navitem[aria-current=page] i,.navitem.done i{color:var(--a)}.navitem.done:after{content:"✓";margin-left:auto;color:var(--a)}.bottom{margin-top:auto;padding:22px 4px 0;font-size:.77rem}.bottom button{border:0;background:none;padding:0;color:var(--muted);font-size:inherit;text-decoration:underline;text-underline-offset:4px}
+#closeMenu,#openMenu,#cover{display:none}.main{margin-left:var(--rail)}.top{border-bottom:1px solid var(--line)}.frame{max-width:1350px;margin:0 auto;padding-inline:clamp(20px,3.05vw,50px)}.top .frame{height:64px}.crumb{color:var(--muted);font-size:.85rem}.crumb b{color:var(--text)}.tools{gap:8px}.tools button{display:inline-flex;gap:7px;align-items:center;padding:7px 11px}.tools svg{width:16px;height:16px}.short{display:none}.topic{padding:24px 0 19px}.topic .over{color:var(--a);margin-bottom:7px}.intro{max-width:840px;font-size:1.025rem;margin-top:9px;color:var(--muted)}.intro b{color:var(--text)}
+.lab,.quiz,details{border:1px solid var(--line);border-radius:14px;background:var(--panel);margin-bottom:18px;overflow:hidden}.lab{box-shadow:0 10px 32px #0000000e}.prompt{background:var(--sub);padding:13px 19px;border-bottom:1px solid var(--line);font-size:.95rem}.prompt b:first-child{color:var(--a);margin-right:7px}.body{padding:16px 18px 17px}.controls{align-items:flex-end;gap:13px 23px;margin-bottom:16px}.tuner{display:block;flex:1 1 185px;min-width:0;font-size:.88rem}.tuner output{color:var(--a);font-family:var(--mono);font-size:.9rem;white-space:nowrap;font-weight:600}input{accent-color:var(--a)}input[type=range]{display:block;width:100%;min-width:0;margin:4px 0 0;height:24px;cursor:pointer}.opts,.action{gap:7px}.opts button,.action button{font-size:.83rem;padding:7px 11px}.action{margin-left:auto;align-self:center}.topline{display:flex;flex-flow:row wrap;align-items:center;gap:8px;padding:0 0 13px}.topline:empty{display:none}
+.figures{display:grid;grid-template-columns:minmax(285px, .83fr) minmax(0,1.62fr);gap:13px}.box{background:var(--plot);border:1px solid var(--line);border-radius:11px;min-width:0;display:flex;flex-direction:column}.boxhead{display:flex;align-items:center;justify-content:space-between;gap:7px;flex-wrap:wrap;padding:13px 15px 3px;font-size:.9rem;font-weight:650;line-height:1.3}.unit{font-size:.77rem;color:var(--muted);font-weight:450}.legend{font-size:.785rem;gap:6px 14px;color:var(--muted);font-weight:500;line-height:1.2}.legend i{display:inline-block;font-style:normal;text-align:center;vertical-align:middle;margin-right:5px;color:var(--key)}.sample{width:20px;border-top:3px solid var(--key);transform:translateY(-1px)}.sample.dash{border-top-style:dashed}.sample.dot{border-top-style:dotted}.sample.band{border-top-width:8px;opacity:.55}.key{font:700 1.1rem var(--mono)}
+.graph{width:100%;display:block;flex:1;height:clamp(230px,18.1vw,290px);min-height:226px;overflow:hidden;user-select:none;font-variant-numeric:tabular-nums}.graph text{font-family:inherit;font-size:12px;fill:var(--muted)}.graph text.label{font-weight:620;paint-order:stroke;stroke:var(--plot);stroke-width:4px;stroke-linejoin:round}.graph[data-drag=yes]{touch-action:none;cursor:crosshair}#chart{touch-action:pan-y;cursor:crosshair}.mapfoot{margin:0 13px 12px;font: .9rem/1.35 var(--mono);text-align:center;min-height:24px;display:flex;align-items:center;justify-content:center;color:var(--a)}.scroll{display:grid;grid-template-columns:auto minmax(40px,1fr) auto;align-items:center;gap:13px;padding:0 13px 10px}.scroll button{min-width:82px;padding:5px 10px;font-size:.82rem}.scroll input{margin:0}.scroll output{font: .8rem var(--mono);color:var(--muted);white-space:nowrap}.scroll output b{color:var(--a)}
+#car{display:block;width:100%;height:59px;margin:4px 0 0}.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(136px,1fr));gap:10px 0;margin-top:15px}.metric{padding:0 14px;border-left:1px solid var(--line);min-width:0}.metric:first-child{padding-left:2px;border-left:0}.metric span{font-size:.79rem;color:var(--muted);display:block}.metric strong{font-size:1.24rem;letter-spacing:-.024em;font-variant-numeric:tabular-nums;font-weight:620;display:block}.metric small{font-size:.77rem;display:block}.caption{margin-top:13px;padding-top:12px;border-top:1px solid var(--line);font-size:.935rem;color:var(--muted)}.caption b,.caption strong{color:var(--text)}.extra:empty{display:none}.extra{margin:14px 0 0}.extra p{font-size:.91rem;margin:8px 0 0}.note{font-size:.86rem;color:var(--muted)}.extra .row{gap:7px 10px}.extra button{font-size:.82rem}.extra .on{color:var(--a)}
+details summary{padding:15px 19px;cursor:pointer;font-weight:590;color:var(--a);font-size:.94rem}details[open] summary{border-bottom:1px solid var(--line)}.explain{padding:16px 20px 18px;display:grid;gap:12px 24px;grid-template-columns:repeat(2,minmax(0,1fr));font-size:.94rem}.explain p{color:var(--muted);margin:6px 0}.explain b{color:var(--text)}.eq{display:block;background:var(--plot);border-radius:7px;line-height:1.6;padding:10px 13px;overflow-wrap:anywhere;margin:9px 0;color:var(--a);font: .96rem/1.6 var(--mono)}.stephead{color:var(--text);font-size:1rem}.quiz{padding:19px}.quiz .over{color:var(--a);margin-bottom:7px}.quiz h2{font-size:1.14rem}.choices{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.choices label{cursor:pointer;background:var(--sub);border:1px solid var(--line);border-radius:8px;display:flex;align-items:center;padding:8px 12px;gap:8px;font-size:.91rem}.choices input{margin:0;flex-shrink:0;width:16px;height:16px}.choices label:has(:checked){background:var(--tint);border-color:var(--a)}.qbuttons{margin-top:15px}.answer,.notice{font-size:.925rem;line-height:1.5;padding:10px 13px;margin-top:13px;background:var(--sub);border-left:3px solid var(--b);border-radius:6px;overflow-wrap:anywhere}.answer.ok,.notice{border-left-color:var(--a);background:var(--tint)}.answer:empty,.notice:empty{display:none}.notice{margin:0 0 15px}.notice button{padding:6px 10px;font-size:.82rem}.notice .opts{margin-top:9px}.navfoot{margin:22px 0}.navfoot a{font-size:.91rem;font-weight:600;text-decoration:none}.navfoot a.primary{padding:10px 15px;border-radius:8px}footer{font-size:.8rem;color:var(--muted);padding:0 0 29px;line-height:1.7}footer p{max-width:800px}
+table{width:100%;font-size:.87rem;border-spacing:0;border-collapse:collapse;font-variant-numeric:tabular-nums}th,td{border-bottom:1px solid var(--line);padding:8px;text-align:right;font-weight:480}th:first-child,td:first-child{text-align:left}thead th{color:var(--muted);font-size:.79rem}tbody tr.selected{background:var(--tint);color:var(--a)}tbody th{font-weight:630}.formula{font-family:var(--mono);overflow-wrap:anywhere}.guide{font-size:.85rem;color:var(--muted)}.guide label{display:flex;gap:6px;align-items:center}.guide input{width:16px;height:16px}.goal{display:grid;gap:10px;grid-template-columns:repeat(3,1fr);margin-top:12px}.goal div{padding:10px 12px;background:var(--sub);border-radius:8px;font-size:.87rem;border-left:3px solid var(--b)}.goal .met{color:var(--a);border-color:var(--a)}.goal b{display:block;font-size:1rem}.sr{position:absolute;left:-9999px;overflow:hidden;height:1px;width:1px}
+@media(max-width:1150px){:root{--rail:217px}.rail{padding-inline:12px}.frame{padding-inline:20px}.figures{grid-template-columns:270px minmax(0,1fr)}.body{padding:15px}.controls{gap:12px}.action button{padding-inline:9px}.navitem{font-size:.83rem}.metric{padding-inline:10px}}
+@media(max-width:1010px){:root{--rail:0px}.rail{visibility:hidden;width:min(85vw,285px);padding:21px;box-shadow:0 0 0 100vmax #0000}.rail.open{visibility:visible}.rail.open+#cover{display:block;position:fixed;inset:0;background:#06100fc4;z-index:9}#openMenu,#closeMenu{display:block}.frame{padding-inline:19px}.top .frame{height:59px}.crumb .long{display:none}.short{display:inline}.navitem{padding:11px}.main{min-width:0}}
+@media(max-width:760px){.figures,.explain{grid-template-columns:minmax(0,1fr)}.frame{padding-inline:14px}.body{padding:13px}.prompt{padding:12px 14px}.topic{padding:19px 1px 15px}.intro{font-size:.96rem}.controls{gap:12px 15px}.tuner{flex:1 1 175px}.action{margin-left:0}.graph{min-height:220px;height:245px}#map{min-height:194px;height:202px}.boxhead{padding:11px 12px 4px}.mapfoot{font-size:.84rem;margin-bottom:7px}.top .tools button{padding:7px 9px}.tools .long{display:none}.crumb{font-size:.8rem}.figures{gap:10px}.metrics{grid-template-columns:repeat(2,1fr);gap:12px}.metric,.metric:first-child{padding:0;border:none}.metric strong{font-size:1.16rem}.scroll{gap:9px;padding-inline:10px}.scroll output{font-size:.77rem}.scroll button{min-width:69px;padding:6px}.goal{grid-template-columns:1fr;gap:6px}.goal div{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;padding:8px 10px}.navfoot{gap:18px}.navfoot a:last-child{text-align:right}.quiz{padding:15px}.explain{padding:14px}.choices{display:grid;grid-template-columns:1fr}table{font-size:.8rem}td,th{padding:7px 4px}thead th{font-size:.76rem}.qbuttons button{font-size:.84rem}.name{margin:18px 3px}.legend{font-size:.75rem}}
+@media(max-width:420px){.frame{padding-inline:10px}.tools{gap:5px}.tools button{font-size:.81rem}.body{padding:11px}.scroll{grid-template-columns:auto 1fr}.scroll output{grid-column:1/-1;text-align:center}.scroll button{min-width:77px}.navfoot a{font-size:.82rem}th,td{padding:6px 3px}.top .frame{gap:6px}.boxhead{gap:5px}.metric span{font-size:.76rem}.extra button{padding:7px 9px}}
+@media print{.rail,.top,.scroll,.navfoot,.action,.qbuttons{display:none!important}.main{margin:0}.frame{padding:0}.lab,.quiz,details{break-inside:avoid}.topic{padding:10px 0}}
+svg.graph{contain:size;flex:1 0 clamp(226px,16.8vw,285px)}
+h1:focus{outline:none}
+@media(max-width:760px){
+ svg.graph{flex:0 0 235px;height:235px}
+ svg#map{flex:0 0 186px;height:186px;min-height:186px}
+ .boxhead{padding-top:10px}.topic .over{letter-spacing:.09em}
+}
+@media(max-width:480px){
+ .tuner{font-size:.84rem}.controls{margin-bottom:12px;gap:8px 12px}
+ .topic{padding-top:14px}.prompt{font-size:.91rem}.tuner input[type=range]{margin-top:0}
+}
+</style>
+<style>
+#stagebar:empty{display:none}
+.bench-controls{display:flex;gap:11px 22px;align-items:flex-end;flex-wrap:wrap;width:100%}
+.select-field,.slider-field{display:grid;gap:4px;color:var(--muted);font-size:.81rem;min-width:0}
+.select-field select{color:var(--text);max-width:100%;padding:5px 8px}
+.slider-field{flex:1 1 170px;max-width:250px}.slider-field span,.probe label{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.slider-field output,.probe output{color:var(--a);font:600 .83rem var(--mono);font-variant-numeric:tabular-nums}
+.slider-field input,.probe input{width:100%;margin:3px 0;height:18px;accent-color:var(--a)}
+.bench-controls .reset{margin-left:auto;align-self:center;font-size:.8rem;padding:5px 9px}
+.instrument{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(230px,.83fr);gap:12px;align-items:stretch}
+.instrument.wide{grid-template-columns:minmax(0,1.3fr) minmax(240px,.9fr)}
+.scope11,.readcard{min-width:0;background:var(--plot);border:1px solid var(--line);border-radius:11px}
+.scope11{padding:11px 12px 9px}.scope11 h2,.readcard h2{font-size:1rem;letter-spacing:-.014em;margin:0;line-height:1.3}
+.panel-head{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:2px 10px;margin:0 1px 3px}
+.model{font:.80rem/1.5 var(--mono);color:var(--muted);overflow-wrap:anywhere}
+.bodeplot{width:100%;display:block;overflow:hidden;user-select:none;touch-action:pan-y}
+.bodeplot[data-probe]{cursor:crosshair}
+.bodeplot text{font:12px system-ui,"Segoe UI",sans-serif;fill:var(--muted);font-variant-numeric:tabular-nums}
+.bodeplot .axis-title{font-size:12px;font-weight:650;fill:var(--text)}
+.bodeplot .callout{font:600 11px system-ui,"Segoe UI",sans-serif;paint-order:stroke;stroke:var(--plot);stroke-width:3px;stroke-linejoin:round}
+.plot-key{display:flex;align-items:center;gap:4px 13px;flex-wrap:wrap;margin:5px 1px 0;color:var(--muted);font-size:.75rem}
+.plot-key span{display:inline-flex;align-items:center;gap:5px}
+.plot-key i{display:inline-block;width:18px;height:0;border-top:2px solid var(--trace);flex:none}.plot-key .broken{border-top-style:dashed}
+.probe{padding:7px 1px 0;border-top:1px solid var(--line);margin-top:7px;font-size:.8rem;color:var(--muted)}
+.probe input{display:block}
+.readcard{padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.readcard p,.readcard h3{margin:0}.readcard p{color:var(--muted);font-size:.86rem;line-height:1.42}
+.readcard h3{font-size:.89rem;line-height:1.35}
+.buttonline{display:flex;flex-wrap:wrap;gap:5px}.buttonline button{font-size:.79rem;padding:5px 9px;line-height:1.35}
+.buttonline button[aria-pressed=true]{background:var(--tint);color:var(--a);border-color:var(--a)}
+.instruction{margin:0;padding:0;list-style:none;counter-reset:procedure;display:grid;gap:7px}
+.instruction li{position:relative;counter-increment:procedure;padding-left:25px;color:var(--muted);line-height:1.36;font-size:.87rem}
+.instruction li::before{content:counter(procedure);position:absolute;left:0;top:.06em;min-width:17px;text-align:center;border:1px solid var(--line);border-radius:50%;font: .7rem/1.45 var(--mono);color:var(--a)}
+.readcard strong,.instruction b{color:var(--text)}
+.live-eq{font: .84rem/1.48 var(--mono);color:var(--a);background:var(--sub);border-radius:7px;padding:7px 9px;overflow-wrap:anywhere}
+.tagval{display:flex;align-items:baseline;justify-content:space-between;gap:6px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding:3px 0;font-size:.78rem;color:var(--muted)}
+.tagval b{color:var(--text);font:600 .86rem var(--mono)}.tagval:last-child{border:0}
+.stats11{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px 12px;margin:12px 0 0}.reading{border-left:2px solid var(--line);padding:0 9px;line-height:1.3;min-width:0}
+.reading span{display:block;color:var(--muted);font-size:.76rem}.reading b{font-size:1.05rem;font-weight:640;font-variant-numeric:tabular-nums;display:block}.reading:nth-child(3n+1){border-color:var(--a)}.reading:nth-child(3n+2){border-color:var(--b)}.reading:nth-child(3n){border-color:var(--d)}
+#caption{margin-top:11px}.readcard table{font-size:.77rem}.readcard th,.readcard td{padding:4px 3px}.readcard table caption{text-align:left;color:var(--muted);font-size:.76rem;margin-bottom:3px}
+.readcard .onrow{background:var(--tint);color:var(--a)}
+.answerField{display:flex;align-items:center;flex-wrap:wrap;gap:8px}.answerField label{background:transparent;border:0;padding:0;color:var(--muted)}.answerField input{font:1rem var(--mono);max-width:145px;min-width:65px;background:var(--plot);border:1px solid var(--line);border-radius:6px;padding:7px;color:var(--text)}
+.bench-note{color:var(--muted);font-size:.8rem}.readcard svg{display:block;width:100%}.eq{font-variant-numeric:tabular-nums}.readcard p.tiny{font-size:.76rem}
+.lab button:disabled{cursor:default;opacity:.52}.sr-only{position:absolute;clip-path:inset(50%);height:1px;width:1px;overflow:hidden;white-space:nowrap}
+#choices .answerField input{width:9rem;height:2.35rem;font-size:1rem}
+#plotActions:not(:empty){margin:6px 0 7px}
+#cardPlot:empty{display:none}
+@media(max-width:1240px){.instrument{grid-template-columns:minmax(0,1.53fr) minmax(215px,.82fr)}.readcard{padding:10px}.scope11{padding-inline:9px}}
+@media(max-width:760px){.instrument,.instrument.wide{grid-template-columns:minmax(0,1fr);gap:9px}.readcard{gap:7px}.scope11{padding:9px 8px}.bench-controls{gap:8px 13px}.bench-controls .reset{margin-left:0}.slider-field{max-width:none}.stats11{grid-template-columns:repeat(2,minmax(0,1fr))}.readcard table{font-size:.82rem}.readcard{padding:11px 12px}.select-field{max-width:100%}}
+@media(max-width:420px){.bench-controls{gap:7px 10px}.scope11{padding-inline:6px}.model{font-size:.74rem}.readcard{padding:10px}.reading{padding-left:6px}.reading b{font-size:.99rem}}
+@media print{.probe,.buttonline,.bench-controls{display:none}.scope11,.readcard{break-inside:avoid}}
+</style>
+<style>
+#stagebar:empty{display:none}
+.ny-toolbar{display:flex;gap:8px 17px;align-items:flex-end;flex-wrap:wrap;width:100%}
+.ny-toolbar .select-field{max-width:100%}.ny-toolbar select{font-size:.85rem}.ny-toolbar .slider-field{min-width:150px;max-width:255px}
+.ny-toolbar .reset{margin-left:auto;font-size:.79rem;padding:6px 9px}.ny-toolbar input{accent-color:var(--a)}
+.ny-panels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;align-items:stretch}
+.ny-panels.favor{grid-template-columns:minmax(0,1.18fr) minmax(0,.9fr)}
+.pane12{border:1px solid var(--line);border-radius:11px;background:var(--plot);padding:11px 12px;min-width:0;align-self:stretch}
+.pane12 h2,.note12 h2{font-size:1rem;line-height:1.3;margin:0;letter-spacing:-.012em}
+.ny-head{display:flex;align-items:baseline;justify-content:space-between;gap:3px 10px;flex-wrap:wrap;margin-bottom:4px}
+.ny-head small{color:var(--muted);font:.76rem/1.5 var(--mono);overflow-wrap:anywhere}
+.ny-draw{display:block;width:100%;overflow:hidden;user-select:none}.ny-draw.tappable{cursor:crosshair;touch-action:pan-y}
+.ny-draw text{fill:var(--muted);font:11.5px system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.ny-draw text.ax-name{font-size:11.5px;font-weight:610;fill:var(--text)}
+.ny-draw text.anno{font-size:11.5px;font-weight:620;paint-order:stroke;stroke:var(--plot);stroke-width:3.5px;stroke-linejoin:round}
+.pane12 .plot-key{padding-top:4px}.ny-tools{display:flex;gap:7px 15px;align-items:center;flex-wrap:wrap;margin:8px 0}
+.ny-tools .buttonline{align-items:center}.ny-tools:empty,.ny-tail:empty{display:none}
+.ny-tools .ny-transport{color:var(--a);border-color:var(--a);min-width:72px}.ny-tools button:focus-visible{outline-offset:1px}
+.ny-tail{margin-top:9px}.ny-inset{padding:9px 12px;background:var(--sub);border:1px solid var(--line);border-radius:8px}
+.ny-inset h3,.ny-tail h3{font-size:.93rem;margin:0 0 4px}.ny-inset p,.ny-tail p{font-size:.86rem;line-height:1.43;color:var(--muted);margin:2px 0}
+.ny-inset b,.ny-tail b{color:var(--text)}.ny-inset .buttonline{margin:6px 0}
+.phase-rule{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1fr);gap:3px 8px;align-items:center;padding:9px 0}
+.phase-rule .op{color:var(--muted)}.phase-rule .reading{min-width:0}.phase-rule .reading b{font-size:1.08rem}
+.ny-proc{display:flex;flex-wrap:wrap;gap:5px;margin:4px 0 8px}.ny-proc button{font-size:.8rem;padding:5px 8px}.ny-proc button[aria-pressed=true]{border-color:var(--a);background:var(--tint)}
+.ny-proc b{margin-right:.25em;color:var(--a)}.mathline{font-family:var(--mono);color:var(--a);font-size:.85rem}
+.nyquiz .fieldline{display:flex;align-items:center;gap:7px}.ny-quiz-fields{display:flex;flex-wrap:wrap;gap:8px}
+#choices .answerField label{display:inline-flex;gap:7px;align-items:center;cursor:text}#choices .answerField input{width:6.6rem}
+.ny-table{width:100%;font-size:.82rem}.ny-table td,.ny-table th{padding:5px 7px}
+.ny-table caption{text-align:left;color:var(--muted);font-size:.8rem;margin-bottom:4px}.ny-table tr.current{background:var(--tint)}.ny-table td:first-child{font-weight:630}
+.ny-foot{margin:5px 0 0;color:var(--muted);font-size:.8rem}.pill12{display:inline-block;margin-left:4px;color:var(--a)}
+.checkrow{display:flex;gap:7px;align-items:center;flex-wrap:wrap}.checkrow label{display:block}
+#caption{line-height:1.44}.ny-draw .smalltag{font-size:10.5px}
+@media(max-width:760px){.ny-panels,.ny-panels.favor{grid-template-columns:minmax(0,1fr)}.pane12{padding:9px 8px}.ny-toolbar{gap:7px 12px}.ny-toolbar .reset{margin-left:0}.ny-toolbar .slider-field{max-width:none}.ny-tools{margin:7px 0}.ny-panels{gap:8px}}
+@media(max-width:430px){.pane12{padding-inline:6px}.ny-head{gap:0 7px}.ny-head small{font-size:.73rem}.phase-rule{gap:3px}.phase-rule .reading{padding:0 5px}.ny-table th,.ny-table td{padding:4px}.ny-toolbar .select-field{max-width:100%}.ny-toolbar select{max-width:100%}}
+@media print{.ny-toolbar,.ny-tools,.ny-proc{display:none}.pane12{break-inside:avoid}}
+</style>
+
+</head>
+<body>
+<a class="skip" href="#lesson">Skip to current lesson</a>
+<aside class="rail" id="sidebar" aria-label="Module navigation">
+ <div class="railhead"><a href="#map-a-contour" class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M2 18h7l4-11 6 19 4-12h7" stroke="currentColor" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Control <b class="accent">Lab</b><small>ECEN 470</small></span></a><button id="closeMenu" aria-label="Close lessons">✕</button></div>
+ <div class="name"><span class="over">Module 12</span>Nyquist Stability</div>
+ <div class="progress"><div class="between"><span>Checks passed</span><span id="count">0 / 8</span></div><progress id="prog" value="0" max="8" aria-label="Checks passed"></progress></div>
+ <nav id="links" aria-label="Lessons"></nav>
+ <div class="bottom"><p id="localMsg">Progress stays in this browser.</p><button id="clear">Clear progress</button></div>
+</aside>
+<div id="cover"></div>
+<div class="main" id="main">
+<header class="top"><div class="frame between">
+ <div class="tools"><button id="openMenu" aria-controls="sidebar" aria-expanded="false" aria-label="Show lessons">☰ <span class="long">Lessons</span></button><div class="crumb"><b>Module 12</b><span class="long"> &nbsp; / &nbsp; Nyquist Stability</span></div></div>
+ <div class="tools"><button id="theme" title="Switch light or dark theme" aria-label="Switch light or dark theme"></button><button id="save" title="Download a fresh offline copy" aria-label="Download HTML"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2v11m-4-4 4 4 4-4M3 13v4h14v-4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Save HTML</span></button></div>
+</div></header>
+<main class="frame" id="lesson" tabindex="-1">
+ <noscript>Please open this file in a browser with JavaScript enabled to use the interactive plots.</noscript>
+ <section class="topic"><div class="over" id="eyebrow"></div><h1 id="title" tabindex="-1"></h1><p class="intro" id="intro"></p></section>
+ <section class="lab" aria-label="Interactive experiment">
+  <div id="prompt" class="prompt"></div>
+  <div class="body">
+   <div id="stagebar"></div>
+   <div id="controls" class="controls"></div>
+   <div id="experiment"></div>
+   <div class="caption" id="caption"></div>
+  </div>
+ </section>
+
+ <details id="math"><summary>Show the math</summary><div class="explain" id="work"></div></details>
+ <section class="quiz" aria-labelledby="question"><div class="over" id="checklabel">Quick check</div><h2 id="question"></h2><div id="choices" class="choices" role="group" aria-labelledby="question"></div><div class="qbuttons" id="qbuttons"></div><div class="answer" id="answer" role="status"></div></section>
+ <nav class="navfoot between" id="navfoot" aria-label="Previous and next lesson"></nav>
+ <footer><p id="source"></p><p>ECEN 470 · Control Lab M12 · All calculations run offline. Save HTML gives you a clean copy.</p></footer>
+</main>
+</div>
+
+
+
+
+
+<script>
+'use strict';
+const original='<!doctype html>\n'+document.documentElement.outerHTML;
+const filename='ControlLab-M12-Nyquist-Stability.html';
+const lessons=[
+ {id:'map-a-contour',group:'Build the picture',name:'Map a contour',title:'What does one trip around a pole draw?',intro:'A contour is a closed path. Move the point s around the left circle. The dot on the right shows the value of the transfer function G at each stop.',prompt:'Play a lap with both poles outside. Then move one pole inside. Will the output curve wind around zero?',source:'W10-2 · Nyquist Stability Criterion, pp. 1–2. The circle is centered at s = 2 with radius 1.',
+ math:[['Read one point','At K = 1 the lecture starts with G(s) = (s+3)/[(s+1)(s+2)]. Each vector runs from a pole or zero to the selected s. For example, the vector from −3 is s+3. Multiply the numerator lengths and divide by the denominator lengths to get |G|.'],
+ ['Track the angle','Add the angles of the zero vectors, then subtract the angles of the pole vectors. One clockwise trip around an enclosed zero subtracts 360° from the angle of G. Enclosing one pole instead adds 360°. A vector from a point outside the contour returns with zero net angular change.'],
+ ['Why count a full lap?','A curve can approach zero, turn back, and close without enclosing it. Only the net change in angle over the complete closed path counts. This warm-up measures turns about G = 0. For feedback, the same construction will move our reference point to L = −1.']]},
+ {id:'bode-to-nyquist',name:'Turn Bode readings into points',title:'Where does one Bode reading go?',intro:'A Bode plot gives a length and an angle. Draw that length from zero at that angle to place a point on the Nyquist plot. Both graphs use the same frequency cursor.',prompt:'Select C at 1 rad/s. The phase is −180°. Which side of zero should a vector of length 0.5 land on?',source:'W10-2, pp. 2–3 · Example 6.9 and the five A–E hand-sketch frequencies.',
+ math:[['Convert polar to rectangular','For magnitude m in dB and phase φ, the radius is r = 10^(m/20). The Nyquist point is (r cos φ, r sin φ). For C, −6.02 dB gives r = 0.5 and φ = −180°, so L(j1) = −0.5 + j0.'],
+ ['Work from the printed loop','L(s) = 1/[s(s+1)²]. At positive frequency, |L| = 1/[ω(1+ω²)] and its unwrapped phase is −90° − 2 atan(ω). Here degrees are used for atan. At ω = 1, j(1+j)² = −2.'],
+ ['Sketch the two ends','As positive ω goes to zero, Re L tends to −2 and Im L heads toward −∞. At high ω, L approaches zero with phase tending to −270°. The lecture’s A–E points run from 0.01 to 100 rad/s. A point at 0 dB would have radius one.'],
+ ['Draw the reflected branch','A transfer function with real coefficients satisfies L(−jω) = conjugate[L(jω)]. The horizontal coordinate stays the same and the vertical coordinate changes sign. On a clockwise right-half-plane contour, negative frequency runs from −∞ toward zero, followed by positive frequency increasing toward +∞.']]},
+ {id:'close-the-contour',name:'Close the frequency sweep',title:'Where do the far ends connect?',intro:'The lecture loop has a pole right on the sweep path at s = 0. Take a small detour around it. Watch the same detour become a large arc on the Nyquist plot.',prompt:'Select Origin detour, then shrink its radius. Which mapped arc gets larger, and on which side do the two ends meet?',source:'W10-2, pp. 2–4 · Example 6.9, the origin pole, and the return path.',
+ math:[['Choose the contour','To test the right half-plane (RHP), go up the imaginary axis from −jR to +jR, then return on the large semicircle through positive real s. The boundary travels clockwise. The small semicircle at the origin bows into the RHP, excluding the open-loop pole at zero from the interior.'],
+ ['Map the small detour','Near zero, L(s) ≈ 1/s. With s = ε exp(jθ) and θ going from −90° to +90°, L ≈ exp(−jθ)/ε. Its rightward arc grows as ε shrinks. At the midpoint the exact value is L(ε) = 1/[ε(1+ε)²], real and positive.'],
+ ['Map the outer arc','On |s| = R, this strictly proper L falls approximately as 1/R³. The outer semicircle therefore maps close to L = 0. In the limiting contour R tends to infinity and ε tends to zero. The lab draws finite arcs so you can see and follow them.'],
+ ['Compare with the notes','The lecture also replaces the integrator by 1/(s+0.01) to see how the low-frequency ends join. Here the integrator stays at zero and the detour is evaluated directly. Both pictures show the ends joining on the right.']]},
+ {id:'count-encirclements',group:'Test the loop',name:'Count signed encirclements',title:'How many closed-loop poles are unstable?',intro:'Clockwise turns around −1 count +1 and counterclockwise turns count −1. Add that signed total to the number of unstable open-loop poles to find how many closed-loop poles lie on the right.',prompt:'Start with K = 1. Try two counting rays. Can the individual crossings change while the net turn count stays the same?',source:'W10-2, pp. 3–5 · Four-step Nyquist procedure, ray crossing signs, and the K = 2.5 case.',
+ math:[['1 · Plot the complete loop response','For unity negative feedback, T = L/(1+L). A closed-loop pole is a zero of 1+L. Translating L by +1 changes its target from −1 to the origin. Counting turns around −1 in the L-plane therefore counts turns around zero for 1+L.'],
+ ['2 · Count signed crossings','Draw a ray outward from −1. Look along that ray, away from −1. A crossing from your left to your right contributes +1. Right to left contributes −1. Include both frequency branches and the connecting arcs. If a ray grazes the curve, rotate it slightly for a cleaner count.'],
+ ['3 · Count P','P is the number of open-loop poles strictly in the right half-plane, with repetitions counted. For K/[s(s+1)²], the zero-frequency pole is excluded by the indent, and the two remaining poles are at −1. Thus P = 0.'],
+ ['4 · Add to find Z','The argument principle for this clockwise contour gives N = Z − P. Therefore Z = N + P counts the closed-loop poles strictly in the RHP. With no poles on the imaginary axis, Z = 0 means stable. A trace through −1 places a closed-loop pole on the imaginary axis and makes the winding count undefined.'],
+ ['Check the gain boundary','At ω = 1, L(j) = −K/2. At K = 2 the curve goes through −1 and the characteristic polynomial s³+2s²+s+2 = (s+2)(s²+1) has poles −2 and ±j. At K = 2.5, N = +2 and two poles lie in the RHP. For positive gain, the stable interval is 0 < K < 2.']]},
+ {id:'gain-and-phase',name:'Move gain and phase',title:'How much extra lag reaches −1?',intro:'Gain changes the length of a response vector. Delay turns it clockwise. Watch the vector at the loop’s unity-gain frequency and see how much room it has left.',prompt:'At K = 1, add the delay limit. Then increase the gain with that same delay. Does the new unity-gain point arrive earlier or later in phase?',source:'W10-2, pp. 5–6 · Radial gain changes and phase rotation. A pure time delay supplies the physical lag in this experiment.',
+ math:[['Gain stretches the curve','With L₀ = K/[s(s+1)²], increasing K moves each point farther from zero along its ray. The −180° point at ω = 1 is −K/2. At K = 1 it is −0.5, so the gain margin is a factor of 2, or 6.02 dB.'],
+ ['Read phase margin on the unit circle','At ωgc, the radius is 1. Solve ωgc(1+ωgc²) = K. The undelayed point has angle −90° − 2 atan(ωgc). Its remaining angle to −180° is PM₀. At K = 1, ωgc ≈ 0.6823 rad/s and PM₀ ≈ 21.39°.'],
+ ['Turn a phase deficit into a time delay','A delay τ multiplies L(jω) by exp(−jωτ). Magnitude stays the same, and the added lag is ωτ radians. At the first delay boundary, τcrit = (PM₀ × π/180)/ωgc. At K = 1 this is about 0.547 s. Other frequencies rotate by different amounts because the delay is a fixed time.'],
+ ['Change gain and delay together','The displayed undelayed loops have a single positive-frequency unity crossing and are stable at τ = 0. If K changes, ωgc and the available angle both change. The applied delay stays fixed. The first boundary occurs when the delayed unity-gain vector hits −1.']]},
+ {id:'open-poles-and-crossings',name:'Test harder cases',title:'Can a stable loop encircle −1?',intro:'The required number of turns depends on how many unstable poles the open loop has. A second example has two Bode unity crossings and traces the same Nyquist circle twice.',prompt:'With one open-loop pole on the right, try K = 2. Predict N for a stable closed loop before revealing the closed-loop poles.',source:'Additional comparison systems for the multiple-crossing and open-loop-pole cautions in W10-2, pp. 1 and 4.',
+ math:[['One unstable open-loop pole','For L(s) = K/(s−1), P = 1. The closed-loop pole is s = 1−K. At K = 0.5 the curve misses −1, N = 0, and Z = 1. At K = 2 the curve makes one counterclockwise turn, N = −1, and Z = 0. K = 1 places the closed-loop pole at zero.'],
+ ['Two distinct unity-gain frequencies','For L = −Kbs/(s²+bs+1), with b = 0.6, both open-loop poles are in the LHP. At resonance |L(j1)| = K. For K > 1, the gain rises through unity below 1 rad/s and falls back through unity above 1 rad/s. For K = 2 the phases at those crossings are −120° and −240°.'],
+ ['Count the travel direction','The band-pass example satisfies (Re L + K/2)² + (Im L)² = (K/2)², the equation of a circle. The positive-frequency branch travels around the circle clockwise once. The negative-frequency branch travels around it clockwise again. At K = 2, the circle contains −1, so N = +2 and Z = 2.'],
+ ['Verify both answers','Negative feedback gives the second example the characteristic polynomial s² + b(1−K)s + 1. At K = 1 the poles are ±j. Below 1 both have negative real parts. Above 1 both have positive real parts over the displayed range. A single Bode margin can hide the other crossing.']]},
+ {id:'group-bode-sketch',group:'Work the lecture exercises',name:'Rebuild the group sketch',title:'Can you test stability from measured points?',intro:'Use the four labeled Bode readings from the lecture’s group exercise. Place each point in the upper half-plane, connect them in frequency order, then reflect the sketch.',prompt:'The slowest reading has phase close to 180° and about +6 dB of gain. Where should the sweep begin relative to −1?',source:'W10-2, p. 5 · Group exercise. The readings and the open-loop stability assumption come from the supplied Bode figure.',
+ math:[['Place the first reading','At 0.002 rad/s, m = 6.02 dB and φ = 178°. Convert the radius to 10^(6.02/20) ≈ 2. From zero, go almost directly left. The point is about −2.00 + j0.070.'],
+ ['Turn the corner','At 1 rad/s, −0.118 dB and 88.4° put the point near +0.028 + j0.986. At 8.94 rad/s the radius is only about 0.019. The full Bode sketch approaches a negative real value near −2 at DC and approaches zero at high frequency.'],
+ ['Make the full traversal','For a real system, reflect the measured positive-frequency curve about the real axis. The negative branch runs from high |ω| back toward DC. From DC, the positive branch moves into the upper half-plane toward the origin. Following both arrows gives one clockwise turn about −1.'],
+ ['Use the given information','The lecture supplies P = 0. The completed sketch gives N = +1, so Z = 1 and the closed loop is unstable. The rounded samples and the smooth trends visible in the full lecture plot support this sketch. Four isolated samples alone would not establish the winding between them.']]},
+ {id:'practice-gain-range',name:'Find a stable gain range',title:'Which gains keep the practice loop stable?',intro:'Start with the printed practice plant. Find its negative real-axis crossing, scale it to −1, then check a gain on each side of the boundary.',prompt:'Try K = 576 and then 578. Watch the pole pair closely. At which gain does it first reach the imaginary axis?',source:'W10-2, p. 6 · Final group practice. The plotted and calculated results use the printed plant K/[(s+10)(s+2)²].',
+ math:[['Find the negative real-axis crossing','Expanding the open-loop denominator gives (s+10)(s+2)² = s³+14s²+44s+40. At jω its imaginary part is ω(44−ω²). The nonzero crossing is at ω = √44 ≈ 6.633 rad/s. The real part there is 40−14×44 = −576.'],
+ ['Scale to the critical point','At that crossing L(j√44) = −K/576. Set the real coordinate to −1, giving K = 576. The notes print K < 578. Direct substitution into the stated plant gives 576. The 578 preset lets you inspect this difference.'],
+ ['Check the upper boundary','At K = 576 the closed-loop denominator is (s+14)(s²+44). The poles are −14 and ±j√44. A larger positive gain moves the pair into the right half-plane. Routh’s cubic condition 14×44 > 40+K gives the same upper limit.'],
+ ['Include the DC crossing for signed gains','If K may be negative, check ω = 0 as well. L(0) = K/40 hits −1 at K = −40. A strict inequality 40+K > 0 keeps the constant coefficient positive. The full stable interval is −40 < K < 576. Under the usual positive-gain assumption use 0 < K < 576.']]}
+];
+
+const $=id=>document.getElementById(id),html=(id,s)=>{$(id).innerHTML=s;},txt=(id,s)=>{$(id).textContent=s;};
+const bind=(id,e,fn)=>$(id).addEventListener(e,fn),onClick=(id,fn)=>bind(id,'click',fn);
+const prefix='controlLab.m12.';
+function readValue(k,f){try{return localStorage.getItem(prefix+k)??f;}catch{return f;}}
+function saveValue(k,v){try{localStorage.setItem(prefix+k,v);}catch{txt('localMsg','Progress lasts for this open session.');}}
+const passed=new Set(readValue('passed','').split(',').filter(x=>lessons.some(l=>l.id===x)));
+const pi=Math.PI,rad=pi/180,clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v)),mix=(a,b,t)=>a+(b-a)*t;
+const mint='var(--a)',blue='var(--d)',warm='var(--b)',purple='var(--c)',muted='var(--muted)',red='var(--bad)',ink='var(--text)';
+const C=(x,y=0)=>[x,y],add=(a,b)=>[a[0]+b[0],a[1]+b[1]],sub=(a,b)=>[a[0]-b[0],a[1]-b[1]],scale=(a,k)=>[a[0]*k,a[1]*k];
+const mul=(a,b)=>[a[0]*b[0]-a[1]*b[1],a[0]*b[1]+a[1]*b[0]];
+function div(a,b){const n=b[0]*b[0]+b[1]*b[1];return [(a[0]*b[0]+a[1]*b[1])/n,(a[1]*b[0]-a[0]*b[1])/n];}
+const abs=a=>Math.hypot(...a),arg=a=>Math.atan2(a[1],a[0])/rad,polar=(r,t)=>[r*Math.cos(t),r*Math.sin(t)],conj=a=>[a[0],-a[1]],rot=(a,t)=>mul(a,polar(1,t));
+const zero=[0,0],minus=[-1,0];
+function fmt(v,places=3){if(v==null||!Number.isFinite(v))return '—';const t=Math.abs(v)<.5*10**-places?0:v;return Number(t.toFixed(places)).toString().replace('-','−');}
+function sig(v,n=3){if(v==null||!Number.isFinite(v))return '—';if(v!==0&&Math.abs(v)<1e-4)return v.toExponential(1).replace(/-/g,'−');return fmt(v,clamp(n-1-Math.floor(Math.log10(Math.max(1e-12,Math.abs(v)))),0,7));}
+const signed=n=>n>0?'+'+fmt(n):fmt(n);
+const complex=(v,n=3)=>`${sig(v[0],n)} ${Math.abs(v[1])>1e-10&&v[1]<0?'−':'+'} j${Math.abs(v[1])<1e-10?'0':sig(Math.abs(v[1]),n)}`;
+const close=(a,b,tol=1e-7)=>Math.abs(a-b)<=tol;
+function sequence(n,fn){return Array.from({length:n+1},(_,j)=>fn(j/n));}
+function loop(kind,k,s){
+ const one=add(s,C(1));
+ switch(kind){
+  case 'lecture':return div(C(k),mul(s,mul(one,one)));
+  case 'rhp':return div(C(k),add(s,C(-1)));
+  case 'band':return div(scale(s,-.6*k),add(add(mul(s,s),scale(s,.6)),C(1)));
+  case 'practice':{const two=add(s,C(2));return div(C(k),mul(add(s,C(10)),mul(two,two)));}
+ }
+}
+function mapFactors(mode){
+ return {z:mode==='zero'?2:-3,p:mode==='pole'?2:-1,q:-2};
+}
+function mapFn(s,mode){const f=mapFactors(mode);return div(sub(s,C(f.z)),mul(sub(s,C(f.p)),sub(s,C(f.q))));}
+const circlePoint=t=>add(C(2),polar(1,-2*pi*t));
+function cubic(A,B,C0){
+ const p=B-A*A/3,q=2*A**3/27-A*B/3+C0,d=(q/2)**2+(p/3)**3;
+ if(d>1e-11){
+  const u=Math.cbrt(-q/2+Math.sqrt(d)),v=Math.cbrt(-q/2-Math.sqrt(d)),r=-(u+v)/2-A/3,i=Math.sqrt(3)*Math.abs(u-v)/2;
+  return [[u+v-A/3,0],[r,i],[r,-i]];
+ }
+ if(Math.abs(p)<1e-12)return Array.from({length:3},()=>[-A/3,0]);
+ const theta=Math.acos(clamp(-q/(2*Math.sqrt(-((p/3)**3))),-1,1))/3;
+ return [0,1,2].map(i=>[2*Math.sqrt(-p/3)*Math.cos(theta-i*2*pi/3)-A/3,0]);
+}
+function quadratic(A,B){const d=A*A-4*B;return d>=0?[C((-A+Math.sqrt(d))/2),C((-A-Math.sqrt(d))/2)]:[[-A/2,Math.sqrt(-d)/2],[-A/2,-Math.sqrt(-d)/2]];}
+function poles(kind,k){
+ switch(kind){
+  case 'lecture':return cubic(2,1,k);
+  case 'rhp':return [C(1-k)];
+  case 'band':return quadratic(.6*(1-k),1);
+  case 'practice':return cubic(14,44,40+k);
+ }
+}
+const openP=kind=>kind==='rhp'?1:0;
+function poleStatus(kind,k){
+ const r=poles(kind,k),z=r.filter(v=>v[0]>1e-7).length,axis=r.filter(v=>Math.abs(v[0])<=1e-7).length;
+ return {r,z,axis,word:z?'Unstable':axis?'On the boundary':'Stable'};
+}
+const segInfo={negative:['Negative frequencies',blue,'6 4'],indent:['Origin detour',purple,''],positive:['Positive frequencies',mint,''],outer:['Outer return',muted,'2 4']};
+function segment(key,ss,kind,k){return {key,ss,pts:ss.map(s=>loop(kind,k,s))};}
+const contourCache=new Map();
+function contour(kind,k,eps=.14,R=32){
+ const key=[kind,k,eps,R].join('|');if(contourCache.has(key))return contourCache.get(key);
+ const indent=kind==='lecture',lo=indent?eps:.0001;
+ const base=sequence(205,t=>lo*(R/lo)**t).concat([1,Math.sqrt(44),.2,.5,2,4,8].filter(w=>w>lo&&w<R));
+ base.sort((a,b)=>a-b);const ws=base.filter((w,i)=>i===0||w-base[i-1]>1e-11);
+ ws[0]=lo;ws[ws.length-1]=R;if(!indent)ws.unshift(0);
+ const result=[segment('negative',ws.slice().reverse().map(w=>C(0,-w)),kind,k)];
+ if(indent)result.push(segment('indent',sequence(120,t=>t===0?C(0,-eps):t===1?C(0,eps):polar(eps,-pi/2+pi*t)),kind,k));
+ result.push(segment('positive',ws.map(w=>C(0,w)),kind,k));
+ result.push(segment('outer',sequence(110,t=>t===0?C(0,R):t===1?C(0,-R):polar(R,pi/2-pi*t)),kind,k));
+ if(contourCache.size>36)contourCache.clear();
+ contourCache.set(key,result);return result;
+}
+function getCursor(segs,fraction){
+ const pos=clamp(fraction,0,1)*segs.length,idx=Math.min(segs.length-1,Math.floor(pos)),seg=segs[idx],j=Math.round((pos-idx)*(seg.pts.length-1));
+ return {s:seg.ss[j],p:seg.pts[j],seg,idx,j};
+}
+function curveThrough(segs,f,source=false){
+ const at=getCursor(segs,f),prop=source?'ss':'pts';
+ return segs.slice(0,at.idx+1).map((seg,i)=>({pts:i===at.idx?seg[prop].slice(0,at.j+1):seg[prop],color:segInfo[seg.key][1],dash:segInfo[seg.key][2],thick:2.8}));
+}
+function linesOf(segs,source=false){return segs.map(seg=>({pts:source?seg.ss:seg.pts,color:segInfo[seg.key][1],dash:segInfo[seg.key][2],direction:true}));}
+function winding(segs,at){
+ let sum=0;
+ for(const seg of segs)for(let j=1;j<seg.pts.length;j++){
+  const u=sub(seg.pts[j-1],at),v=sub(seg.pts[j],at);
+  if(abs(u)<1e-10||abs(v)<1e-10)return null;
+  sum+=Math.atan2(u[0]*v[1]-u[1]*v[0],u[0]*v[0]+u[1]*v[1]);
+ }
+ return Math.round(-sum/(2*pi))||0;
+}
+function rayEvents(segs,at,theta){
+ const e=polar(1,theta*rad),res=[],local=p=>{const v=sub(p,at),y=e[0]*v[1]-e[1]*v[0];return [v[0]*e[0]+v[1]*e[1],Math.abs(y)<1e-11?0:y];};
+ segs.forEach((seg,i)=>{
+  for(let j=1;j<seg.pts.length;j++){
+   const p0=seg.pts[j-1],p1=seg.pts[j],u=local(p0),v=local(p1);
+   if((u[1]>=0)===(v[1]>=0))continue;
+   const t=u[1]/(u[1]-v[1]),along=mix(u[0],v[0],t);if(along<1e-9)continue;
+   res.push({sign:u[1]>=0?1:-1,p:[mix(p0[0],p1[0],t),mix(p0[1],p1[1],t)],seg:seg.key,t:(i+(j-1+t)/(seg.pts.length-1))/segs.length});
+  }
+ });
+ return res;
+}
+function lectureResponse(w,k=1){return {p:loop('lecture',k,C(0,w)),m:k/(w*(1+w*w)),ph:-90-2*Math.atan(w)/rad};}
+function crossover(k){let a=0,b=Math.max(2,k);for(let j=0;j<65;j++){const m=(a+b)/2;if(m*(1+m*m)<k)a=m;else b=m;}return (a+b)/2;}
+function margins(k,tau){
+ const w=crossover(k),ph=lectureResponse(w,k).ph,pm=180+ph,lag=w*tau/rad;
+ return {w,pm,lag,left:pm-lag,crit:pm*rad/w,gm:2/k};
+}
+function pairCrossings(k){if(k<1)return [];if(close(k,1))return [1];const h=.6*Math.sqrt(k*k-1),low=2/(Math.sqrt(h*h+4)+h);return [low,1/low];}
+function bandPhase(w){return -90-Math.atan2(.6*w,1-w*w)/rad;}
+const samples=[
+ {w:.002,db:6.02,ph:178},{w:.0956,db:5.93,ph:168},{w:1,db:-.118,ph:88.4},{w:8.94,db:-34.6,ph:11.5}
+].map((q,i)=>({...q,label:'ABCD'[i],p:polar(10**(q.db/20),q.ph*rad)}));
+function groupPath(){
+ const anchors=[{m:2,ph:180},...samples.map(q=>({m:10**(q.db/20),ph:q.ph})),{m:0,ph:0}];
+ const pos=[];for(let i=1;i<anchors.length;i++){
+  const a=anchors[i-1],b=anchors[i];for(let j=0;j<=36;j++){const u=j/36;pos.push(polar(mix(a.m,b.m,u),mix(a.ph,b.ph,u)*rad));}
+ }pos[0]=C(-2);pos[pos.length-1]=C(0);
+ return [{key:'negative',pts:pos.slice().reverse().map(conj)},{key:'positive',pts:pos}];
+}
+function defaults(i){return [
+ {mode:'outside',u:.63},{w:1,mirror:false,zoom:'auto'},{u:.37,eps:.18,sourceZoom:'follow'},
+ {k:1,ray:155,step:0,event:-1,zoom:'detail',shift:false},{k:1,tau:0},{model:'rhp',k:2,reveal:false,u:.58,inspect:-1},
+ {j:0,placed:[],full:false},{k:400,reveal:true,zoom:'detail'}
+ ][i];}
+const states=lessons.map((_,i)=>defaults(i));
+let index=0,frameToken=0,playing=false;
+const V=()=>states[index];
+
+const stroke=(x1,y1,x2,y2,color,width=1,dash='')=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${color}" stroke-width="${width}" ${dash?`stroke-dasharray="${dash}"`:''}/>`;
+const textAt=(x,y,t,anchor='start',cls='',color='')=>`<text x="${x}" y="${y}" text-anchor="${anchor}" class="${cls}" ${color?`style="fill:${color}"`:''}>${t}</text>`;
+function ticks(lo,hi,count=5){
+ const raw=(hi-lo)/count,p=10**Math.floor(Math.log10(raw)),f=raw/p,h=(f<1.5?1:f<3.5?2:f<7.5?5:10)*p;
+ const xs=[];for(let i=Math.ceil(lo/h-1e-8);i<=Math.floor(hi/h+1e-8);i++)xs.push(i*h);return xs;
+}
+function series(p,y){
+ let code='';p.forEach(([x,v],i)=>{if(!Number.isFinite(x)||!Number.isFinite(v))return;code+=(i?'L':'M')+x.toFixed(2)+' '+v.toFixed(2)+' ';});
+ return `<path d="${code}" fill="none" stroke="${y.color||mint}" stroke-width="${y.thick||2.2}" ${y.dash?`stroke-dasharray="${y.dash}"`:''} opacity="${y.opacity??1}" stroke-linejoin="round" stroke-linecap="round"/>`;
+}
+function arrowTip(p,q,color,size=6){
+ const dx=q[0]-p[0],dy=q[1]-p[1],norm=Math.hypot(dx,dy);if(norm<.001)return '';
+ const ux=dx/norm,uy=dy/norm,x=q[0],y=q[1],bx=x-ux*size*1.4,by=y-uy*size*1.4;
+ return `<path d="M${x} ${y}L${bx-uy*size*.65} ${by+ux*size*.65}L${bx+uy*size*.65} ${by-ux*size*.65}Z" fill="${color}"/>`;
+}
+function alongArrow(px,box,color,fraction=.55){
+ const [l,t,r,b]=box,within=([x,y])=>x>l+8&&x<r-8&&y>t+8&&y<b-8;let len=0;
+ const chunks=[];for(let i=1;i<px.length;i++){if(!within(px[i])||!within(px[i-1]))continue;
+  const a=px[i-1],q=px[i],n=Math.hypot(q[0]-a[0],q[1]-a[1]);if(n<.005)continue;len+=n;chunks.push([a,q,n,len]);}
+ if(len<19)return '';const target=len*fraction;
+ const item=chunks.find(s=>s[3]>=target);if(!item)return '';
+ const [a,q,n,end]=item,f=1-(end-target)/n,at=[mix(a[0],q[0],f),mix(a[1],q[1],f)];
+ return arrowTip([at[0]-(q[0]-a[0]),at[1]-(q[1]-a[1])],at,color,6);
+}
+function bounds(pts,pad=.16,minSpan=.1){
+ const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]),xlo=Math.min(...xs),xhi=Math.max(...xs),ylo=Math.min(...ys),yhi=Math.max(...ys);
+ const dx=Math.max(minSpan,xhi-xlo),dy=Math.max(minSpan,yhi-ylo);
+ return [(xlo+xhi)/2-dx*(.5+pad),(xlo+xhi)/2+dx*(.5+pad),(ylo+yhi)/2-dy*(.5+pad),(ylo+yhi)/2+dy*(.5+pad)];
+}
+const critical={p:minus,color:warm,shape:'critical',label:'−1'},origin={p:zero,color:muted,shape:'ring',label:'0'};
+const cursor=(p,label='',color=ink)=>({p,label,color,shape:'cursor'});
+const cross=(p,label='',color=warm)=>({p,label,color,shape:'cross'});
+const ring=(p,label='',color=blue)=>({p,label,color,shape:'ring'});
+function plane(id,o){
+ const svg=$(id),width=Math.max(230,Math.round(svg.clientWidth)||460),height=o.height||(width<355?235:263);
+ const l=37,r=width-10,t=22,b=height-39,gw=r-l,gh=b-t,range=o.range;
+ const cx=(range[0]+range[1])/2,cy=(range[2]+range[3])/2;
+ const unit=Math.min(gw/(range[1]-range[0]),gh/(range[3]-range[2]));
+ const lo=cx-gw/(2*unit),hi=cx+gw/(2*unit),bot=cy-gh/(2*unit),top=cy+gh/(2*unit);
+ const xp=x=>l+(x-lo)*unit,yp=y=>b-(y-bot)*unit,toPx=([x,y])=>[xp(x),yp(y)];
+ const xt=ticks(lo,hi,Math.max(3,gw/65)),yt=ticks(bot,top,Math.max(3,gh/42));
+ let s=`<title>${o.title}</title><defs><clipPath id="clip-${id}"><rect x="${l}" y="${t}" width="${gw}" height="${gh}"/></clipPath></defs>`;
+ s+=textAt(3,13,o.yl||'Imaginary part','start','ax-name');
+ if(o.tag){
+  const off=o.probe&&(o.probe[0]<lo||o.probe[0]>hi||o.probe[1]<bot||o.probe[1]>top);
+  s+=textAt(width-3,13,off?'cursor outside close-up':o.tag,'end','anno',o.tagColor||muted);
+ }
+ if(o.shade&&hi>0){const x=Math.max(l,xp(0));s+=`<rect x="${x}" y="${t}" width="${r-x}" height="${gh}" fill="${red}" opacity=".07"/>`;}
+ for(const x of xt){s+=stroke(xp(x),t,xp(x),b,'var(--grid)')+textAt(xp(x),b+15,sig(x),'middle');}
+ for(const y of yt){s+=stroke(l,yp(y),r,yp(y),'var(--grid)')+textAt(l-5,yp(y)+4,sig(y),'end');}
+ s+=stroke(l,t,l,b,'var(--axis)')+stroke(l,b,r,b,'var(--axis)');
+ s+=`<g clip-path="url(#clip-${id})">`;
+ if(lo<=0&&hi>=0)s+=stroke(xp(0),t,xp(0),b,'var(--axis)',1.2);
+ if(bot<=0&&top>=0)s+=stroke(l,yp(0),r,yp(0),'var(--axis)',1.2);
+ for(const item of o.circles||[]){
+  const [x,y]=toPx(item.p||zero);s+=`<circle cx="${x}" cy="${y}" r="${unit*item.radius}" fill="none" stroke="${item.color||muted}" stroke-width="1.3" stroke-dasharray="${item.dash||'4 4'}"/>`;
+ }
+ if(o.ray!==undefined){
+  const at=o.target||minus,p=toPx(at),v=polar(Math.hypot(gw,gh)*2/unit,o.ray*rad),end=toPx(add(at,v));
+  s+=stroke(...p,...end,warm,1.5,'7 4');
+  const dx=end[0]-p[0],dy=end[1]-p[1],fx=Math.abs(dx)<1e-10?Infinity:((dx>0?r:l)-p[0])/dx,fy=Math.abs(dy)<1e-10?Infinity:((dy>0?b:t)-p[1])/dy;
+  const f=.7*Math.min(fx,fy);if(f>0)s+=arrowTip(p,[p[0]+dx*f,p[1]+dy*f],warm,6);
+ }
+ for(const tr of o.traces||[]){
+  const px=tr.pts.map(toPx);s+=series(px,tr);
+  if(tr.direction)s+=alongArrow(px,[l,t,r,b],tr.color||mint,tr.where||.57);
+ }
+ for(const seg of o.vectors||[]){
+  const p=toPx(seg[0]),q=toPx(seg[1]);s+=stroke(...p,...q,seg[2]||ink,1.45,seg[3]||'');if(seg[4])s+=arrowTip(p,q,seg[2]||ink);
+ }
+ for(const m of o.marks||[]){
+  const [x,y]=toPx(m.p),z=m.color||ink,shape=m.shape||'dot';
+  if(x<l-1||x>r+1||y<t-1||y>b+1)continue;
+  if(shape==='cross'||shape==='critical'){s+=stroke(x-4.7,y-4.7,x+4.7,y+4.7,z,2)+stroke(x-4.7,y+4.7,x+4.7,y-4.7,z,2);}
+  if(shape==='critical')s+=`<circle cx="${x}" cy="${y}" r="7.5" fill="none" stroke="${z}" stroke-width="1"/>`;
+  if(shape==='ring'||shape==='cursor'||shape==='dot')s+=`<circle cx="${x}" cy="${y}" r="${shape==='cursor'?4.8:3.8}" fill="${shape==='dot'?z:'var(--plot)'}" stroke="${z}" stroke-width="2"/>`;
+  if(m.label){const left=m.dx!==undefined?m.dx<0:x>r-40,dx=m.dx??(left?-7:7),about=y+(m.dy??-8);s+=textAt(clamp(x+dx,l+3,r-2),clamp(about,t+11,b-3),m.label,left?'end':'start','anno',z);}
+ }
+ s+='</g>'+textAt((l+r)/2,height-5,o.xl||'Real part','middle','ax-name');
+ svg.setAttribute('viewBox',`0 0 ${width} ${height}`);svg.setAttribute('height',height);svg.setAttribute('aria-label',o.title);svg.innerHTML=s;
+}
+function bode(id,w){
+ const svg=$(id),width=Math.max(230,Math.round(svg.clientWidth)||440),height=width<355?235:263,l=37,r=width-13,gh=(height-43)/2;
+ const x=w=>l+(Math.log10(w)+2)/4*(r-l),ws=sequence(190,t=>10**(-2+4*t));
+ let s='<title>Magnitude and unwrapped phase of Example 6.9. A shared cursor selects the point on the Nyquist plane.</title>';
+ const rows=[{name:'Magnitude (dB)',range:[-125,44],ticks:[-120,-80,-40,0,40],f:q=>20*Math.log10(lectureResponse(q).m),color:mint},{name:'Phase (°)',range:[-278,-82],ticks:[-270,-225,-180,-135,-90],f:q=>lectureResponse(q).ph,color:blue}];
+ rows.forEach((row,i)=>{
+  const t=i*gh+19,b=(i+1)*gh-2,y=v=>b-(v-row.range[0])/(row.range[1]-row.range[0])*(b-t);
+  s+=textAt(3,t-5,row.name,'start','ax-name');
+  for(const wx of [.01,.1,1,10,100])s+=stroke(x(wx),t,x(wx),b,'var(--grid)');
+  for(const v of row.ticks)s+=stroke(l,y(v),r,y(v),'var(--grid)')+textAt(l-5,y(v)+4,fmt(v),'end');
+  s+=stroke(l,b,r,b,'var(--axis)')+stroke(l,t,l,b,'var(--axis)')+series(ws.map(q=>[x(q),y(row.f(q))]),{color:row.color});
+  s+=stroke(x(w),t,x(w),b,ink,1.2,'2 3')+`<circle cx="${x(w)}" cy="${y(row.f(w))}" r="4" fill="var(--plot)" stroke="${ink}" stroke-width="2"/>`;
+ });
+ for(const wx of [.01,.1,1,10,100])s+=textAt(x(wx),2*gh+15,fmt(wx,2),'middle');
+ s+=textAt((l+r)/2,height-4,'Angular frequency ω (rad/s) · log scale','middle','ax-name');
+ svg.dataset.logcursor='yes';svg.dataset.left=l;svg.dataset.right=width-r;svg.classList.add('tappable');svg.setAttribute('viewBox',`0 0 ${width} ${height}`);svg.setAttribute('height',height);svg.setAttribute('aria-label','Two Bode traces with one frequency cursor');svg.innerHTML=s;
+}
+const svgBox=id=>`<svg class="ny-draw" role="img" id="${id}"></svg>`;
+const legend=(...ls)=>`<div class="plot-key">${ls.map(([s,c,dash])=>`<span><i style="--trace:${c}" class="${dash?'broken':''}"></i>${s}</span>`).join('')}</div>`;
+const head=(s,eq='')=>`<div class="ny-head"><h2>${s}</h2><small>${eq}</small></div>`;
+function figure(pos,title,eq,keys){html('head'+pos,head(title,eq));html('key'+pos,legend(...keys));}
+function panelLayout(){
+ html('experiment',`<div id="tools12" class="ny-tools"></div><div class="ny-panels ${[3,7].includes(index)?'favor':''}" id="panels"><section class="pane12"><div id="head1"></div>${svgBox('graph1')}<div id="key1"></div><div id="tail1" class="ny-tail"></div></section><section class="pane12"><div id="head2"></div><div id="side">${svgBox('graph2')}</div><div id="key2"></div><div id="tail2" class="ny-tail"></div></section></div><div id="stats" class="stats11"></div>`);
+}
+const reading=(k,v)=>`<div class="reading"><span>${k}</span><b>${v}</b></div>`;
+const stats=(...items)=>html('stats',items.map(([k,v])=>reading(k,v)).join(''));
+const button=(id,name,active=null,disabled=false,other='')=>`<button type="button" data-act="${id}" ${active===null?'':`aria-pressed="${active}"`} ${disabled?'disabled':''} ${other}>${name}</button>`;
+const group=(...arr)=>`<div class="buttonline">${arr.join('')}</div>`;
+const inset=(label,body)=>`<div class="ny-inset"><h3>${label}</h3>${body}</div>`;
+const select=(id,label,options,val)=>`<label class="select-field" for="${id}">${label}<select id="${id}">${options.map(([k,t])=>`<option value="${k}" ${String(k)===String(val)?'selected':''}>${t}</option>`).join('')}</select></label>`;
+function range(id,label,min,max,step,val,out){return `<label class="slider-field" for="${id}"><span>${label}<output id="${id}Out">${out}</output></span><input type="range" id="${id}" min="${min}" max="${max}" step="${step}" value="${val}"></label>`;}
+function syncRange(id,v,label){const el=$(id);if(!el)return;el.value=v;txt(id+'Out',label);el.setAttribute('aria-valuetext',label);}
+const timeSlider=v=>range('travel','Sweep position',0,1000,1,1000*v.u,fmt(100*v.u,0)+'%');
+const modelName={rhp:'One unstable pole',band:'Two unity crossings'};
+function controls(){
+ const v=V();let s='';
+ if(index===0)s=select('mode','Contour contains',[['outside','No poles or zeros'],['pole','One pole'],['zero','One zero']],v.mode)+timeSlider(v);
+ if(index===1)s=range('freq','Frequency ω',-2,2,.005,Math.log10(v.w),sig(v.w)+' rad/s')+select('zoom','Nyquist view',[['auto','Fit selected point'],['detail','Near −1']],v.zoom);
+ if(index===2)s=select('epsilon','Detour radius ε',[['0.3','0.30'],['0.18','0.18'],['0.06','0.06'],['0.025','0.025']],v.eps)+select('sourceZoom','s-plane view',[['follow','Follow the sweep'],['detour','Near the origin'],['full','Full contour']],v.sourceZoom)+timeSlider(v);
+ if(index===3)s=range('gain','Loop gain K',.4,3,.01,v.k,fmt(v.k))+select('ray','Counting ray',[['155','Upper left · 155°'],['65','Upper right · 65°'],['-105','Downward · −105°'],['180','Left · 180°']],v.ray)+select('zoom','Nyquist view',[['detail','Near −1'],['full','Full contour']],v.zoom);
+ if(index===4)s=range('gain','Loop gain K',.4,1.8,.01,v.k,fmt(v.k))+range('delay','Time delay τ',0,3.8,.002,v.tau,fmt(v.tau,3)+' s');
+ if(index===5)s=select('model','Loop',Object.entries(modelName),v.model)+range('gain','Loop gain K',.3,2.6,.01,v.k,fmt(v.k))+timeSlider(v);
+ if(index===6)s=select('sample','Bode reading',samples.map((p,j)=>[j,p.label+' · '+fmt(p.w,4)+' rad/s']),v.j);
+ if(index===7)s=range('gain','Signed gain K',-80,700,1,v.k,fmt(v.k))+select('zoom','Nyquist view',[['detail','Near −1'],['full','Full contour']],v.zoom);
+ html('controls',`<div class="ny-toolbar">${s}<button class="reset" data-act="reset">Reset experiment</button></div>`);
+}
+function sync(){
+ const v=V();
+ if($('travel'))syncRange('travel',v.u*1000,fmt(v.u*100,1)+'%');
+ if($('freq'))syncRange('freq',Math.log10(v.w),sig(v.w,4)+' rad/s');
+ if($('gain'))syncRange('gain',v.k,fmt(v.k));
+ if($('delay'))syncRange('delay',v.tau,fmt(v.tau,3)+' s');
+}
+function toolbar(list){
+ const active=document.activeElement?.dataset.act;
+ html('tools12',group(...list));
+ if(active)$('tools12').querySelector(`[data-act="${active}"]`)?.focus({preventScroll:true});
+}
+const playButton=()=>button('play',playing?'Pause':'Play sweep',null,false,'class="ny-transport"');
+function meters(P,N,Z){
+ return `<div class="phase-rule">${reading('Open poles P',String(P))}<b class="op">+</b>${reading('CW turns N',N===null?'Undefined':signed(N))}<b class="op">=</b>${reading('Closed poles in RHP',Z===null?'—':String(Z))}</div>`;
+}
+function polePlane(id,kind,k,reveal,title='Closed-loop pole locations'){
+ const status=poleStatus(kind,k);
+ const fixed={lecture:[-3.2,1,-1.65,1.65],rhp:[-2,1.7,-1.2,1.2],band:[-1.5,1.5,-1.35,1.35],practice:[-16,3.2,-8.5,8.5]};
+ const labels=status.r.map(p=>cross(p,'',warm));
+ plane(id,{range:fixed[kind],yl:'Imaginary (rad/s)',xl:'Real part (s⁻¹)',title,shade:true,tag:reveal?status.word:'Predict first',marks:reveal?labels:[]});
+ return status;
+}
+
+function mapBench(){
+ const v=V(),f=mapFactors(v.mode),ss=sequence(180,circlePoint),ps=ss.map(s=>mapFn(s,v.mode)),s=circlePoint(v.u),q=mapFn(s,v.mode);
+ const xi=Math.max(1,Math.round(v.u*(ss.length-1))),clk=winding([{pts:ps}],zero);
+ toolbar([playButton(),button('start','Start of lap'),button('end','Complete lap')]);
+ figure(1,'Choose s on the circle','s-plane',[['Clockwise contour',mint],['Zero vector',blue],['Pole vectors',warm,true]]);
+ figure(2,'Follow G(s)','response plane',[['Mapped path',purple],['Radius from zero',mint,true]]);
+ plane('graph1',{title:'Circular contour with pole and zero vectors that meet at the moving point s.',range:[-3.6,3.55,-1.5,1.5],yl:'Im s',xl:'Re s',traces:[{pts:ss,color:mint,direction:true}],vectors:[[C(f.z),s,blue],[C(f.p),s,warm,'4 3'],[C(f.q),s,warm,'4 3']],marks:[ring(C(f.z),'zero',blue),cross(C(f.p),'pole'),cross(C(f.q)),cursor(s,'s')]});
+ plane('graph2',{title:'The mapped function winds about the origin when a pole or zero is enclosed in the input contour.',range:bounds([...ps,zero],.2,.18),yl:'Im G',xl:'Re G',traces:[{pts:ps,color:purple,dash:'3 4',opacity:.62,direction:true},{pts:ps.slice(0,xi+1),color:purple,thick:2.9}],vectors:[[zero,q,mint,'3 3',true]],marks:[ring(zero,'0',warm),cursor(q,'G(s)')]});
+ stats(['Selected s',complex(s)],['Mapped G(s)',complex(q)],['Radius |G|',sig(abs(q),4)],['Turns about zero in a full lap',clk===0?'0':clk>0?'1 clockwise':'1 counterclockwise']);
+ html('caption',v.mode==='outside'?'<b>All three fixed points lie outside the circle.</b> The pole and zero vectors swing back and forth. The mapped path closes without a net turn about zero.':v.mode==='pole'?'<b>One pole lies inside.</b> Its vector turns clockwise once. Dividing by that factor reverses the turn, so G circles zero counterclockwise.':'<b>One zero lies inside.</b> Its vector makes one clockwise turn, and the mapped path makes one clockwise turn about zero.');
+}
+const letterW=[.01,.1,1,10,100];
+function bodeBench(){
+ const v=V(),q=lectureResponse(v.w),xs=sequence(320,t=>10**(-2+4*t)),pos=xs.map(w=>lectureResponse(w).p),neg=pos.slice().reverse().map(conj);
+ toolbar([playButton(),...letterW.map((w,i)=>button('point'+i,'ABCDE'[i],close(v.w,w))),button('mirror',v.mirror?'Hide reflection':'Reflect the sweep',v.mirror)]);
+ figure(1,'Read length and angle','L = 1/[s(s+1)²]',[['Magnitude',mint],['Phase',blue]]);
+ figure(2,'Place the vector','L(jω)',[['Positive frequency',mint],...(v.mirror?[['Negative frequency',blue,true]]:[]),['Critical point ×',warm]]);
+ bode('graph1',v.w);
+ const base=[-2.5,.55,-1.25,1.25],fit=v.zoom==='auto'&&Math.abs(q.p[1])>1.22;
+ const limits=fit?bounds([[-2.35,-1.0],[.45,1.0],q.p,...(v.mirror?[conj(q.p)]:[])],.08,1):base;
+ plane('graph2',{title:'Selected frequency-response vector and optional conjugate branch.',range:limits,yl:'Im L',xl:'Re L',traces:[...(v.mirror?[{pts:neg,color:blue,dash:'6 4',direction:true}]:[]),{pts:pos,color:mint,direction:true}],vectors:[[zero,q.p,purple,'',true]],marks:[critical,origin,...(v.mirror?[ring(conj(q.p),'',blue)]:[]),cursor(q.p,'L(jω)')]});
+ stats(['Frequency',sig(v.w,4)+' rad/s'],['Bode gain',fmt(20*Math.log10(q.m),2)+' dB'],['Length ∠ angle',sig(q.m,4)+' ∠ '+fmt(q.ph,1)+'°'],['Nyquist point',complex(q.p)]);
+ html('caption',Math.abs(q.p[1])>1.25&&v.zoom==='detail'?'<b>The selected point is beyond this close-up.</b> Choose Fit selected point to see its full vector.':v.mirror?'<b>Look at the arrows.</b> The reflected branch is traversed toward DC. The positive branch runs from DC toward high frequency. The origin-pole detour joins them in the next experiment.':'<b>Try A, C, then E.</b> A starts far below the real axis, C lands at −0.5, and E is already close to zero. Reflect the sweep to see the negative frequencies.');
+}
+const segKeys=['negative','indent','positive','outer'];
+function contourBench(){
+ const v=V(),R=18,segs=contour('lecture',1,v.eps,R),at=getCursor(segs,v.u),current=at.seg.key;
+ toolbar([playButton(),...segKeys.map((x,i)=>button('segment'+i,['−ω branch','Origin detour','+ω branch','Outer return'][i],x===current))]);
+ figure(1,'Trace the RHP boundary','s-plane',[['−ω toward DC',blue,true],['Origin detour',purple],['+ω away from DC',mint],['Outer return',muted,true]]);
+ figure(2,'Map the same point','L-plane',[['Mapped detour',purple],['Outer arc near zero',muted,true]]);
+ const follow=v.sourceZoom==='follow',magnitude=abs(at.s),close=v.eps*2.5,mid=2.8;
+ const overview=v.sourceZoom==='full'||(follow&&(current==='outer'||magnitude>mid*.9));
+ const small=follow&&magnitude>close*.9?mid:close;
+ const sourceRange=overview?[-1,R*1.1,-R*1.1,R*1.1]:[-small,small*1.35,-small,small];
+ const srcTraces=linesOf(segs,true),dstTraces=linesOf(segs);
+ plane('graph1',{title:'Right-half-plane contour with the origin pole excluded by a small rightward semicircle.',range:sourceRange,yl:'Im s',xl:'Re s',shade:true,traces:[...srcTraces.map(t=>({...t,opacity:.48})),...curveThrough(segs,v.u,true)],marks:[cross(zero,'pole at 0',warm),cursor(at.s,'s')],probe:at.s,tag:overview?'R = 18':follow&&small===mid?'inner branches':'origin close-up'});
+ const mapRange=bounds([...segs[1].pts,minus,zero],.12,1);
+ plane('graph2',{title:'The detour maps to a large arc through positive real loop gain; the outer return maps very close to zero.',range:mapRange,yl:'Im L',xl:'Re L',traces:[...dstTraces.map(t=>({...t,opacity:.55})),...curveThrough(segs,v.u)],marks:[critical,cursor(at.p,'L(s)')]});
+ const text={negative:'Start at −jR and go up toward the origin. Near the integrator, the image climbs far into the upper half of the L-plane.',indent:'The detour passes through a positive real s. Its image also crosses the positive real axis and connects the upper tail to the lower tail.',positive:'Leaving the detour, positive ω increases. The image starts far below the real axis and heads back toward zero.',outer:'This large s-plane arc closes the RHP boundary. Its image lies close to zero because the denominator dominates at high frequency.'};
+ stats(['Current segment',segInfo[current][0]],['Selected s',complex(at.s)],['Mapped L(s)',complex(at.p)],['L at detour midpoint',sig(1/(v.eps*(1+v.eps)**2),4)]);
+ html('caption','<b>'+segInfo[current][0]+'.</b> '+text[current]);
+}
+const procedureNames=['Trace','Count N','Find P','Solve Z'];
+function countBench(){
+ const v=V(),segs=contour('lecture',v.k),stat=poleStatus('lecture',v.k),n=stat.axis?null:winding(segs,minus),events=stat.axis?[]:rayEvents(segs,minus,v.ray);
+ const focused=v.step===1&&v.event>=0?events[v.event]:null,shifted=v.step===0&&v.shift;
+ const shown=shifted?segs.map(seg=>({...seg,pts:seg.pts.map(p=>add(p,C(1)))})):segs;
+ toolbar([button('k1','K = 1',v.k===1),button('k2','K = 2',v.k===2),button('k25','K = 2.5',v.k===2.5)]);
+ figure(1,shifted?'Translate the complete curve':'Follow the complete curve',shifted?'F = 1 + L':'L = K/[s(s+1)²]',[['Positive frequency',mint],['Negative frequency',blue,true],['Detour',purple],['Counting ray',warm,true]]);
+ figure(2,'Use the four lecture steps','CW is positive',[]);
+ const all=shown.flatMap(x=>x.pts),target=shifted?zero:minus,marks=[shifted?{...critical,p:zero,label:'0'}:critical];
+ if(v.step===1&&!stat.axis)for(let i=0;i<events.length;i++){const e=events[i];marks.push({p:e.p,color:e.sign>0?warm:blue,shape:'ring',label:focused===e?signed(e.sign):''});}
+ if(focused)marks.push(cursor(focused.p,'',ink));
+ plane('graph1',{title:shifted?'Translated Nyquist curve for 1 + L about zero.':v.step===0?'Nyquist curve for L about −1.':'Nyquist curve with the critical point at −1 and directed crossings.',range:v.zoom==='full'?bounds([...all,target],.1,.5):[-2.0,1.18,-.77,.77],yl:shifted?'Im (1+L)':'Im L',xl:shifted?'Re (1+L)':'Re L',ray:v.step>=1&&!stat.axis?v.ray:undefined,traces:linesOf(shown),vectors:shifted?[[minus,zero,warm,'3 3',true]]:[],marks});
+ const tabs=`<div class="ny-proc">${procedureNames.map((s,i)=>button('stage'+i,`<b>${i+1}</b>${s}`,v.step===i)).join('')}</div>`;
+ const groupButtons=events.length?group(...events.map((e,i)=>button('hit'+i,`${i+1} · ${signed(e.sign)}`,i===v.event))):'';
+ const parts=[
+ ['Plot both frequencies',shifted?'Adding 1 moves every point one unit right. The critical point moves from −1 to 0. Both pictures give the same signed turn count.':'Unity negative feedback gives T = L/(1+L). When L reaches −1, the denominator reaches zero. Follow both frequency branches and the arcs that join them.'],
+ ['Add the directed crossings',stat.axis?'The trace passes through the ray’s starting point at −1. Winding about a point on the curve is undefined.':`Look outward along the ray. Left to right adds +1. Right to left adds −1. <b>${events.length?events.map(e=>signed(e.sign)).join(', '):'No crossings'}</b> gives N = <b>${signed(n)}</b>. ${focused?'Selected crossing on '+segInfo[focused.seg][0].toLowerCase()+'.':'Pick a crossing to locate it.'}`],
+ ['Count open-loop poles','The poles are 0, −1, and −1. The contour detours around 0. There are <b>no poles strictly in the RHP</b>, so P = 0.'],
+ ['Read the stability verdict',stat.axis?'At K = 2, L(j1) = −1. The closed-loop poles include ±j. An imaginary-axis pole prevents asymptotic stability.':`P = 0 and N = ${signed(n)}. Their sum gives <b>${stat.z} closed-loop RHP pole${stat.z===1?'':'s'}</b>. The loop is ${stat.word.toLowerCase()}.`]
+ ];
+ const [label,body]=parts[v.step];html('side',tabs+inset(label,`<p>${body}</p>${v.step===0?group(button('shift',shifted?'Show L about −1':'Show 1 + L about zero',shifted)):v.step===1?groupButtons:''}`)+(v.step===3?meters(0,n,stat.axis?null:n):'')+`<div class="ny-tools">${group(button('nextstage',v.step===3?'Back to step 1':'Next step →'))}</div>`);
+ stats(['Real crossing at ω = 1',fmt(-v.k/2)],['Loop gain',fmt(v.k)],['Net turns N',v.step>=1?(n===null?'Undefined':signed(n)):'Read step 2'],['Closed-loop verdict',v.step===3?stat.word:'Read step 4']);
+ html('caption',stat.axis?'<b>Boundary case.</b> The critical point lies on the curve. Move K to either side before counting encirclements.':'<b>Count directions, then add.</b> Two crossings at the same real coordinate can belong to different frequency branches. Both count if the arrows cross the ray.');
+}
+function delayBench(){
+ const v=V(),m=margins(v.k,v.tau),q=lectureResponse(m.w,v.k).p,lagged=rot(q,-m.w*v.tau);
+ toolbar([button('nodelay','No delay',v.tau===0),button('lag45','45° lag at crossover',close(m.lag,45,.001)),button('limit','First delay limit',close(v.tau,m.crit,.00001))]);
+ figure(1,'Stretch and rotate the response','positive frequencies',[['No delay',mint],['With delay',blue,true],['Unit circle',muted,true]]);
+ figure(2,'Inspect unity gain','|L| = 1',[['Undelayed vector',mint],['Delayed vector',blue],['Remaining angle',warm]]);
+ const ws=sequence(300,t=>.09*(28/.09)**t);
+ plane('graph1',{title:'Frequency response before and after a physical time delay. The critical point is at −1.',range:[-2.2,.7,-1.5,1.5],yl:'Im L',xl:'Re L',circles:[{radius:1}],traces:[{pts:ws.map(w=>lectureResponse(w,v.k).p),color:mint,direction:true},{pts:ws.map(w=>rot(lectureResponse(w,v.k).p,-w*v.tau)),color:blue,dash:'6 4',direction:true}],marks:[critical,ring(q,'',mint),cursor(lagged,'',blue)]});
+ const angle=(-180+m.left)*rad;
+ plane('graph2',{title:'Unity-gain vectors and the remaining signed angle to −180 degrees.',range:[-1.28,1.28,-1.25,1.25],yl:'Im L',xl:'Re L',circles:[{radius:1}],traces:[{pts:sequence(64,t=>polar(.62,mix(angle,-pi,t))),color:warm,direction:true}],vectors:[[zero,q,mint,'',true],[zero,lagged,blue,'5 3',true]],marks:[critical,ring(q,'',mint),cursor(lagged,'',blue)]});
+ const atBoundary=Math.abs(m.left)<1e-6;
+ stats(['Unity frequency',sig(m.w,4)+' rad/s'],['Added phase lag',fmt(m.lag,2)+'°'],['Remaining PM',fmt(m.left,2)+'°'],['First delay limit',sig(m.crit,4)+' s']);
+ html('caption',atBoundary?'<b>At the first delay limit.</b> The delayed unity-gain point lands on −1. Keep the delay fixed and increase the gain to move across the boundary.':m.left<0?'<b>Past the first delay boundary.</b> The delayed vector has rotated beyond −180° at unity gain. Try No delay to recover the original positive margin.':'<b>Watch the remaining arc.</b> The delay turns the point clockwise by ωgc τ radians while preserving its length. Gain and time delay can be changed independently.');
+}
+
+function harderBench(){
+ const v=V(),kind=v.model,k=v.k,segs=contour(kind,k,.14,55),stat=poleStatus(kind,k),P=openP(kind),N=stat.axis?null:winding(segs,minus),crossings=kind==='band'?pairCrossings(k):[];
+ const at=getCursor(segs,v.u),w=v.inspect>=0?crossings[v.inspect]:undefined,probe=w===undefined?at.p:loop(kind,k,C(0,w));
+ toolbar([playButton(),button('below','K = 0.5',k===.5),button('boundary','K = 1',k===1),button('above','K = 2',k===2),...(kind==='band'&&crossings.length?[button('lower',crossings.length===1?'Unity touch · ω = 1':'Lower unity crossing',v.inspect===0),...(crossings.length>1?[button('higher','Higher unity crossing',v.inspect===1)]:[])]:[]),button('reveal',v.reveal?'Hide closed-loop poles':'Reveal closed-loop poles',v.reveal)]);
+ figure(1,'Count the travel around −1',kind==='rhp'?'L = K/(s−1)':'L = −0.6Ks/(s²+0.6s+1)',[['+ω branch',mint],['−ω branch',blue,true],...(kind==='band'?[['Unit circle',muted,true]]:[])]);
+ figure(2,'Check the pole locations','closed-loop s-plane',[['Pole ×',warm],['Right half-plane shaded',red]]);
+ const traces=linesOf(segs);traces.forEach(t=>{t.opacity=.60;t.where=t.color===mint?.30:.72;});
+ plane('graph1',{title:'Complete Nyquist traversal for an open-loop-unstable plant or a resonant loop with two unity crossings.',range:[-2.85,.6,-1.48,1.48],yl:'Im L',xl:'Re L',circles:kind==='band'?[{radius:1}]:[],traces:[...traces,...(w===undefined?curveThrough(segs,v.u):[])],marks:[critical,...crossings.map(wx=>ring(loop(kind,k,C(0,wx)),'',purple)),cursor(probe,'',ink)]});
+ polePlane('graph2',kind,k,v.reveal);
+ html('tail2',v.reveal?meters(P,N,stat.axis?null:N+P):inset('Make a prediction',`<p>Here P = <b>${P}</b>. Read N from the direction of travel, compute Z, then reveal the closed-loop poles.</p>`));
+ if(kind==='band'){
+  const phrase=w===undefined?segInfo[at.seg.key][0]:sig(w,4)+' rad/s · '+fmt(bandPhase(w),1)+'°';
+  stats(['Unity-gain frequencies',String(crossings.length)],['Inspecting',phrase],['Open-loop RHP poles P','0'],['Full signed turns N',N===null?'Undefined':signed(N)]);
+  html('caption',k>1?'<b>Follow both trips.</b> The branches lie on the same circle, and each travels clockwise. At K = 2 the first unity crossing gives −120° and the second gives −240°.':k===1?'<b>One frequency touches unity.</b> At ω = 1 rad/s the loop reaches −1. The closed-loop poles sit on the imaginary axis.':'<b>The loop stays inside the unit circle.</b> Neither branch surrounds −1. Both closed-loop poles are on the left.');
+ }else{
+  stats(['Open-loop RHP poles P','1'],['Full signed turns N',N===null?'Undefined':signed(N)],['Current segment',segInfo[at.seg.key][0]],['Closed-loop pole',v.reveal?'s = '+fmt(1-k):'Hidden']);
+  html('caption',k>1?'<b>One counterclockwise turn gives N = −1.</b> It offsets the open-loop RHP pole, giving Z = 0. The entire traversal matters.':k===1?'<b>The DC point is −1.</b> The closed-loop pole is at zero, directly on the boundary.':'<b>Zero turns and P = 1.</b> Without the counterclockwise encirclement, one unstable pole remains in the closed loop.');
+ }
+}
+function groupBench(){
+ const v=V(),q=samples[v.j],paths=groupPath(),ids=v.placed.slice().sort((a,b)=>a-b),pending=!ids.includes(v.j);
+ toolbar([button('place',pending?'Plot this reading':'Reading plotted',null,!pending),button('reflect',v.full?'Show positive sketch':'Reflect & close sketch',v.full,ids.length<4)]);
+ figure(1,'Place the lecture readings','positive ω runs A → D',[['Selected vector',purple],['Plotted points',mint],...(v.full?[['Reflected sweep',blue,true]]:[])]);
+ figure(2,'Read the Bode markers','from the lecture figure',[]);
+ const marks=ids.map(i=>({p:samples[i].p,color:mint,shape:'dot',label:samples[i].label,dx:i===0?-7:8,dy:i===0?14:-9}));
+ const traces=v.full?linesOf(paths):ids.length===4?[{pts:paths[1].pts,color:mint,direction:true}]:[];
+ plane('graph1',{title:'Nyquist sketch reconstructed from the four marker readings and endpoint trends of the lecture Bode plot.',range:[-2.4,.55,-1.23,1.23],yl:'Im L',xl:'Re L',vectors:[[zero,q.p,purple,'3 3',true]],traces,marks:[critical,...marks,cursor(q.p,'',purple)]});
+ const table=`<table class="ny-table"><thead><tr><th>Point</th><th>ω (rad/s)</th><th>Gain (dB)</th><th>Phase</th></tr></thead><tbody>${samples.map((p,j)=>`<tr class="${j===v.j?'current':''}"><th scope="row">${p.label}${ids.includes(j)?' ✓':''}</th><td>${fmt(p.w,4)}</td><td>${fmt(p.db,3)}</td><td>${fmt(p.ph,1)}°</td></tr>`).join('')}</tbody></table>`;
+ html('side',table+inset(`Place point ${q.label}`,`<p>Radius <b>${sig(10**(q.db/20),4)}</b>, angle <b>${fmt(q.ph,1)}°</b>. From the origin, draw to <b>${complex(q.p)}</b>.</p>`)+(v.full?meters(0,winding(paths,minus),1):''));
+ stats(['Plotted readings',ids.length+' / 4'],['Selected sample',q.label],['Given open-loop P','0'],['Net clockwise turns',v.full?'+1':'Close the sketch']);
+ html('caption',v.full?'<b>One clockwise trip.</b> The reflected branch reaches DC from below. The positive branch leaves DC above the axis. With P = 0, this sketch gives one unstable closed-loop pole.':ids.length===4?'<b>All four points are in place.</b> The smooth guide uses the endpoint trends visible in the lecture’s full Bode figure. Reflect it to follow the complete path.':'<b>Use the table like measured data.</b> Pick a row with the Bode reading selector, then plot it. The purple vector shows the length and angle you are transferring.');
+}
+function practiceBench(){
+ const v=V(),k=v.k,stat=poleStatus('practice',k),segs=contour('practice',k,.14,85),N=stat.axis?null:winding(segs,minus);
+ const maxRe=Math.max(...stat.r.map(p=>p[0])),wc=Math.sqrt(44);
+ toolbar([button('kminus','DC boundary · −40',k===-40),button('work','K = 400',k===400),button('exact','K = 576',k===576),button('printed','K = 578',k===578),button('magnify',v.reveal?'Zoom pole pair':'Show all poles',!v.reveal)]);
+ figure(1,'Push a crossing onto −1','L = K/[(s+10)(s+2)²]',[['Positive frequency',mint],['Negative frequency',blue,true],['Nonzero crossing',purple]]);
+ figure(2,v.reveal?'Verify with closed-loop poles':'Inspect the upper pole','s-plane',[['Closed-loop pole ×',warm],['Imaginary axis',muted]]);
+ const rng=v.zoom==='full'?bounds([...segs.flatMap(s=>s.pts),minus,zero],.11,.3):[-1.72,.42,-.92,.92];
+ plane('graph1',{title:'Practice Nyquist plot with the nonzero real-axis crossing and critical point marked.',range:rng,yl:'Im L',xl:'Re L',traces:linesOf(segs),marks:[critical,{...ring(C(-k/576),'ω = √44',purple),dy:16}]});
+ if(v.reveal)polePlane('graph2','practice',k,true);else plane('graph2',{title:'Magnified pole plane near the positive imaginary-axis crossing at √44.',range:[-.031,.031,wc-.045,wc+.045],yl:'Imaginary (rad/s)',xl:'Real part (s⁻¹)',shade:true,marks:[...stat.r.map(p=>cross(p,'',warm)),{...ring([0,wc],'j√44',blue),dy:16}],tag:'boundary close-up'});
+ html('tail2',inset('Rightmost real part',`<p><b>${fmt(maxRe,6)} s⁻¹</b> · ${stat.word}. ${v.reveal?'Zoom the pole pair to distinguish 576 from 578.':k<560||k>590?'Use the 576 and 578 presets to bring the pole into the close-up.':'The imaginary axis is the vertical line at zero.'}</p>`));
+ stats(['DC crossing',fmt(k/40,4)],['Crossing at √44',fmt(-k/576,5)],['Clockwise turns N',N==null?'Undefined':signed(N)],['Closed-loop RHP poles',stat.axis?stat.z+' · axis pole present':String(stat.z)]);
+ html('caption',k===578?'<b>At the printed answer, K = 578,</b> the curve already passes to the left of −1. The conjugate poles have small positive real parts. Compare them with K = 576.':k===576?'<b>At K = 576,</b> the loop passes exactly through −1 at ω = √44. The pair is on the imaginary axis.':k===-40?'<b>At K = −40,</b> the DC value is −1. The corresponding closed-loop pole is at s = 0.':'<b>Check both ends.</b> Moving the nonzero real crossing to −1 sets the upper boundary. Moving the DC point there sets the lower boundary for signed gains.');
+}
+const views=[mapBench,bodeBench,contourBench,countBench,delayBench,harderBench,groupBench,practiceBench];
+function refresh(){
+ const active=document.activeElement,act=active?.dataset.act;
+ views[index]();sync();
+ if(act&&!active.isConnected)document.querySelector(`[data-act="${act}"]`)?.focus({preventScroll:true});
+}
+function pause(){
+ if(frameToken)cancelAnimationFrame(frameToken);
+ frameToken=0;playing=false;
+ const el=document.querySelector('[data-act=play]');if(el)el.textContent='Play sweep';
+}
+function startPlay(){
+ if(playing){pause();return;}
+ const id=index,v=V();if(index===5)v.inspect=-1;
+ let start=index===1?(Math.log10(v.w)+2)/4:v.u;if(start>.998)start=0;
+ const begin=performance.now(),duration=index===2?13000:9500;let last=-100;
+ playing=true;
+ function frame(now){
+  if(!playing||index!==id)return;
+  if(now-last>45){
+   let f=Math.min(1,start+(now-begin)/duration);
+   if(index===1)v.w=10**(-2+4*f);else v.u=f;last=now;
+   if(f>=1)pause();refresh();
+  }
+  if(playing)frameToken=requestAnimationFrame(frame);
+ }
+ frameToken=requestAnimationFrame(frame);
+}
+function action(id){
+ const v=V();
+ if(id==='play'){startPlay();return;}
+ pause();
+ if(id==='reset'){states[index]=defaults(index);controls();panelLayout();refresh();checkpoint();return;}
+ if(index===0){if(id==='start')v.u=0;if(id==='end')v.u=1;}
+ if(index===1){if(id.startsWith('point'))v.w=letterW[+id.slice(5)];if(id==='mirror')v.mirror=!v.mirror;}
+ if(index===2&&id.startsWith('segment')){
+  const i=+id.slice(7);v.u=(i+.5)/4;v.sourceZoom=i===3?'full':'follow';$('sourceZoom').value=v.sourceZoom;
+ }
+ if(index===3){
+  if(id==='k1'||id==='k2'||id==='k25'){v.k={k1:1,k2:2,k25:2.5}[id];v.event=-1;}
+  if(id.startsWith('stage'))v.step=+id.slice(5);
+  if(id==='shift')v.shift=!v.shift;
+  if(id==='nextstage')v.step=(v.step+1)%4;
+  if(id.startsWith('hit')){
+   v.event=+id.slice(3);const e=rayEvents(contour('lecture',v.k),minus,v.ray)[v.event];
+   if(e&&(e.p[0]<-2||e.p[0]>1.18||Math.abs(e.p[1])>.77)){v.zoom='full';$('zoom').value='full';}
+  }
+ }
+ if(index===4){const m=margins(v.k,0);if(id==='nodelay')v.tau=0;if(id==='lag45')v.tau=45*rad/m.w;if(id==='limit')v.tau=m.crit;}
+ if(index===5){
+  if(['below','boundary','above'].includes(id)){v.k={below:.5,boundary:1,above:2}[id];v.inspect=-1;}
+  if(id==='lower'||id==='higher'){
+   v.inspect=id==='lower'?0:1;const w=pairCrossings(v.k)[v.inspect],segs=contour(v.model,v.k,.14,55),i=segs.findIndex(seg=>seg.key==='positive'),ss=segs[i].ss;
+   const j=ss.findIndex(p=>p[1]>=w),f=(w-ss[j-1][1])/(ss[j][1]-ss[j-1][1]);
+   v.u=(i+(j-1+f)/(ss.length-1))/segs.length;
+  }
+  if(id==='reveal')v.reveal=!v.reveal;
+ }
+ if(index===6){
+  if(id==='place'&&!v.placed.includes(v.j)){
+   v.placed.push(v.j);const next=samples.findIndex((_,j)=>!v.placed.includes(j));
+   if(next!==-1){v.j=next;$('sample').value=String(next);}
+  }
+  if(id==='reflect'&&v.placed.length===4)v.full=!v.full;
+ }
+ if(index===7){
+  if(['kminus','work','exact','printed'].includes(id))v.k={kminus:-40,work:400,exact:576,printed:578}[id];
+  if(id==='magnify')v.reveal=!v.reveal;
+ }
+ refresh();resetAnswer();
+}
+bind('controls','click',e=>{const el=e.target.closest('[data-act]');if(el)action(el.dataset.act);});
+bind('experiment','click',e=>{
+ const el=e.target.closest('[data-act]');if(el){action(el.dataset.act);return;}
+ const svg=e.target.closest('svg[data-logcursor]');if(!svg||index!==1)return;
+ const r=svg.getBoundingClientRect(),left=+svg.dataset.left,right=+svg.dataset.right;
+ const f=clamp((e.clientX-r.left-left)/(r.width-left-right),0,1);pause();V().w=10**(-2+4*f);refresh();resetAnswer();
+});
+bind('controls','input',e=>{
+ const el=e.target;if(el.tagName!=='INPUT')return;
+ const v=V(),val=+el.value;pause();
+ if(el.id==='travel'){v.u=val/1000;if(index===5)v.inspect=-1;}
+ if(el.id==='freq')v.w=10**val;
+ if(el.id==='gain'){v.k=val;if(index===3)v.event=-1;if(index===5)v.inspect=-1;}
+ if(el.id==='delay')v.tau=val;
+ refresh();resetAnswer();
+});
+bind('controls','change',e=>{
+ const el=e.target;if(el.tagName!=='SELECT')return;
+ const v=V();pause();
+ if(el.id==='epsilon')v.eps=+el.value;
+ else if(el.id==='ray'){v.ray=+el.value;v.event=-1;v.step=1;}
+ else if(el.id==='sample')v.j=+el.value;
+ else if(el.id==='model'){v.model=el.value;v.inspect=-1;v.reveal=false;}
+ else if(['mode','zoom','sourceZoom'].includes(el.id))v[el.id]=el.value;
+ refresh();checkpoint();
+});
+
+function progress() {
+  $('count').textContent = `${passed.size} / ${lessons.length}`;
+  $('prog').value = passed.size;
+  for (const [i,l] of lessons.entries()) {
+    const link = $('nav'+i);
+    link.classList.toggle('done',passed.has(l.id));
+    if (i===index) link.setAttribute('aria-current','page');
+    else link.removeAttribute('aria-current');
+    link.setAttribute('aria-label',l.name+(passed.has(l.id)?', check passed':''));
+  }
+}
+function menu(open, focus=true) {
+  const sidebar=$('sidebar');
+  sidebar.classList.toggle('open',open);
+  $('openMenu').setAttribute('aria-expanded',String(open));
+  $('main').inert=open;
+  if(focus) (open ? $('closeMenu') : $('openMenu')).focus();
+}
+
+
+
+
+
+
+
+const field=(label,n,tol=.001)=>({label,n,tol});
+function checkTask(){
+ const v=V();
+ if(index===0)return {ask:'Put one pole inside the input circle and complete a clockwise lap. What is the signed clockwise turn count of G around zero?',fields:[field('CW turns',-1)],ready:v.mode==='pole'&&v.u>=.999,hint:'Choose One pole, then Complete lap. Count a counterclockwise turn as −1.',worked:'The enclosed pole contributes one clockwise turn to the denominator. Taking the reciprocal sends G once counterclockwise around zero, so the signed count is −1.'};
+ if(index===1)return {ask:'At point C (1 rad/s), where does the positive-frequency point land?',fields:[field('Real part',-.5,.012),field('Imaginary part',0,.01)],hint:'Use C. A vector with length 0.5 at −180° lies along the negative real axis.',worked:'At ω = 1 rad/s the denominator is j(1+j)² = −2. Its reciprocal is −0.5 + j0. Reflecting C places it at the same real coordinate.'};
+ if(index===2){const x=1/(v.eps*(1+v.eps)**2);return {ask:`At the midpoint of the ε = ${fmt(v.eps)} detour, what is the real coordinate of L?`,fields:[field('Real part',x,Math.max(.025,.012*x))],hint:'Select Origin detour. The midpoint is positive real s = ε. Read “L at detour midpoint” or substitute into 1/[s(s+1)²].',worked:`With ε = ${fmt(v.eps)}, L(ε) = 1/[${fmt(v.eps)}(1+${fmt(v.eps)})²] ≈ ${sig(x,5)}. This point lies on the right side of the L-plane.`};}
+ if(index===3){
+  const stat=poleStatus('lecture',v.k);
+  if(stat.axis)return {ask:'The trace passes through −1 at K = 2. How many closed-loop poles lie on the imaginary axis?',fields:[field('Axis poles',2)],hint:'Factor s³+2s²+s+2 into (s+2)(s²+1).',worked:'The pair ±j lies on the axis. The third pole is at −2. Winding about a point on the curve is undefined.'};
+  const N=winding(contour('lecture',v.k),minus);
+  return {ask:`At K = ${fmt(v.k)}, enter the signed count and the resulting number of unstable closed-loop poles.`,fields:[field('CW turns N',N),field('RHP poles Z',stat.z)],hint:'Use steps 2 and 3. Sum signed crossings to get N. The origin pole is excluded by the detour, so P = 0.',worked:`The complete curve gives N = ${signed(N)}. Since P = 0, Z = ${signed(N)} + 0 = ${stat.z}. The closed loop is ${stat.word.toLowerCase()}.`};
+ }
+ if(index===4){const m=margins(v.k,v.tau);return {ask:`At K = ${fmt(v.k)}, what is the first time delay that brings the unity-gain point to −1?`,fields:[field('Delay (s)',m.crit,Math.max(.0025,.012*m.crit))],hint:'Read the undelayed PM. Convert degrees to radians and divide by ωgc, or set First delay limit.',worked:`ωgc ≈ ${sig(m.w,5)} rad/s and PM₀ ≈ ${fmt(m.pm,2)}°. The first delay boundary is (${fmt(m.pm,2)} × π/180)/${sig(m.w,5)} ≈ ${sig(m.crit,5)} s.`};}
+ if(index===5){
+  const P=openP(v.model),stat=poleStatus(v.model,v.k);
+  if(stat.axis)return {ask:'The gain is at the boundary. How many closed-loop poles are on the imaginary axis?',fields:[field('Axis poles',stat.axis)],hint:'Reveal the closed-loop poles and count the crosses on the vertical axis.',worked:v.model==='rhp'?'For K = 1, the single closed-loop pole is at s = 0.':'At K = 1 the denominator is s²+1, giving two axis poles at ±j.'};
+  const n=winding(contour(v.model,v.k,.14,55),minus);
+  return {ask:`For ${modelName[v.model].toLowerCase()} at K = ${fmt(v.k)}, enter N and Z.`,fields:[field('CW turns N',n),field('RHP poles Z',stat.z)],hint:v.model==='rhp'?'The plant starts with P = 1. A counterclockwise turn counts −1. Add P and the signed N.':'Trace the entire contour. The two frequency branches travel around the same circle in the same direction. P = 0.',worked:`N = ${signed(n)}, P = ${P}, so Z = ${P} + (${signed(n)}) = ${stat.z}. The closed loop is ${stat.word.toLowerCase()}.`};
+ }
+ if(index===6)return {ask:'Plot all four readings and close the sketch. How many unstable closed-loop poles does it predict?',fields:[field('RHP poles Z',1)],ready:v.placed.length===4&&v.full,hint:'Use Plot this reading until A–D are marked. Select Reflect & close sketch. Trace one full trip around −1 and use the given P = 0.',worked:'The continuous group sketch wraps once clockwise about −1. With P = 0 and N = +1, Z = 1. The closed loop is unstable.'};
+ return {ask:'If gain can have either sign, what are the two endpoints of the stable interval for the printed plant?',fields:[field('Lower K',-40,.01),field('Upper K',576,.05)],hint:'At DC, K/40 reaches −1. At √44 rad/s, −K/576 reaches −1. Both endpoints place poles on the imaginary axis.',worked:'The strict stable interval is −40 < K < 576. At −40 there is a pole at zero. At 576 the pair is at ±j√44. At 578 both members of the pair are already in the RHP.'};
+}
+function feedback(s,ok=false){$('answer').classList.toggle('ok',ok);html('answer',s);}
+function checkpoint(){
+ const q=checkTask();txt('checklabel',passed.has(lessons[index].id)?'Quick check · passed':'Quick check');txt('question',q.ask);
+ html('choices','<div class="ny-quiz-fields">'+q.fields.map((f,i)=>`<div class="answerField"><label for="ans${i}">${f.label}<input class="answer12" type="text" id="ans${i}" autocomplete="off" spellcheck="false"></label></div>`).join('')+'</div>');
+ html('qbuttons','<button class="primary" id="check">Check answer</button><button id="hint">Hint</button><button id="solve">Worked answer</button><button id="retry">Try again</button>');feedback('');
+}
+function resetAnswer(){
+ const q=checkTask(),inputs=$('choices').querySelectorAll('input'),labels=$('choices').querySelectorAll('label');
+ if(q.fields.length!==inputs.length||q.fields.some((f,i)=>labels[i].textContent!==f.label)){checkpoint();return;}
+ txt('question',q.ask);inputs.forEach(el=>{el.value='';});feedback('');
+}
+function parseNumber(s){
+ const parts=s.trim().replace(/−/g,'-').split('/');
+ if(parts.length>2||parts.some(x=>!/^[-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[-+]?\d+)?$/i.test(x.trim())))return NaN;
+ return Number(parts[0])/(parts.length===2?Number(parts[1]):1);
+}
+bind('qbuttons','click',e=>{
+ const el=e.target.closest('button');if(!el)return;const q=checkTask();
+ if(el.id==='hint'){feedback(q.hint);return;}
+ if(el.id==='solve'){feedback('<b>Worked answer.</b> '+q.worked);return;}
+ if(el.id==='retry'){resetAnswer();$('ans0').focus();return;}
+ if(el.id!=='check')return;pause();
+ if(q.ready===false){feedback('<b>Try the experiment first.</b> '+q.hint);return;}
+ const values=q.fields.map((_,i)=>parseNumber($('ans'+i).value));
+ if(values.some(x=>!Number.isFinite(x))){feedback('Enter a number or fraction in each field.');return;}
+ const wrong=q.fields.findIndex((f,i)=>Math.abs(values[i]-f.n)>f.tol);
+ if(wrong>=0){const f=q.fields[wrong];let hint=q.hint;
+  if(index===7&&wrong===1&&close(values[1],578))hint='At 578 the real crossing is already left of −1. Use the exact denominator at ω = √44 and try the upper endpoint again.';
+  if(['CW turns N','CW turns'].includes(f.label)&&f.n!==0&&close(values[wrong],-f.n))hint='Check the arrow direction. This lecture counts clockwise as +1 and counterclockwise as −1.';
+  feedback('<b>Recheck '+f.label.toLowerCase()+'.</b> '+hint);return;
+ }
+ passed.add(lessons[index].id);saveValue('passed',[...passed].join(','));progress();
+ txt('checklabel','Quick check · passed');feedback('<b>Correct.</b> '+q.worked,true);
+});
+bind('choices','keydown',e=>{if(e.key==='Enter'&&e.target.matches('input'))$('check').click();});
+function go(first=false){
+ const i=lessons.findIndex(l=>l.id===location.hash.slice(1));if(!first&&i<0&&location.hash==='#lesson')return;
+ pause();menu(false,false);index=Math.max(0,i);const l=lessons[index];
+ txt('eyebrow',`Experiment ${String(index+1).padStart(2,'0')} / ${String(lessons.length).padStart(2,'0')}`);txt('title',l.title);txt('intro',l.intro);html('prompt','<b>Predict</b> '+l.prompt);
+ html('work',l.math.map(([t,s])=>`<section><h3>${t}</h3><p>${s}</p></section>`).join(''));$('math').open=false;
+ txt('source',l.source);controls();panelLayout();refresh();checkpoint();progress();
+ const prev=lessons[index-1],next=lessons[index+1];html('navfoot',`<span>${prev?`<a href="#${prev.id}">← ${prev.name}</a>`:''}</span><a class="primary" href="#${next?next.id:lessons[0].id}">${next?'Next · '+next.name+' →':'Return to the start ↺'}</a>`);
+ if(!first)$('title').focus({preventScroll:true});window.scrollTo(0,0);
+}
+
+function theme(value) {
+  document.documentElement.dataset.theme=value;
+  saveValue('theme',value);
+  html('theme', value==='dark'?'☼ <span class="long">Light</span>':'☾ <span class="long">Dark</span>');
+}
+html('links',lessons.map((l,i)=>(l.group?`<div class="group">${l.group}</div>`:'')+`<a id="nav${i}" class="navitem" href="#${l.id}"><i>${String(i+1).padStart(2,'0')}</i>${l.name}</a>`).join(''));
+bind('sidebar','click',e=>{
+  const a=e.target.closest('a'); if(!a)return;
+  menu(false,false);
+  if(a.hash===location.hash){e.preventDefault();window.scrollTo(0,0);$('title').focus({preventScroll:true});}
+});
+document.querySelector('.skip').onclick=e=>{
+  e.preventDefault();$('lesson').focus();$('lesson').scrollIntoView();
+};
+onClick('openMenu',()=>menu(true));onClick('closeMenu',()=>menu(false));onClick('cover',()=>menu(false));
+window.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('sidebar').classList.contains('open'))menu(false);});
+onClick('theme',()=>theme(document.documentElement.dataset.theme==='dark'?'light':'dark'));
+onClick('save',()=>{
+  const blob=new Blob([original],{type:'text/html;charset=utf-8'});
+  const url=URL.createObjectURL(blob), link=document.createElement('a');
+  link.href=url; link.download=filename;
+  document.body.appendChild(link); link.click(); link.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),3000);
+});
+window.addEventListener('hashchange',()=>go());
+window.addEventListener('resize',()=>{if(innerWidth>1010 && $('main').inert)menu(false,false);});
+
+
+onClick('clear',()=>{if(confirm('Clear all eight check marks in this module?')){pause();passed.clear();saveValue('passed','');progress();checkpoint();}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();});
+theme(readValue('theme','dark')==='light'?'light':'dark');
+go(true);
+let lastWidth=0;
+new ResizeObserver(([entry])=>{
+ if(Math.abs(entry.contentRect.width-lastWidth)<.5)return;
+ lastWidth=entry.contentRect.width;refresh();
+}).observe($('experiment'));
+</script>
+</body>
+</html>

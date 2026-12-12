@@ -1,0 +1,779 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Measure tracking error, compare system types, and test a spacecraft against a persistent torque. Seven offline experiments from ECEN 470.">
+<title>Control Lab | Module 06 | Steady-State Error and System Type</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23101719'/%3E%3Cpath d='M12 39h12l8-21 9 30 7-19h5' fill='none' stroke='%237de2c4' stroke-width='5' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+:root{color-scheme:dark;--bg:#101719;--side:#0b1113;--panel:#182225;--sub:#1e2b2f;--plot:#111b1e;--text:#edf5f2;--muted:#b1c4c1;--line:#34474b;--grid:#2a3b3f;--axis:#779290;--a:#7de2c4;--b:#ffc188;--c:#c6b5ff;--d:#95cbff;--bad:#ff9aab;--tint:#1b3832;--on:#0b2921;--rail:242px;--mono:ui-monospace,Consolas,"Liberation Mono",monospace}
+:root[data-theme=light]{color-scheme:light;--bg:#f1f5f4;--side:#e3ede9;--panel:#fff;--sub:#eaf1ef;--plot:#f8fbfa;--text:#132a2b;--muted:#49645f;--line:#c5d5d0;--grid:#dfe9e6;--axis:#738986;--a:#006c53;--b:#99500f;--c:#6743b2;--d:#125f9e;--bad:#a82c47;--tint:#d3f0e6;--on:#fff}
+*{box-sizing:border-box}html{scroll-padding-top:14px}body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.5}button,select,input,summary{font:inherit}button,select,summary,a,input{touch-action:manipulation}button,select,a,summary{cursor:pointer}button,select{color:inherit;background:var(--sub);border:1px solid var(--line);border-radius:8px;padding:8px 13px;font-size:.88rem;line-height:1.38;font-weight:550}button:hover,select:hover,.choices label:hover{border-color:var(--a)}button:disabled{opacity:.5;cursor:default}a{color:var(--a);text-underline-offset:3px}button[aria-pressed=true]{color:var(--a);border-color:var(--a);background:var(--tint)}.primary{background:var(--a);color:var(--on);border-color:transparent;font-weight:660}.primary:hover{filter:brightness(1.09)}.ghost{background:transparent;color:var(--muted)}:focus-visible{outline:3px solid var(--b);outline-offset:3px}h1,h2,h3,p{margin:0}h1,h2,h3{font-weight:640;line-height:1.2}h1{font-size:clamp(1.88rem,3.25vw,2.75rem);letter-spacing:-.046em;line-height:1.15}h2{font-size:1.24rem;letter-spacing:-.024em}h3{font-size:1.02rem}strong,b{font-weight:650}small,.muted{color:var(--muted)}.accent{color:var(--a)}.warn{color:var(--b)}.conf{color:var(--c)}.danger{color:var(--bad)}[hidden]{display:none!important}.skip{position:absolute;top:-100px;background:var(--a);color:var(--on);padding:10px;z-index:50}.skip:focus{top:6px}.row,.between,.tools,.legend,.controls,.railhead,.opts,.action,.qbuttons,.brand,.tiny-row{display:flex;align-items:center;gap:10px}.between,.railhead{justify-content:space-between}.row,.legend,.opts,.action,.qbuttons,.controls,.tiny-row{flex-wrap:wrap}.rail{width:var(--rail);position:fixed;left:0;inset-block:0;background:var(--side);border-right:1px solid var(--line);overflow-y:auto;padding:24px 17px 20px;display:flex;flex-direction:column;z-index:10}.brand{font-size:1.27rem;line-height:1.2;letter-spacing:-.03em;font-weight:600;color:inherit;text-decoration:none}.brand svg{width:40px;height:40px;border:1px solid var(--line);padding:5px;border-radius:11px;color:var(--a)}.over,.group{font-size:.695rem;color:var(--muted);font-weight:630;text-transform:uppercase;letter-spacing:.13em}.brand small{font-size:.59rem;display:block;letter-spacing:.18em;margin-top:5px}.name{font-size:1.02rem;font-weight:600;margin:24px 3px 17px;line-height:1.42}.name .over{display:block;color:var(--a);margin-bottom:6px}
+.progress{color:var(--muted);font-size:.8rem;margin-inline:3px}progress{appearance:none;width:100%;height:5px;display:block;margin:9px 0;border-radius:4px;background:var(--line);overflow:hidden;border:0}progress::-webkit-progress-bar{background:var(--line)}progress::-webkit-progress-value{background:var(--a)}progress::-moz-progress-bar{background:var(--a)}
+.group{margin:18px 0 6px 8px;font-size:.65rem}.navitem{display:flex;gap:10px;padding:9px 8px;align-items:center;text-decoration:none;border-radius:7px;font-size:.867rem;color:var(--muted);line-height:1.25;margin-top:2px}.navitem i{font-style:normal;font: .78rem var(--mono);color:var(--muted)}.navitem[aria-current=page],.navitem:hover{background:var(--sub);color:var(--text)}.navitem[aria-current=page] i,.navitem.done i{color:var(--a)}.navitem.done:after{content:"✓";margin-left:auto;color:var(--a)}.bottom{margin-top:auto;padding:22px 4px 0;font-size:.77rem}.bottom button{border:0;background:none;padding:0;color:var(--muted);font-size:inherit;text-decoration:underline;text-underline-offset:4px}
+#closeMenu,#openMenu,#cover{display:none}.main{margin-left:var(--rail)}.top{border-bottom:1px solid var(--line)}.frame{max-width:1350px;margin:0 auto;padding-inline:clamp(20px,3.05vw,50px)}.top .frame{height:64px}.crumb{color:var(--muted);font-size:.85rem}.crumb b{color:var(--text)}.tools{gap:8px}.tools button{display:inline-flex;gap:7px;align-items:center;padding:7px 11px}.tools svg{width:16px;height:16px}.short{display:none}.topic{padding:24px 0 19px}.topic .over{color:var(--a);margin-bottom:7px}.intro{max-width:840px;font-size:1.025rem;margin-top:9px;color:var(--muted)}.intro b{color:var(--text)}
+.lab,.quiz,details{border:1px solid var(--line);border-radius:14px;background:var(--panel);margin-bottom:18px;overflow:hidden}.lab{box-shadow:0 10px 32px #0000000e}.prompt{background:var(--sub);padding:13px 19px;border-bottom:1px solid var(--line);font-size:.95rem}.prompt b:first-child{color:var(--a);margin-right:7px}.body{padding:16px 18px 17px}.controls{align-items:flex-end;gap:13px 23px;margin-bottom:16px}.tuner{display:block;flex:1 1 185px;min-width:0;font-size:.88rem}.tuner output{color:var(--a);font-family:var(--mono);font-size:.9rem;white-space:nowrap;font-weight:600}input{accent-color:var(--a)}input[type=range]{display:block;width:100%;min-width:0;margin:4px 0 0;height:24px;cursor:pointer}.opts,.action{gap:7px}.opts button,.action button{font-size:.83rem;padding:7px 11px}.action{margin-left:auto;align-self:center}.topline{display:flex;flex-flow:row wrap;align-items:center;gap:8px;padding:0 0 13px}.topline:empty{display:none}
+.figures{display:grid;grid-template-columns:minmax(285px, .83fr) minmax(0,1.62fr);gap:13px}.box{background:var(--plot);border:1px solid var(--line);border-radius:11px;min-width:0;display:flex;flex-direction:column}.boxhead{display:flex;align-items:center;justify-content:space-between;gap:7px;flex-wrap:wrap;padding:13px 15px 3px;font-size:.9rem;font-weight:650;line-height:1.3}.unit{font-size:.77rem;color:var(--muted);font-weight:450}.legend{font-size:.785rem;gap:6px 14px;color:var(--muted);font-weight:500;line-height:1.2}.legend i{display:inline-block;font-style:normal;text-align:center;vertical-align:middle;margin-right:5px;color:var(--key)}.sample{width:20px;border-top:3px solid var(--key);transform:translateY(-1px)}.sample.dash{border-top-style:dashed}.sample.dot{border-top-style:dotted}.sample.band{border-top-width:8px;opacity:.55}.key{font:700 1.1rem var(--mono)}
+.graph{width:100%;display:block;flex:1;height:clamp(230px,18.1vw,290px);min-height:226px;overflow:hidden;user-select:none;font-variant-numeric:tabular-nums}.graph text{font-family:inherit;font-size:12px;fill:var(--muted)}.graph text.label{font-weight:620;paint-order:stroke;stroke:var(--plot);stroke-width:4px;stroke-linejoin:round}.graph[data-drag=yes]{touch-action:none;cursor:crosshair}#chart{touch-action:pan-y;cursor:crosshair}.mapfoot{margin:0 13px 12px;font: .9rem/1.35 var(--mono);text-align:center;min-height:24px;display:flex;align-items:center;justify-content:center;color:var(--a)}.scroll{display:grid;grid-template-columns:auto minmax(40px,1fr) auto;align-items:center;gap:13px;padding:0 13px 10px}.scroll button{min-width:82px;padding:5px 10px;font-size:.82rem}.scroll input{margin:0}.scroll output{font: .8rem var(--mono);color:var(--muted);white-space:nowrap}.scroll output b{color:var(--a)}
+#car{display:block;width:100%;height:59px;margin:4px 0 0}.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(136px,1fr));gap:10px 0;margin-top:15px}.metric{padding:0 14px;border-left:1px solid var(--line);min-width:0}.metric:first-child{padding-left:2px;border-left:0}.metric span{font-size:.79rem;color:var(--muted);display:block}.metric strong{font-size:1.24rem;letter-spacing:-.024em;font-variant-numeric:tabular-nums;font-weight:620;display:block}.metric small{font-size:.77rem;display:block}.caption{margin-top:13px;padding-top:12px;border-top:1px solid var(--line);font-size:.935rem;color:var(--muted)}.caption b,.caption strong{color:var(--text)}.extra:empty{display:none}.extra{margin:14px 0 0}.extra p{font-size:.91rem;margin:8px 0 0}.note{font-size:.86rem;color:var(--muted)}.extra .row{gap:7px 10px}.extra button{font-size:.82rem}.extra .on{color:var(--a)}
+details summary{padding:15px 19px;cursor:pointer;font-weight:590;color:var(--a);font-size:.94rem}details[open] summary{border-bottom:1px solid var(--line)}.explain{padding:16px 20px 18px;display:grid;gap:12px 24px;grid-template-columns:repeat(2,minmax(0,1fr));font-size:.94rem}.explain p{color:var(--muted);margin:6px 0}.explain b{color:var(--text)}.eq{display:block;background:var(--plot);border-radius:7px;line-height:1.6;padding:10px 13px;overflow-wrap:anywhere;margin:9px 0;color:var(--a);font: .96rem/1.6 var(--mono)}.stephead{color:var(--text);font-size:1rem}.quiz{padding:19px}.quiz .over{color:var(--a);margin-bottom:7px}.quiz h2{font-size:1.14rem}.choices{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.choices label{cursor:pointer;background:var(--sub);border:1px solid var(--line);border-radius:8px;display:flex;align-items:center;padding:8px 12px;gap:8px;font-size:.91rem}.choices input{margin:0;flex-shrink:0;width:16px;height:16px}.choices label:has(:checked){background:var(--tint);border-color:var(--a)}.qbuttons{margin-top:15px}.answer,.notice{font-size:.925rem;line-height:1.5;padding:10px 13px;margin-top:13px;background:var(--sub);border-left:3px solid var(--b);border-radius:6px;overflow-wrap:anywhere}.answer.ok,.notice{border-left-color:var(--a);background:var(--tint)}.answer:empty,.notice:empty{display:none}.notice{margin:0 0 15px}.notice button{padding:6px 10px;font-size:.82rem}.notice .opts{margin-top:9px}.navfoot{margin:22px 0}.navfoot a{font-size:.91rem;font-weight:600;text-decoration:none}.navfoot a.primary{padding:10px 15px;border-radius:8px}footer{font-size:.8rem;color:var(--muted);padding:0 0 29px;line-height:1.7}footer p{max-width:800px}
+table{width:100%;font-size:.87rem;border-spacing:0;border-collapse:collapse;font-variant-numeric:tabular-nums}th,td{border-bottom:1px solid var(--line);padding:8px;text-align:right;font-weight:480}th:first-child,td:first-child{text-align:left}thead th{color:var(--muted);font-size:.79rem}tbody tr.selected{background:var(--tint);color:var(--a)}tbody th{font-weight:630}.formula{font-family:var(--mono);overflow-wrap:anywhere}.guide{font-size:.85rem;color:var(--muted)}.guide label{display:flex;gap:6px;align-items:center}.guide input{width:16px;height:16px}.goal{display:grid;gap:10px;grid-template-columns:repeat(3,1fr);margin-top:12px}.goal div{padding:10px 12px;background:var(--sub);border-radius:8px;font-size:.87rem;border-left:3px solid var(--b)}.goal .met{color:var(--a);border-color:var(--a)}.goal b{display:block;font-size:1rem}.sr{position:absolute;left:-9999px;overflow:hidden;height:1px;width:1px}
+@media(max-width:1150px){:root{--rail:217px}.rail{padding-inline:12px}.frame{padding-inline:20px}.figures{grid-template-columns:270px minmax(0,1fr)}.body{padding:15px}.controls{gap:12px}.action button{padding-inline:9px}.navitem{font-size:.83rem}.metric{padding-inline:10px}}
+@media(max-width:1010px){:root{--rail:0px}.rail{visibility:hidden;width:min(85vw,285px);padding:21px;box-shadow:0 0 0 100vmax #0000}.rail.open{visibility:visible}.rail.open+#cover{display:block;position:fixed;inset:0;background:#06100fc4;z-index:9}#openMenu,#closeMenu{display:block}.frame{padding-inline:19px}.top .frame{height:59px}.crumb .long{display:none}.short{display:inline}.navitem{padding:11px}.main{min-width:0}}
+@media(max-width:760px){.figures,.explain{grid-template-columns:minmax(0,1fr)}.frame{padding-inline:14px}.body{padding:13px}.prompt{padding:12px 14px}.topic{padding:19px 1px 15px}.intro{font-size:.96rem}.controls{gap:12px 15px}.tuner{flex:1 1 175px}.action{margin-left:0}.graph{min-height:220px;height:245px}#map{min-height:194px;height:202px}.boxhead{padding:11px 12px 4px}.mapfoot{font-size:.84rem;margin-bottom:7px}.top .tools button{padding:7px 9px}.tools .long{display:none}.crumb{font-size:.8rem}.figures{gap:10px}.metrics{grid-template-columns:repeat(2,1fr);gap:12px}.metric,.metric:first-child{padding:0;border:none}.metric strong{font-size:1.16rem}.scroll{gap:9px;padding-inline:10px}.scroll output{font-size:.77rem}.scroll button{min-width:69px;padding:6px}.goal{grid-template-columns:1fr;gap:6px}.goal div{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;padding:8px 10px}.navfoot{gap:18px}.navfoot a:last-child{text-align:right}.quiz{padding:15px}.explain{padding:14px}.choices{display:grid;grid-template-columns:1fr}table{font-size:.8rem}td,th{padding:7px 4px}thead th{font-size:.76rem}.qbuttons button{font-size:.84rem}.name{margin:18px 3px}.legend{font-size:.75rem}}
+@media(max-width:420px){.frame{padding-inline:10px}.tools{gap:5px}.tools button{font-size:.81rem}.body{padding:11px}.scroll{grid-template-columns:auto 1fr}.scroll output{grid-column:1/-1;text-align:center}.scroll button{min-width:77px}.navfoot a{font-size:.82rem}th,td{padding:6px 3px}.top .frame{gap:6px}.boxhead{gap:5px}.metric span{font-size:.76rem}.extra button{padding:7px 9px}}
+@media print{.rail,.top,.scroll,.navfoot,.action,.qbuttons{display:none!important}.main{margin:0}.frame{padding:0}.lab,.quiz,details{break-inside:avoid}.topic{padding:10px 0}}
+svg.graph{contain:size;flex:1 0 clamp(226px,16.8vw,285px)}
+h1:focus{outline:none}
+@media(max-width:760px){
+ svg.graph{flex:0 0 235px;height:235px}
+ svg#map{flex:0 0 186px;height:186px;min-height:186px}
+ .boxhead{padding-top:10px}.topic .over{letter-spacing:.09em}
+}
+@media(max-width:480px){
+ .tuner{font-size:.84rem}.controls{margin-bottom:12px;gap:8px 12px}
+ .topic{padding-top:14px}.prompt{font-size:.91rem}.tuner input[type=range]{margin-top:0}
+}
+.controls{margin-bottom:12px;gap:10px 22px;align-items:end}
+.controlgroup{border:0;margin:0;padding:0;min-width:0}.controlgroup legend,.control-label{font-size:.8rem;font-weight:570;color:var(--muted);margin-bottom:4px;padding:0}
+.segments{display:flex;flex-wrap:wrap;gap:5px;align-items:center}.segments button,.timebar button{font-size:.84rem;padding:6px 11px}
+.gainlabel{min-width:min(215px,100%);max-width:350px;flex:1}.gainlabel>span{display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:560;font-size:.85rem}
+.gainlabel output{font: .88rem var(--mono);color:var(--a)}.gainlabel input{height:22px}
+.scene{border:1px solid var(--line);border-radius:10px;background:var(--plot);padding:11px 14px;margin-bottom:13px}
+.scene h2{font-size:1rem;letter-spacing:-.012em}.scene p{font-size:.89rem;line-height:1.43;margin:4px 0 0;color:var(--muted)}.scene strong{color:var(--text)}
+.scenehead,.scene-line{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:3px 12px}.scenehead small,.scene-line small{font-size:.8rem}
+.rulerview{display:block;width:100%;height:81px}.rulerview text,.diagram text,.plot text{font:12px system-ui,"Segoe UI",sans-serif;fill:var(--muted)}
+.scene-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.scene-grid>div{border-left:2px solid var(--line);padding:0 11px}.scene-grid>div:first-child{border-color:var(--a)}.scene-grid strong,.scene-grid small{display:block}.scene-grid strong{font-size:1.03rem}.scene-grid small{font-size:.77rem}
+.ruleline{margin-top:8px;font: .89rem/1.45 var(--mono);overflow-wrap:anywhere}
+.scopes{display:grid;grid-template-columns:1.18fr 1fr;gap:12px}
+.scope{margin:0;border:1px solid var(--line);border-radius:11px;background:var(--plot);min-width:0;padding:10px 10px 4px}
+.scope figcaption{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 12px;padding:0 3px;min-height:27px}
+.scope h2{font-size:1rem;letter-spacing:-.01em}.scope .legend{gap:7px 11px;font-size:.77rem;min-height:16px}
+.swatch{display:inline-block;width:19px;border-top:2.5px solid var(--sw);vertical-align:middle;margin:0 5px 1px 0}.swatch.dashed{border-top-style:dashed}.swatch.dotted{border-top-style:dotted}
+.plot{width:100%;display:block;height:clamp(170px,14.5vw,226px);overflow:hidden;cursor:crosshair;font-variant-numeric:tabular-nums}
+.plot text{font-size:11px}.plot .axislabel{font-weight:600}
+.timebar{display:flex;flex-wrap:wrap;align-items:center;gap:7px 11px;margin:12px 0 10px;font-size:.83rem;color:var(--muted)}
+.timebar input{flex:1;min-width:55px;max-width:none;width:auto;margin:0}.timebar output{font:.86rem var(--mono);min-width:59px;color:var(--c)}
+.timeactions{display:flex;flex-wrap:wrap;gap:5px}#play{min-width:72px}
+.readings{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:9px 0 2px;background:transparent;gap:8px}
+.readings>div{border-left:2px solid var(--line);padding:0 10px;min-width:0}.readings>div:nth-child(1){border-color:var(--b)}.readings>div:nth-child(2){border-color:var(--a)}.readings>div:nth-child(3){border-color:var(--c)}
+.readings span{display:block;font-size:.78rem;color:var(--muted)}.readings strong{font-size:clamp(1.02rem,1.5vw,1.35rem);line-height:1.3;font-variant-numeric:tabular-nums}
+.matrix{width:100%;max-width:730px;margin:5px 0 7px;border-spacing:3px;border-collapse:separate;table-layout:fixed}.matrix th,.matrix td{border:none;text-align:center;padding:0}.matrix th{font-size:.78rem;font-weight:580;color:var(--muted)}.matrix th:first-child{width:18%;text-align:left}.matrix th small{display:block;font-size:.7rem;font-weight:450}
+.matrix button{width:100%;padding:4px 6px;font-size:.83rem;font-weight:540;line-height:1.34}.matrix button[aria-pressed=true]{font-weight:730}.matrix button[aria-pressed=true]:before{content:'✓ ';font-size:.8em}
+.calcstrip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:7px 0 0}.calcstrip div{background:var(--sub);border-radius:7px;padding:7px 10px;overflow-wrap:anywhere}.calcstrip small{font-size:.74rem;display:block}.calcstrip b{font-family:var(--mono);color:var(--a);font-size:.92rem}
+.satlayout{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(190px,.8fr);align-items:center;gap:14px}.diagram{display:block;width:100%;max-width:600px;min-width:0}.diagram text{fill:var(--text);font-size:13px}.diagram .modesmall{font-size:11px;fill:var(--muted)}
+.practice-fields{display:flex;flex-wrap:wrap;align-items:end;gap:8px 15px;width:100%}.practice-fields label{background:transparent;border:0;padding:0;display:grid;align-items:start;gap:3px;font-size:.87rem}.practice-fields input{color:var(--text);background:var(--plot);border:1px solid var(--line);border-radius:6px;padding:6px 8px;width:150px;height:35px;flex:auto;font: .95rem var(--mono)}.practice-fields .qstatus{font-size:.86rem;color:var(--muted);padding-bottom:7px}
+#answer a{color:inherit}.question-progress{font-weight:550;color:var(--a)}
+@media(max-width:900px){.scopes{grid-template-columns:1.05fr 1fr}.satlayout{grid-template-columns:minmax(0,1.12fr) minmax(155px,.7fr)}}
+@media(max-width:695px){.scopes{grid-template-columns:minmax(0,1fr);gap:9px}.plot{height:170px}.scene{padding:9px 10px}.scope{padding:8px 6px 2px}.scope h2{font-size:.93rem}.satlayout{grid-template-columns:1fr;gap:5px}.diagram{max-width:470px}.rulerview{height:76px}.readings>div{padding:0 6px}.timeactions{flex-basis:100%}.scene-grid>div{padding:0 5px}.calcstrip{gap:4px}.calcstrip div{padding:6px}.calcstrip b{font-size:.8rem}.timebar{gap:6px}.timebar input{min-width:60px}.practice-fields label{width:auto}.scene-grid strong{font-size:.9rem}.controls{gap:8px 15px}.readings strong{font-size:1rem}}
+@media(max-width:410px){.scene-grid{gap:3px}.scene-grid small,.matrix th,.readings span{font-size:.72rem}.scene p{font-size:.84rem}.matrix{border-spacing:2px}.matrix button{font-size:.78rem}.scene .ruleline{font-size:.78rem}.scope .legend{font-size:.72rem}.segments button,.timebar button{padding:5px 8px}.gainlabel{min-width:150px}.calcstrip small{font-size:.7rem}}
+@media print{.timebar{display:none}.scope,.scene{break-inside:avoid}}
+
+</style>
+</head>
+<body>
+<a class="skip" href="#lesson">Skip to experiment</a>
+<aside class="rail" id="sidebar" aria-label="Module navigation">
+ <div class="railhead"><a href="#measure-error" class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M2 18h7l4-11 6 19 4-12h7" stroke="currentColor" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Control <b class="accent">Lab</b><small>ECEN 470</small></span></a><button id="closeMenu" aria-label="Close lessons">✕</button></div>
+ <div class="name"><span class="over">Module 06</span>Steady-State Error<br>and System Type</div>
+ <div class="progress"><div class="between"><span>Checks passed</span><span id="count">0 / 7</span></div><progress id="prog" value="0" max="7" aria-label="Checks passed"></progress></div>
+ <nav id="links" aria-label="Lessons"></nav>
+ <div class="bottom"><p id="localMsg">Progress stays in this browser.</p><button id="clear">Clear progress</button></div>
+</aside>
+<div id="cover"></div>
+<div class="main" id="main">
+<header class="top"><div class="frame between">
+ <div class="tools"><button id="openMenu" aria-controls="sidebar" aria-expanded="false" aria-label="Show lessons">☰ <span class="long">Lessons</span></button><div class="crumb"><b>Module 06</b><span class="long"> &nbsp; / &nbsp; Steady-State Error and System Type</span></div></div>
+ <div class="tools"><button id="theme" title="Switch light or dark theme" aria-label="Switch light or dark theme"></button><button id="save" title="Download a fresh offline copy" aria-label="Download HTML"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2v11m-4-4 4 4 4-4M3 13v4h14v-4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Save HTML</span></button></div>
+</div></header>
+<main class="frame" id="lesson" tabindex="-1">
+ <noscript>Please open this file in a browser with JavaScript enabled to use the interactive plots.</noscript>
+ <section class="topic"><div class="over" id="eyebrow"></div><h1 id="title" tabindex="-1"></h1><p class="intro" id="intro"></p></section>
+ <section class="lab" aria-label="Interactive experiment">
+ <div id="prompt" class="prompt"></div>
+  <div class="body">
+  <div id="controls" class="controls"></div>
+    <div id="scene" class="scene"></div>
+  <div class="scopes" id="scopes">
+   <figure class="scope"><figcaption><h2 id="posTitle">Reference and output</h2><div id="posLegend" class="legend"></div></figcaption><svg id="position" class="plot" role="img" aria-label="Reference and output against time"></svg></figure>
+   <figure class="scope"><figcaption><h2 id="errTitle">Signed error</h2><div id="errLegend" class="legend"></div></figcaption><svg id="errorPlot" class="plot" role="img" aria-label="Signed error against time"></svg></figure>
+  </div>
+  <div class="timebar"><button id="play" type="button" aria-label="Play time cursor">▶ Play</button><label for="scrub">Time</label><input id="scrub" type="range" min="0" max="1000" value="0" step="1" aria-label="Shared time cursor"><output id="clock" for="scrub"></output><div class="timeactions"><button id="start">At 0⁺</button><button id="end">At end</button><button id="zoom" aria-pressed="false">Zoom error</button></div></div>
+  <div class="readings" id="readings"><div><span id="rLabel">Reference r</span><strong id="rRead"></strong></div><div><span id="yLabel">Output y</span><strong id="yRead"></strong></div><div><span id="eLabel">Error e = r − y</span><strong id="eRead"></strong></div></div>
+  <div id="caption" class="caption"></div>
+
+ </div>
+ </section>
+ <details id="math"><summary>Show the math</summary><div class="explain" id="work"></div></details>
+ <section class="quiz" aria-labelledby="question"><div class="over" id="checklabel">Quick check</div><h2 id="question"></h2><div id="choices" class="choices" role="group" aria-labelledby="question"></div><div class="qbuttons" id="qbuttons"></div><div class="answer" id="answer" role="status"></div></section>
+ <nav class="navfoot between" id="navfoot" aria-label="Previous and next lesson"></nav>
+ <footer><p id="source"></p><p>ECEN 470 · Control Lab M06 · All calculations run offline. Save HTML gives you a clean copy.</p></footer>
+</main>
+</div>
+
+
+<script>
+
+'use strict';
+
+const original = '<!doctype html>\n' + document.documentElement.outerHTML;
+const filename = 'ControlLab-M06-Steady-State-Error-and-System-Type.html';
+const lessons = [
+  {
+    id:'measure-error', name:'Measure the gap', group:'Read the response', title:'How far is the carriage from its mark?',
+    intro:'A position controller sends a carriage toward a mark. The reference r is the requested position. The output y is the measured position. Their signed difference is the tracking error, e = r − y.',
+    prompt:'Command 4 cm. Slide the time cursor from the start to the end. Does the carriage reach the mark?',
+    source:'W04-1, p. 1, final value and DC gain, with a first-order position example',
+    math:[
+      ['Read the ruler', 'Right is positive. If the carriage stops at 3 cm and the mark is at 4 cm, e = 4 − 3 = +1 cm. If the mark is at −4 cm and the carriage stops at −3 cm, e = −4 − (−3) = −1 cm.'],
+      ['Close the loop', 'The plant is 1/(s + 1). A proportional controller multiplies the position error by 3. With unity negative feedback, the open-loop product is L(s) = 3/(s + 1), and the closed-loop transfer from r to y is T(s) = L/(1 + L) = 3/(s + 4).'],
+      ['See what remains', 'For a step of height A from rest, y(t) = 3A(1 − e<sup>−4t</sup>)/4. The initial error is A. The steady-state error is e<sub>ss</sub> = A − 3A/4 = A/4. A fixed error supplies the proportional command that holds this model at its steady position.']
+    ],
+    question:'For a −4 cm command, the carriage settles at −3 cm. What is the signed steady-state error?',
+    answers:['−1 cm','+1 cm','−3 cm'], right:0,
+    hint:'Use requested position minus measured position. Subtracting a negative adds its magnitude.',
+    solution:'eₛₛ = −4 − (−3) = −1 cm. The requested mark is 1 cm to the left of the carriage.'
+  },
+  {
+    id:'initial-final', name:'Read the two endpoints', title:'Where does the output start and finish?',
+    intro:'A step can cause an immediate jump, a gradual change, or a lasting oscillation. Compare three systems with the same DC gain and a 4 cm command.',
+    prompt:'Try Gradual and Direct path at 0⁺. Then try Oscillator. Which systems actually settle at 3 cm?',
+    source:'W04-1, p. 1, initial-value theorem, final-value theorem and DC gain',
+    math:[
+      ['1 · Form the output transform', 'For a step of height A from rest, R(s) = A/s and Y(s) = T(s)A/s. Here A = 4 cm. DC gain means the transfer evaluated at zero frequency, T(0). The two stable examples have step output 4T(0) = 3 cm.'],
+      ['2 · Inspect the start', 'For a causal response with a finite right-hand value and no impulse in y, y(0⁺) = lim<sub>s→∞</sub> sY(s). For the direct path this gives 4 lim<sub>s→∞</sub>(s + 3)/(s + 4) = 4 cm. The gradual system gives 0.'],
+      ['3 · Check the poles before the finish', 'For these rational signals, y(∞) = lim<sub>s→0</sub> sY(s) when every pole of sY(s) lies strictly in the left half-plane. The first two models have a pole at −4. The oscillator has poles at ±2j. Its output y(t) = 3[1 − cos(2t)] keeps oscillating.'],
+      ['Apply the test to the signal you need', 'To find a final error, test the poles of sE(s). A ramping output can keep rising while its tracking error settles to a finite distance.']
+    ],
+    question:'The oscillator has T(0) = 0.75 and a 4 cm step. What can you report about its final position?',
+    answers:['It settles at 0.75 cm.','It settles at 3 cm.','Its position has no final value.'], right:2,
+    hint:'Look at the poles of sY(s) and compare two successive peaks. Does their height decay?',
+    solution:'The imaginary-axis poles sustain the motion. The formal product 4 × 0.75 gives 3 cm, around which this output oscillates.'
+  },
+  {
+    id:'system-type', name:'Explore the type table', group:'Predict tracking error', title:'Which inputs leave a fixed gap?',
+    intro:'A step asks for a position. A ramp asks for constant speed. A parabola asks for constant acceleration. As the command gets harder to follow, watch the error change from zero to a fixed gap or to continued growth.',
+    prompt:'Start with Type 1. Try a step, a ramp, and a parabola across its row. Then give the same ramp to Type 2.',
+    source:'W05-1, pp. 1–3, basic inputs and Table 4.1',
+    math:[
+      ['Use unit test inputs', 'For t ≥ 0, the step is 1, the ramp is t and the unit-acceleration parabola is t²/2. Their transforms are 1/s, 1/s², and 1/s³. In general the normalized order-q input t<sup>q</sup>/q! has transform 1/s<sup>q+1</sup>.'],
+      ['Identify the system type', 'For a stable unity negative-feedback loop, count the uncancelled factors 1/s in the open-loop product L(s). Each is an integrator, a pole at the origin. A Type n system has a finite nonzero limiting tracking error for a unit input of order n. Lower orders track exactly at steady state. Higher orders have unbounded error in these examples.'],
+      ['Read the error constants', 'For reference tracking, Kₚ = lim L(s), Kᵥ = lim sL(s), and Kₐ = lim s²L(s), all as s → 0. Unit step, ramp, and parabola use 1/(1 + Kₚ), 1/Kᵥ, and 1/Kₐ, respectively. A zero Kᵥ or Kₐ means the corresponding error grows without bound in these models. Doubling the input amplitude doubles the error.'],
+      ['Connect the table to the loop', 'With E/R = 1/(1 + L), the lowest power of s left in E/R sets the first input order with a constant gap. Always establish closed-loop stability first. The table describes reference tracking with unity feedback. A disturbance needs its own error path.']
+    ],
+    question:'A stable unity-feedback system tracks a unit step and ramp with zero final error. A unit parabola leaves 0.5 position units. What is its type?',
+    answers:['Type 0','Type 1','Type 2'], right:2,
+    hint:'Find the first input order with a finite, nonzero final error. Step, ramp, and parabola have orders 0, 1, and 2.',
+    solution:'The first fixed gap occurs at the order-2 input. Here Kₐ = 1/0.5 = 2 s⁻².'
+  },
+  {
+    id:'ramp-gain', name:'Size the gain for a ramp', title:'How much gain meets the ramp-error limit?',
+    intro:'The lecture plant is G(s) = 1/[s(s + 4)]. A proportional controller sets the gain kₚ. A moving target can have the right speed while the carriage trails by a fixed distance.',
+    prompt:'Set the speed to 1 cm/s. Use the gain slider to find the smallest setting that holds the final gap to 0.25 cm or less.',
+    source:'W05-1, pp. 1–2, simple system-type and error-constant example',
+    math:[
+      ['1 · Check stability and count integrators', 'With unity feedback, L(s) = kₚ/[s(s + 4)] and the closed-loop denominator is s² + 4s + kₚ. Both poles have negative real parts for kₚ > 0. The open loop has one pole at the origin, so reference tracking is Type 1.'],
+      ['2 · Obtain the velocity error constant', 'Kᵥ = lim<sub>s→0</sub> sL(s) = kₚ/4. Lowercase kₚ denotes the controller gain. Uppercase Kₚ denotes the position error constant, which is infinite for this loop. The quantity that sets the ramp gap is Kᵥ.'],
+      ['3 · Insert the ramp speed', 'For r(t) = vt, R(s) = v/s² and E(s) = R(s)/(1 + L(s)). Then sE(s) = v(s + 4)/(s² + 4s + kₚ). Its poles are stable and eₛₛ = 4v/kₚ = v/Kᵥ. With kₚ = 8 and v = 1 cm/s, Kᵥ = 2 s⁻¹ and the gap is 0.5 cm.'],
+      ['4 · Solve the specification', 'At 1 cm/s, 4/kₚ ≤ 0.25 requires kₚ ≥ 16. The smallest allowed setting is 16. If the speed doubles with the same gain, the gap doubles.']
+    ],
+    question:'Set the controls to 1 cm/s and the smallest gain that gives eₛₛ ≤ 0.25 cm.',
+    hint:'At 1 cm/s, the limit requires Kᵥ ≥ 4 s⁻¹. The velocity error constant is one quarter of the controller gain.',
+    solution:'Choose 1 cm/s and kₚ = 16. Then Kᵥ = 4 s⁻¹ and eₛₛ = 0.25 cm.'
+  },
+  {
+    id:'satellite-reference', name:'Track a satellite angle', group:'Follow each input path', title:'What can the satellite track?',
+    intro:'In Problem 4.44, the satellite’s inertia J is 10. Torque changes its angular velocity, and angular velocity changes its angle. With a stable proportional–derivative (PD) controller, those two integrations give Type 2 reference tracking.',
+    prompt:'Set kₚ = 20. Try the three angle commands. Which one leaves a steady angle error of 0.5 rad?',
+    source:'W05-1, pp. 3–5, Problem 4.44(b), reference input',
+    math:[
+      ['1 · Choose the active input', 'Set the external torque w = 0. The reference and sensor scale factors both equal 1. Let e = θᵣ − θ. The plant is P(s) = 1/(Js²), and the ideal PD controller is C(s) = kₚ + kᴅs, acting on the error.'],
+      ['2 · Get the error path', 'With J = 10, E/R = 10s²/(10s² + kᴅs + kₚ). Positive kₚ and kᴅ make this second-order denominator stable. Two zeros at the origin in E/R suppress the steady step and ramp errors.'],
+      ['3 · Test the parabola', 'For r(t) = t²/2 rad, R(s) = 1/s³. Then sE(s) = 10/(10s² + kᴅs + kₚ), and eₛₛ = 10/kₚ rad for unit angular acceleration. The acceleration error constant is Kₐ = kₚ/10 s⁻². At kₚ = 20, it is 2 s⁻².'],
+      ['Controller and units', 'The simulation uses J = 10 kg·m², kᴅ = 20 N·m·s/rad and kₚ in N·m/rad. A step applied to ideal derivative-on-error control has an impulse in commanded torque. The plotted angle is continuous.']
+    ],
+    question:'At kₚ = 40, what is the final angle error for a unit angular-acceleration command?',
+    answers:['0 rad','0.25 rad','4 rad'], right:1,
+    hint:'Kₐ = 40/10 = 4 s⁻². A unit parabola leaves the reciprocal of Kₐ as its angle error.',
+    solution:'eₛₛ = 10/40 = 0.25 rad. The angle continues rising while the gap settles.'
+  },
+  {
+    id:'disturbance-path', name:'Move the input to the plant', title:'Why does a steady torque leave an offset?',
+    intro:'Keep the same satellite and controller. In one trial, command a 1 rad turn. In a separate trial, hold the command at zero and push with a constant torque. Both runs start from rest.',
+    prompt:'Select External torque. Read the final signed error, then reverse the torque. Use Zoom error to compare the two late traces.',
+    source:'W05-1, pp. 3 and 5–6, Problem 4.44(c), disturbance input',
+    math:[
+      ['1 · Keep the injection point', 'A torque w adds to the controller output before the plant. The angle is Θ = P(C(R − Θ) + W). Rearranging gives E = [1/(1 + PC)]R − [P/(1 + PC)]W. The two inputs meet different transfer functions.'],
+      ['2 · Set the other input to zero', 'For the reference trial, E/R = 10s²/(10s² + kᴅs + kₚ). For the torque trial with r = 0, E/W = −1/(10s² + kᴅs + kₚ). The disturbance error path has no zero at the origin. A constant torque is already enough to leave an error, so its disturbance type is 0.'],
+      ['3 · Keep the sign and the units', 'For a torque step W₀, eₛₛ = −W₀/kₚ in radians. With +1 N·m and kₚ = 20 N·m/rad, the satellite settles at +0.05 rad and eₛₛ = −0.05 rad. The signed DC gain E/W is −1/kₚ rad/(N·m).'],
+      ['Why the offset stays', 'Once angular velocity is zero, the derivative action supplies zero torque. The proportional action must supply −W₀ to balance the applied torque. That needs e = −W₀/kₚ. The same hardware is Type 2 for the angle command and Type 0 for this torque disturbance.']
+    ],
+    question:'A constant +2 N·m torque acts at the plant input with r = 0 and kₚ = 20. What is the final tracking error?',
+    answers:['+0.10 rad','−0.10 rad','0 rad'], right:1,
+    hint:'Positive torque makes the angle positive. With zero command, e = 0 − θ. Use −W₀/kₚ.',
+    solution:'The output settles at +0.10 rad, so the signed error is −0.10 rad. A step reference on this same satellite has zero final error.'
+  },
+  {
+    id:'error-practice', name:'Solve three fresh cases', group:'Practice', title:'Predict the signed steady-state error',
+    intro:'Choose a case, identify the active input, and calculate one signed number. Use the time cursor to compare the prediction with a late sample.',
+    prompt:'Read the givens. Decide which error transfer or constant applies before entering your answer.',
+    source:'Practice variations of W04-1, p. 1, and W05-1, pp. 1–6',
+    math:[
+      ['Step tracking', 'With unity negative feedback, eₛₛ = A/(1 + Kₚ) for a position step of height A. Kₚ = lim L(s) as s → 0.'],
+      ['Ramp tracking', 'For the lecture plant, Kᵥ = kₚ/4. A ramp at v position units per second gives eₛₛ = v/Kᵥ.'],
+      ['Torque disturbance', 'For the satellite, set the command to zero and use E/W. A constant plant-input torque W₀ gives eₛₛ = −W₀/kₚ rad.']
+    ],
+    question:'Enter the signed steady-state error for this case.'
+  }
+];
+
+const $ = id => document.getElementById(id);
+const html = (id, markup) => { $(id).innerHTML = markup; };
+const putText = (id, value) => { $(id).textContent = value; };
+const onClick = (id, action) => $(id).addEventListener('click', action);
+const bind = (id, event, action) => $(id).addEventListener(event, action);
+const orders = ['Step','Ramp','Parabola'];
+const limitsText = ['1/(1 + Kₚ)','1/Kᵥ','1/Kₐ'];
+const caseData = [
+  {name:'Position step', given:'L(s) = 5/(s + 1)  ·  step from 0 to 3 cm', unit:'cm', answer:.5,
+   hint:'Use the open-loop position constant Kₚ = 5. A step of height 3 scales the unit-step error.',
+   solution:'eₛₛ = 3/(1 + 5) = +0.5 cm.'},
+  {name:'Moving target', given:'G(s) = 1/[s(s + 4)]  ·  kₚ = 12  ·  speed = 0.75 cm/s', unit:'cm', answer:.25,
+   hint:'The velocity error constant is kₚ/4 = 3 s⁻¹. Divide the commanded speed by this constant.',
+   solution:'Kᵥ = 12/4 = 3 s⁻¹. The gap is 0.75/3 = +0.25 cm.'},
+  {name:'External torque', given:'J = 10  ·  kₚ = 16  ·  kᴅ = 20  ·  w = +2 N·m  ·  r = 0 rad', unit:'rad', answer:-.125,
+   hint:'At rest the controller must balance +2 N·m. A negative angle error supplies the required opposing torque.',
+   solution:'eₛₛ = −W₀/kₚ = −2/16 = −0.125 rad.'}
+];
+const starts = [
+  {amp:4}, {plant:0}, {type:1,q:1}, {kp:8,speed:1},
+  {kp:20,q:0}, {kp:20,trial:1,load:1}, {which:0}
+];
+const srcOrder = ['1','t','t²/2'];
+const laplaceOrder = ['1/s','1/s²','1/s³'];
+const compareColors = {
+  r:{color:'var(--b)',dash:'7 4',style:'dashed'},
+  y:{color:'var(--a)',dash:'',style:''},
+  e:{color:'var(--c)',dash:'',style:''},
+  ref:{color:'var(--d)',dash:'6 4',style:'dashed'},
+  load:{color:'var(--c)',dash:'',style:''}
+};
+function fmt(value,digits=3) {
+  if (!Number.isFinite(value)) return '∞';
+  const rounded=Number(value.toFixed(digits));
+  return String(rounded).replace('-','−');
+}
+function signed(value,digits=3) {
+  const digitsText=fmt(value,digits);
+  return value>0 && digitsText!=='0' ? '+'+digitsText : digitsText;
+}
+function readValue(key,fallback) {
+  try {return localStorage.getItem('controlLab.m06.'+key) ?? fallback;}
+  catch {return fallback;}
+}
+function saveValue(key,value) {
+  try {localStorage.setItem('controlLab.m06.'+key,value);}
+  catch {putText('localMsg','Checks stay available while this file is open.');}
+}
+const passed=new Set(readValue('passed','').split(',').filter(id=>lessons.some(l=>l.id===id)));
+const casePass=new Set(readValue('cases','').split(',').filter(x=>/^[012]$/.test(x)).map(Number));
+let index=0, view={}, active=null, fraction=0, playing=0, zoom=false;
+const graphs=new Map();
+
+function typeModel(type,kp) {
+  if (type===0) return {order:1,a:1+kp,b:kp,direct:0};
+  if (type===1) return {order:2,a:4,b:kp,c:0,d:kp};
+  return {order:2,a:2,b:kp/10,c:2,d:kp/10};
+}
+function torqueModel(kp) {
+  return {order:2,a:2,b:kp/10,c:0,d:.1};
+}
+function probe(q,amp,t) {
+  if (q===0) return amp;
+  return q===1 ? amp*t : amp*t*t/2;
+}
+function trackingLimit(type,kp,q,amp) {
+  if (q<type) return 0;
+  if (q>type) return Infinity;
+  return [amp/(1+kp),4*amp/kp,10*amp/kp][type];
+}
+function run(model,q,amp,end,unit,external=false) {
+  // Strictly proper second-order realization: x''+a x'+b x=u, y=c x'+d x.
+  // A first-order model uses x'+a x=u, y=b x+direct*u. This retains an instantaneous step.
+  const count=Math.ceil(end/.01);
+  const dt=end/count, r=new Float64Array(count+1), y=new Float64Array(count+1), e=new Float64Array(count+1);
+  let x=0, dx=0;
+  for (let i=0;i<=count;i++) {
+    const t=i*dt, u=probe(q,amp,t);
+    r[i]=external ? 0 : u;
+    y[i]=model.order===1 ? model.b*x+model.direct*u : model.c*dx+model.d*x;
+    e[i]=r[i]-y[i];
+    if (i===count) break;
+    const half=probe(q,amp,t+dt/2), next=probe(q,amp,t+dt);
+    if (model.order===1) {
+      const p=u-model.a*x;
+      const q2=half-model.a*(x+dt*p/2);
+      const q3=half-model.a*(x+dt*q2/2);
+      const p4=next-model.a*(x+dt*q3);
+      x+=dt*(p+2*q2+2*q3+p4)/6;
+    } else {
+      const f=(pos,vel,drive)=>drive-model.a*vel-model.b*pos;
+      const v1=dx, a1=f(x,dx,u);
+      const v2=dx+dt*a1/2, a2=f(x+dt*v1/2,v2,half);
+      const v3=dx+dt*a2/2, a3=f(x+dt*v2/2,v3,half);
+      const v4=dx+dt*a3, a4=f(x+dt*v3,v4,next);
+      x+=dt*(v1+2*v2+2*v3+v4)/6;
+      dx+=dt*(a1+2*a2+2*a3+a4)/6;
+    }
+  }
+  return {end,unit,r,y,e};
+}
+function runTracking(type,kp,q,amp,end,unit) {
+  return {...run(typeModel(type,kp),q,amp,end,unit),limit:trackingLimit(type,kp,q,amp)};
+}
+function trials(v) {
+  if (index===0) return runTracking(0,3,0,v.amp,4,'cm');
+  if (index===1) {
+    const models=[typeModel(0,3),{order:1,a:4,b:-1,direct:1},{order:2,a:0,b:4,c:0,d:3}];
+    return {...run(models[v.plant],0,4,v.plant===2 ? 10 : 4,'cm'),limit:v.plant===2 ? null : 1};
+  }
+  if (index===2) return runTracking(v.type,[3,8,20][v.type],v.q,1,12,'units');
+  if (index===3) return runTracking(1,v.kp,1,v.speed,12,'cm');
+  if (index===4) return runTracking(2,v.kp,v.q,1,12,'rad');
+  if (index===5) {
+    const ref=runTracking(2,v.kp,0,1,12,'rad');
+    const load={...run(torqueModel(v.kp),0,v.load,12,'rad',true),limit:-v.load/v.kp};
+    return {...(v.trial===0 ? ref : load),ref,load};
+  }
+  if (v.which===0) return runTracking(0,5,0,3,5,'cm');
+  if (v.which===1) return runTracking(1,12,1,.75,12,'cm');
+  return {...run(torqueModel(16),0,2,12,'rad',true),limit:-2/16};
+}
+function sample(values,f) {
+  const at=f*(values.length-1), lo=Math.floor(at), hi=Math.min(lo+1,values.length-1);
+  return values[lo]+(at-lo)*(values[hi]-values[lo]);
+}
+function group(key,title,choices) {
+  return `<fieldset class="controlgroup"><legend>${title}</legend><div class="segments">${choices.map(([v,label])=>`<button type="button" data-control="${key}" data-value="${v}" aria-pressed="false">${label}</button>`).join('')}</div></fieldset>`;
+}
+function gainSlider() {
+  return '<label class="gainlabel" for="gain"><span>Controller gain kₚ <output id="gainOut" for="gain"></output></span><input id="gain" type="range" min="2" max="24" step="2" value="8"></label>';
+}
+function buildControls() {
+  const shapes=orders.map((x,i)=>[i,x]);
+  const gains=[[10,'10'],[20,'20'],[40,'40']];
+  const layouts=[
+    group('amp','Position command',[[-4,'−4 cm'],[2,'2 cm'],[4,'4 cm']]),
+    group('plant','Closed-loop model',[[0,'Gradual'],[1,'Direct path'],[2,'Oscillator']]),
+    '',
+    gainSlider()+group('speed','Target speed',[[.5,'0.5 cm/s'],[1,'1 cm/s'],[2,'2 cm/s']]),
+    group('q','Angle command',shapes)+group('kp','Controller gain kₚ',gains),
+    group('trial','Show position for',[[0,'Angle command'],[1,'External torque']])+group('load','Torque trial',[[-1,'−1 N·m'],[1,'+1 N·m'],[2,'+2 N·m']])+group('kp','Controller gain kₚ',gains),
+    group('which','Practice case',caseData.map((c,i)=>[i,c.name]))
+  ];
+  html('controls',layouts[index]);
+  $('controls').hidden=index===2;
+  $('controls').querySelectorAll('[data-control]').forEach(button=>button.onclick=()=>{
+    const key=button.dataset.control;
+    view[key]=+button.dataset.value;
+    if (index===5 && key==='load') view.trial=1;
+    if (index===6) checkpoint();
+    if (index===3) feedback('');
+    refresh();
+  });
+  if ($('gain')) $('gain').oninput=ev=>{view.kp=+ev.target.value;feedback('');refresh();};
+}
+function reflectControls() {
+  $('controls').querySelectorAll('[data-control]').forEach(button=>{
+    button.setAttribute('aria-pressed',String(view[button.dataset.control]===+button.dataset.value));
+  });
+  if ($('gain')) { $('gain').value=view.kp; putText('gainOut',fmt(view.kp)); }
+}
+
+function line(x1,y1,x2,y2,color,width=1,dash='') {
+  return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${color}" stroke-width="${width}"${dash ? ` stroke-dasharray="${dash}"` : ''}/>`;
+}
+function label(x,y,text,anchor='middle',cls='') {
+  return `<text x="${x}" y="${y}" text-anchor="${anchor}" class="${cls}">${text}</text>`;
+}
+function niceStep(span, divisions) {
+  const rough = span / divisions;
+  const unit = 10 ** Math.floor(Math.log10(rough));
+  const ratio = rough / unit;
+  return (ratio <= 1 ? 1 : ratio <= 2 ? 2 : ratio <= 2.5 ? 2.5 : ratio <= 5 ? 5 : 10) * unit;
+}
+function ticks(low, high, step) {
+  const out = [];
+  for (let n = Math.ceil(low/step-1e-9); n <= Math.floor(high/step+1e-9); n++) out.push(n*step);
+  return out;
+}
+function plotSize(el) {
+  const rect = el.getBoundingClientRect();
+  const w = Math.max(225, Math.round(rect.width));
+  const h = Math.max(160, Math.round(rect.height));
+  el.setAttribute('viewBox', `0 0 ${w} ${h}`);
+  return [w,h];
+}
+
+function curve(key,title,values) {return {...compareColors[key],title,values};}
+function legends(id,series) {
+  html(id,series.map(s=>`<span><i class="swatch ${s.style}" style="--sw:${s.color}"></i>${s.title}</span>`).join(''));
+}
+function paintPlot(id,series,unit,lateScale) {
+  const el=$(id), [w,h]=plotSize(el), end=active.end;
+  const startY=25, bottom=h-34, left=44, right=w-14;
+  const xmax=end, xmin=-end*.045;
+  const x=t=>left+(t-xmin)*(right-left)/(xmax-xmin);
+  let low=0, high=0;
+  for (const s of series) {
+    const start=lateScale ? Math.floor(s.values.length*2/3) : 0;
+    for (let i=start;i<s.values.length;i++) {
+      if (s.values[i]<low) low=s.values[i];
+      if (s.values[i]>high) high=s.values[i];
+    }
+  }
+  const span=Math.max(high-low,lateScale ? .04 : .15);
+  const stepY=niceStep(span*1.14,Math.max(3,(bottom-startY)/34));
+  const ymin=Math.floor((low-span*.065)/stepY)*stepY, ymax=Math.ceil((high+span*.065)/stepY)*stepY;
+  const y=v=>bottom-(v-ymin)/(ymax-ymin)*(bottom-startY);
+  let ink=`<defs><clipPath id="${id}Clip"><rect x="${left}" y="${startY}" width="${right-left}" height="${bottom-startY}"/></clipPath></defs>`;
+  ink+=label(left,13,unit,'start','axislabel')+label(right,h-3,'Time (s)','end','axislabel');
+  if (lateScale) ink+=label(right,13,'Late-error scale','end','axislabel');
+  ticks(ymin,ymax,stepY).forEach(v=>{
+    ink+=line(left,y(v),right,y(v),v===0?'var(--axis)':'var(--grid)')+label(left-5,y(v)+3,fmt(v),'end');
+  });
+  const xstep=niceStep(end,Math.max(3,Math.floor((right-left)/58)));
+  const xs=ticks(0,end,xstep);
+  if (end-xs.at(-1)>xstep*.62) xs.push(end);
+  xs.forEach(t=>{
+    ink+=line(x(t),startY,x(t),bottom,t===0?'var(--axis)':'var(--grid)')+label(x(t),bottom+15,fmt(t),'middle');
+  });
+  ink+=`<g clip-path="url(#${id}Clip)">`;
+  const limit=Math.min(series[0].values.length-1,Math.max(280,Math.ceil(right-left)));
+  for (const s of [...series].sort((a,b)=>Number(Boolean(a.dash))-Number(Boolean(b.dash)))) {
+    const coords=[`${left},${y(0).toFixed(2)}`,`${x(0).toFixed(2)},${y(0).toFixed(2)}`];
+    for(let i=0;i<=limit;i++){
+      const j=Math.round((s.values.length-1)*i/limit);
+      coords.push(`${x(end*j/(s.values.length-1)).toFixed(2)},${y(s.values[j]).toFixed(2)}`);
+    }
+    ink+=`<polyline fill="none" stroke="${s.color}" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.5" ${s.dash?`stroke-dasharray="${s.dash}"`:''} points="${coords.join(' ')}"/>`;
+  }
+  ink+=`<g class="probe"><line y1="${startY}" y2="${bottom}" stroke="var(--axis)" stroke-width="1.5" stroke-dasharray="3 3"/>`;
+  series.forEach(s=>{ink+=`<circle r="4" fill="${s.color}" stroke="var(--plot)" stroke-width="1.5"/>`;});
+  el.innerHTML=ink+'</g></g>';
+  el.setAttribute('aria-label',`${series.map(s=>s.title).join(' and ')} in ${unit}, from 0 to ${end} seconds. ${lateScale?'Vertical scale uses the final third of the traces. ':''}Use the shared cursor to read numerical values.`);
+  graphs.set(id,{series,x,y,start:x(0),stop:x(end)});
+}
+function plots() {
+  const pos=[curve('r','Reference',active.r),curve('y','Output',active.y)];
+  let err=[curve('e','r − y',active.e)];
+  if(index===5) err=[curve('ref','Angle command',active.ref.e),curve('load','External torque',active.load.e)];
+  putText('posTitle',index===5 ? (view.trial===0?'Angle-command trial':'External-torque trial') : 'Reference and output');
+  putText('errTitle',index===5?'Errors in both trials':'Signed error');
+  legends('posLegend',pos);legends('errLegend',err);
+  const units=active.unit==='units'?'Position (relative units)':active.unit==='rad'?'Angle (rad)':'Position (cm)';
+  paintPlot('position',pos,units,false);
+  paintPlot('errorPlot',err,'Error ('+(active.unit==='units'?'relative units':active.unit)+')',zoom);
+}
+function markTime(f) {
+  fraction=Math.min(1,Math.max(0,f));
+  const t=fraction*active.end;
+  $('scrub').value=Math.round(fraction*1000);
+  putText('clock',t===0?'0⁺ s':t.toFixed(2)+' s');
+  const values=[sample(active.r,fraction),sample(active.y,fraction),sample(active.e,fraction)];
+  ['rRead','yRead','eRead'].forEach((id,i)=>putText(id,(i===2?signed(values[i]):fmt(values[i]))+' '+active.unit));
+  $('scrub').setAttribute('aria-valuetext',`At ${t.toFixed(2)} seconds, reference ${fmt(values[0])}, output ${fmt(values[1])}, error ${signed(values[2])} ${active.unit}.`);
+  graphs.forEach((settings,id)=>{
+    const probe=$(id).querySelector('.probe');
+    const px=settings.x(t);
+    probe.firstElementChild.setAttribute('x1',px);
+    probe.firstElementChild.setAttribute('x2',px);
+    settings.series.forEach((s,i)=>{
+      const point=probe.children[i+1];
+      point.setAttribute('cx',px);
+      point.setAttribute('cy',settings.y(sample(s.values,fraction)));
+    });
+  });
+  if ($('railScope')) drawRail(values[0],values[1]);
+  if ($('trialRead')) putText('trialRead',`At ${t.toFixed(2)} s · angle-command error ${signed(sample(active.ref.e,fraction))} rad · torque error ${signed(sample(active.load.e,fraction))} rad`);
+}
+function drawRail(ref,output) {
+  const svg=$('railScope'),w=Math.max(205,Math.round(svg.getBoundingClientRect().width)),h=78;
+  svg.setAttribute('viewBox',`0 0 ${w} ${h}`);
+  const pad=18, x=v=>pad+(v+4.75)/9.5*(w-2*pad), base=48;
+  let ink=line(pad,base,w-pad,base,'var(--axis)',2);
+  for(let v=-4;v<=4;v++){
+    ink+=line(x(v),base-3,x(v),base+6,'var(--axis)');
+    if(v%2===0) ink+=label(x(v),base+21,fmt(v));
+  }
+  const rx=x(ref),yx=x(output);
+  ink+=line(rx,12,rx,base+2,'var(--b)',2.4,'5 3')+`<path d="M ${rx} 9 l ${ref>0?-13:13} 0 0 9 z" fill="var(--b)"/>`;
+  ink+=line(yx,28,rx,28,'var(--c)',2)+line(yx,25,yx,31,'var(--c)',1.5)+line(rx,25,rx,31,'var(--c)',1.5);
+  ink+=`<rect x="${yx-11}" y="${base-9}" width="22" height="10" rx="3" fill="var(--a)" stroke="var(--plot)" stroke-width="1.4"/><circle cx="${yx-6}" cy="${base+1}" r="2.7" fill="var(--a)"/><circle cx="${yx+6}" cy="${base+1}" r="2.7" fill="var(--a)"/>`;
+  svg.innerHTML=ink;
+  svg.setAttribute('aria-label',`Carriage at ${fmt(output)} cm. Mark at ${fmt(ref)} cm. Signed gap ${signed(ref-output)} cm.`);
+}
+function pause() {
+  if(playing) cancelAnimationFrame(playing);
+  playing=0;
+  putText('play','▶ Play');
+  $('play').setAttribute('aria-label','Play time cursor');
+}
+function play() {
+  if(playing){pause();return;}
+  if(fraction>=1) markTime(0);
+  const start=performance.now()-fraction*active.end*1000;
+  putText('play','Ⅱ Pause');$('play').setAttribute('aria-label','Pause time cursor');
+  function frame(now) {
+    markTime((now-start)/(active.end*1000));
+    if(fraction>=1) pause();
+    else playing=requestAnimationFrame(frame);
+  }
+  playing=requestAnimationFrame(frame);
+}
+
+function cells() {
+  const examples=['3/(s + 1)','8/[s(s + 4)]','(20s + 20)/(10s²)'];
+  const rows=[0,1,2].map(type=>`<tr><th scope="row">Type ${type}</th>${[0,1,2].map(q=>{
+    const result=q<type?'0':q>type?'Grows':limitsText[q];
+    return `<td><button type="button" data-type="${type}" data-q="${q}" title="Try Type ${type}, ${orders[q].toLowerCase()}" aria-label="Type ${type}, ${orders[q].toLowerCase()}: ${result}">${result}</button></td>`;
+  }).join('')}</tr>`).join('');
+  html('scene',`<h2>Choose a loop and a command</h2><table class="matrix"><caption class="sr">Limiting error for stable unity negative feedback and normalized inputs</caption>
+    <thead><tr><th scope="col">Loop</th>${orders.map((n,i)=>`<th scope="col">${n}<small>r(t) = ${srcOrder[i]}</small></th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>
+    <p id="matrixRead"></p>`);
+  $('scene').querySelectorAll('[data-type]').forEach(b=>b.onclick=()=>{
+    view.type=+b.dataset.type;view.q=+b.dataset.q;refresh();
+  });
+  $('matrixRead').dataset.models=examples.join('|');
+}
+function satelliteDiagram(loadActive) {
+  const rc=loadActive?'var(--axis)':'var(--b)', wc=loadActive?'var(--c)':'var(--axis)';
+  const arrow=(points,color)=>`<polyline points="${points}" fill="none" stroke="${color}" stroke-width="2" marker-end="url(#wireHead)"/>`;
+  const selected=loadActive?'The external torque enters after the controller. The angle command is zero.':'The reference enters the negative-feedback summing junction. External torque is zero.';
+  return `<svg class="diagram" viewBox="0 0 458 118" role="img" aria-label="Satellite unity negative-feedback diagram. ${selected}">
+    <defs><marker id="wireHead" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L9 5 0 10z" fill="var(--axis)"/></marker></defs>
+    <g fill="var(--sub)" stroke="var(--line)" stroke-width="1.5"><rect x="107" y="42" width="86" height="32" rx="6"/><rect x="277" y="42" width="105" height="32" rx="6"/></g>
+    ${arrow('28,58 59,58',rc)}${arrow('86,58 105,58','var(--axis)')}${arrow('193,58 223,58','var(--axis)')}${arrow('249,58 275,58','var(--axis)')}${arrow('382,58 429,58','var(--axis)')}${arrow('236,20 236,45',wc)}${arrow('402,58 402,98 73,98 73,72','var(--axis)')}
+    <g fill="var(--plot)" stroke="var(--axis)" stroke-width="1.6"><circle cx="73" cy="58" r="12"/><circle cx="236" cy="58" r="12"/></g>
+    <g text-anchor="middle"><text x="14" y="62" style="fill:${rc};font-weight:650">θᵣ</text><text x="73" y="62">Σ</text><text x="236" y="62">Σ</text><text x="150" y="62">kₚ + kᴅs</text><text x="329" y="62">1/(10s²)</text><text x="444" y="62">θ</text><text x="236" y="14" style="fill:${wc};font-weight:650">w</text><text x="57" y="50">+</text><text x="61" y="83">−</text><text x="218" y="50">+</text><text x="248" y="40">+</text><text x="98" y="48" class="modesmall">e</text><text x="238" y="113" class="modesmall">unity angle measurement</text></g>
+    <circle cx="402" cy="58" r="3" fill="var(--axis)"/></svg>`;
+}
+function setScene() {
+  if(index===0) {
+    if(!$('railScope')) html('scene',`<div class="scenehead"><h2>Carriage position (cm)</h2><small>Solid carriage · dashed flag = requested mark</small></div><svg class="rulerview" id="railScope" role="img" aria-label="Carriage and target on a shared ruler"></svg>`);
+    html('caption',`<b>At steady state</b>, the mark is at ${fmt(view.amp)} cm and the carriage is at ${fmt(.75*view.amp)} cm. Their difference is <b>${signed(view.amp/4)} cm</b>. The time cursor shows how that gap develops.`);
+  } else if(index===1) {
+    const transfer=['3/(s + 4)','(s + 3)/(s + 4)','3/(s² + 4)'][view.plant];
+    const initial=view.plant===1?'4 cm':'0 cm', final=view.plant===2?'No final value':'3 cm';
+    html('scene',`<div class="scene-grid"><div><small>Closed-loop T(s)</small><strong>${transfer}</strong></div><div><small>Initial position y(0⁺)</small><strong>${initial}</strong></div><div><small>Final position y(∞)</small><strong>${final}</strong></div></div><p>DC calculation for this model · 4 × T(0) = 4 × 0.75 = 3 cm</p>`);
+    const explanations=['With a pole at −4, the gradual response starts at 0 and settles at 3 cm.','The direct path lets the output jump to 4 cm as the step arrives. It then decays to 3 cm.','The poles are ±2j. The output keeps crossing 3 cm. Its finite DC gain gives no settling guarantee.'];
+    html('caption',`<b>${explanations[view.plant]}</b> The short trace before time zero shows the initial rest position.`);
+  } else if(index===2) {
+    if(!$('matrixRead')) cells();
+    const {type,q}=view, names=$('matrixRead').dataset.models.split('|');
+    $('scene').querySelectorAll('[data-type]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.type===type && +b.dataset.q===q)));
+    html('matrixRead',`<strong>Type ${type}</strong> · L(s) = ${names[type]} &nbsp; · &nbsp; ${orders[q]} input R(s) = ${laplaceOrder[q]}. Each test uses unit amplitude.`);
+    const meaning=q<type?'The error decays to zero.':q>type?'The error grows without bound.':`The error settles at ${fmt(active.limit)} position units.`;
+    const low=['Kₚ = 3','Kᵥ = 8/4 = 2 s⁻¹','Kₐ = 20/10 = 2 s⁻²'][type];
+    html('caption',`<b>${meaning}</b> This loop has ${type===0?'no':type} open-loop ${type===1?'pole':'poles'} at the origin. Its finite, nonzero error constant is ${low}. Use the separate error plot to read a gap that can look tiny on the position plot.`);
+  } else if(index===3) {
+    const {kp,speed}=view;
+    html('scene',`<h2>From loop gain to tracking distance</h2><div class="calcstrip"><div><small>Open-loop L(s)</small><b>${kp}/[s(s + 4)]</b></div><div><small>Velocity constant Kᵥ</small><b>${kp}/4 = ${fmt(kp/4)} s⁻¹</b></div><div><small>Final gap v/Kᵥ</small><b>${fmt(speed)} / ${fmt(kp/4)} = ${fmt(active.limit)} cm</b></div></div>`);
+    const meets=active.limit<=.25+1e-12;
+    html('caption',`<b>${meets?'Within':'Above'} the 0.25 cm limit at the selected speed.</b> The reference and output approach parallel lines. The separate error trace lets you read the distance between them.`);
+  } else if(index===4 || index===5) {
+    const external=index===5 && view.trial===1;
+    const path=external?'Torque adds after the controller':'Angle command enters before the controller';
+    const sub=external?`r = 0 rad · w = ${signed(view.load)} N·m`:(index===5?'r = 1 rad · w = 0 N·m':`r(t) = ${srcOrder[view.q]} rad · w = 0 N·m`);
+    html('scene',`<div class="satlayout">${satelliteDiagram(external)}<div><h2>${path}</h2><p>${sub}</p><p>${external?'E/W = −1':'E/R = 10s²'} / (10s² + 20s + ${view.kp})</p>${index===5?'<p id="trialRead"></p>':''}</div></div>`);
+    if(index===4) {
+      const detail=view.q===2?`The parabolic command leaves 10/${view.kp} = ${fmt(active.limit)} rad. Once the transient decays, the output accelerates alongside the reference.`:`The ${orders[view.q].toLowerCase()} command leaves zero final angle error. Try a parabola to find the first fixed gap.`;
+      html('caption',`<b>${detail}</b> With kₚ = ${view.kp}, the acceleration error constant is ${fmt(view.kp/10)} s⁻².`);
+    } else {
+      html('caption',`<b>Same loop, two final errors.</b> The 1 rad command leaves 0 rad. The ${signed(view.load)} N·m torque leaves ${signed(-view.load/view.kp)} rad. A positive torque pushes the angle above its zero command, making e negative.`);
+    }
+  } else {
+    const selected=caseData[view.which];
+    html('scene',`<h2>${selected.name}</h2><div class="ruleline">${selected.given}</div>`);
+    html('caption','<b>Read one late sample, then calculate the limit.</b> A time sample is an estimate of steady error. The stable error transfer gives the exact value.');
+  }
+}
+function refresh() {
+  pause();
+  reflectControls();
+  active=trials(view);
+  setScene();
+  plots();
+  markTime(fraction);
+}
+
+function progress() {
+  $('count').textContent = `${passed.size} / ${lessons.length}`;
+  $('prog').value = passed.size;
+  for (const [i,l] of lessons.entries()) {
+    const link = $('nav'+i);
+    link.classList.toggle('done',passed.has(l.id));
+    if (i===index) link.setAttribute('aria-current','page');
+    else link.removeAttribute('aria-current');
+    link.setAttribute('aria-label',l.name+(passed.has(l.id)?', check passed':''));
+  }
+}
+function feedback(text, ok = false) {
+  const el = $('answer');
+  el.classList.toggle('ok',ok);
+  el.innerHTML=text;
+}
+function menu(open, focus=true) {
+  const sidebar=$('sidebar');
+  sidebar.classList.toggle('open',open);
+  $('openMenu').setAttribute('aria-expanded',String(open));
+  $('main').inert=open;
+  if(focus) (open ? $('closeMenu') : $('openMenu')).focus();
+}
+
+function pass() {
+  passed.add(lessons[index].id);
+  saveValue('passed',[...passed].join(','));
+  putText('checklabel','Quick check · passed');
+  progress();
+}
+function parseAnswer(input) {
+  const clean=input.trim().replaceAll('−','-').replace(',','.');
+  if (!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:\s*\/\s*[+-]?(?:\d+(?:\.\d*)?|\.\d+))?$/.test(clean)) return NaN;
+  const [a,b]=clean.split('/').map(Number);
+  return b===undefined?a:a/b;
+}
+function checkpoint() {
+  const l=lessons[index], design=index===3, exercise=index===6;
+  putText('question',l.question);
+  putText('checklabel',passed.has(l.id)?'Quick check · passed':'Quick check');
+  $('choices').setAttribute('role',l.answers?'radiogroup':'group');
+  if(exercise) {
+    const task=caseData[view.which];
+    html('choices',`<div class="practice-fields"><label for="number">Error (${task.unit})<input id="number" type="text" inputmode="decimal" autocomplete="off" spellcheck="false"></label><button type="button" id="sign" aria-label="Change the sign of the answer">± Sign</button><span class="qstatus" id="caseStatus">${casePass.size} of 3 cases passed${casePass.has(view.which)?' · this case passed':''}</span></div>`);
+    onClick('sign',()=>{
+      const field=$('number'), value=field.value.trim();
+      field.value=/^[−-]/.test(value) ? value.slice(1) : '-'+value.replace(/^\+/,'');
+      field.focus();
+    });
+  } else if(design) {
+    html('choices','<p class="note">Use the controller gain and target speed above, then check your settings.</p>');
+  } else {
+    html('choices',l.answers.map((s,i)=>`<label><input type="radio" name="answer-opt" value="${i}"><span>${s}</span></label>`).join(''));
+  }
+  html('qbuttons',`<button class="primary" id="check">${design?'Check settings':'Check answer'}</button><button id="hint">Hint</button><button id="solve">Worked answer</button><button id="retry" class="ghost">Try again</button>`);
+  feedback('');
+  onClick('check',()=>{
+    if(exercise) {
+      const task=caseData[view.which], value=parseAnswer($('number').value);
+      if(!Number.isFinite(value)){feedback('Enter a signed number or a simple fraction. The unit is beside the box.');return;}
+      if(Math.abs(value-task.answer)>.001+1e-12){feedback('<b>Try again.</b> '+task.hint);return;}
+      casePass.add(view.which);saveValue('cases',[...casePass].join(','));
+      putText('caseStatus',`${casePass.size} of 3 cases passed · this case passed`);
+      if(casePass.size===3) pass();
+      feedback('<b>Correct.</b> '+task.solution+(casePass.size===3?' You solved all three cases.':' Choose another practice case.'),true);
+      return;
+    }
+    if(design) {
+      if(view.speed!==1){feedback('<b>Set the design speed first.</b> The requirement is for a 1 cm/s ramp.');return;}
+      if(view.kp<16){feedback(`<b>The gap is still too large.</b> At kₚ = ${view.kp}, the final gap is ${fmt(4/view.kp)} cm. Increase the gain.`);return;}
+      if(view.kp>16){feedback('<b>This meets the limit.</b> Reduce gain one step at a time to find the smallest setting that still passes.');return;}
+      pass();feedback('<b>Correct.</b> '+l.solution,true);return;
+    }
+    const selected=$('choices').querySelector('input:checked');
+    if(!selected){feedback('Choose an answer first.');return;}
+    if(+selected.value!==l.right){feedback('<b>Try again.</b> '+l.hint);return;}
+    pass();feedback('<b>Correct.</b> '+l.solution,true);
+  });
+  onClick('hint',()=>feedback(exercise?caseData[view.which].hint:l.hint));
+  onClick('solve',()=>feedback('<b>Worked answer.</b> '+(exercise?caseData[view.which].solution:l.solution)));
+  onClick('retry',()=>{
+    feedback('');
+    if(exercise){$('number').value='';$('number').focus();}
+    else if(design){$('gain').focus();$('gain').scrollIntoView({block:'center'});}
+    else {$('choices').querySelectorAll('input').forEach(el=>{el.checked=false;});$('choices').querySelector('input').focus();}
+  });
+  if(exercise) $('number').onkeydown=ev=>{if(ev.key==='Enter') $('check').click();};
+}
+function go(first=false) {
+  const found=lessons.findIndex(l=>l.id===location.hash.slice(1));
+  if(!first && found<0 && location.hash==='#lesson') return;
+  index=Math.max(0,found);
+  pause();graphs.clear();view={...starts[index]};zoom=false;
+  fraction=index<=1 ? 0 : 1;
+  menu(false,false);
+  const l=lessons[index];
+  putText('eyebrow',`Experiment ${String(index+1).padStart(2,'0')} / 07 · ${l.name}`);
+  putText('title',l.title);putText('intro',l.intro);
+  html('prompt','<b>Predict</b> '+l.prompt);
+  html('work',l.math.map(([heading,body])=>`<div><h3>${heading}</h3><p>${body}</p></div>`).join(''));
+  $('math').open=false;
+  putText('source','Based on '+l.source+'.');
+  $('scene').innerHTML='';
+  $('zoom').setAttribute('aria-pressed','false');
+  buildControls();refresh();checkpoint();progress();
+  const previous=lessons[index-1], next=lessons[index+1];
+  html('navfoot',`<span>${previous?`<a href="#${previous.id}">← ${previous.name}</a>`:''}</span><a class="primary" href="#${next?next.id:lessons[0].id}">${next?'Next · '+next.name+' →':'Return to the start ↺'}</a>`);
+  if(!first) $('title').focus({preventScroll:true});
+  window.scrollTo(0,0);
+}
+onClick('play',play);
+onClick('start',()=>{pause();markTime(0);});
+onClick('end',()=>{pause();markTime(1);});
+$('scrub').oninput=ev=>{pause();markTime(+ev.target.value/1000);};
+onClick('zoom',()=>{
+  zoom=!zoom;$('zoom').setAttribute('aria-pressed',String(zoom));
+  plots();markTime(fraction);
+});
+['position','errorPlot'].forEach(id=>onClick(id,ev=>{
+  const bounds=$(id).getBoundingClientRect(), g=graphs.get(id);
+  pause();markTime((ev.clientX-bounds.left-g.start)/(g.stop-g.start));
+}));
+
+function theme(value) {
+  document.documentElement.dataset.theme=value;
+  saveValue('theme',value);
+  html('theme', value==='dark'?'☼ <span class="long">Light</span>':'☾ <span class="long">Dark</span>');
+}
+html('links',lessons.map((l,i)=>(l.group?`<div class="group">${l.group}</div>`:'')+`<a id="nav${i}" class="navitem" href="#${l.id}"><i>${String(i+1).padStart(2,'0')}</i>${l.name}</a>`).join(''));
+bind('sidebar','click',e=>{
+  const a=e.target.closest('a'); if(!a)return;
+  menu(false,false);
+  if(a.hash===location.hash){e.preventDefault();window.scrollTo(0,0);$('title').focus({preventScroll:true});}
+});
+document.querySelector('.skip').onclick=e=>{
+  e.preventDefault();$('lesson').focus();$('lesson').scrollIntoView();
+};
+onClick('openMenu',()=>menu(true));onClick('closeMenu',()=>menu(false));onClick('cover',()=>menu(false));
+window.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('sidebar').classList.contains('open'))menu(false);});
+onClick('clear',()=>{
+  if(confirm('Clear your seven check marks in this module?')){
+    passed.clear();casePass.clear();saveValue('passed','');saveValue('cases','');progress();checkpoint();
+  }
+});
+onClick('theme',()=>theme(document.documentElement.dataset.theme==='dark'?'light':'dark'));
+onClick('save',()=>{
+  const blob=new Blob([original],{type:'text/html;charset=utf-8'});
+  const url=URL.createObjectURL(blob), link=document.createElement('a');
+  link.href=url; link.download=filename;
+  document.body.appendChild(link); link.click(); link.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),3000);
+});
+window.addEventListener('hashchange',()=>go());
+window.addEventListener('resize',()=>{if(innerWidth>1010 && $('main').inert)menu(false,false);});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();});
+theme(readValue('theme','dark')==='light'?'light':'dark');
+go(true);
+
+let scopeWidth=0;
+new ResizeObserver(([entry])=>{
+  const width=entry.contentRect.width;
+  if(Math.abs(width-scopeWidth)<1) return;
+  scopeWidth=width;
+  plots();markTime(fraction);
+}).observe($('scopes'));
+</script>
+</body>
+</html>
